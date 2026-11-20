@@ -44,7 +44,7 @@ The project theme contains the following properties:
 
 
 ### Theme `extends`
-The `extends` property is the name of the library theme to start from: `'base'` or `'pike'` (no other values are accepted). The theme already contains variables, breakpoint overrides, and component props by default.
+The `extends` property is the name of the library theme to start from: `'base'`, `'pike'` or `'denali'` (no other values are accepted). The theme already contains variables, breakpoint overrides, and component props by default.
 
 
 ### Theme `variables`

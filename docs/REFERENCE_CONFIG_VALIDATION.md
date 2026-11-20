@@ -236,7 +236,7 @@ error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
 
 error TS2820: Type '"angle-rightt"' is not assignable to type '"angle-down" | "angle-left" | "angle-right" | "angle-up" | "bag" | "ban" | "bullet" | "bullet-o" | "check" | "check-thin" | "chevron-down" | "chevron-left" | "chevron-right" | ... 41 more ... | undefined'. Did you mean '"angle-right"'?
 
-error TS2322: Type '"blank"' is not assignable to type '"base" | "pike"'.
+error TS2322: Type '"blank"' is not assignable to type '"base" | "denali" | "pike"'.
 ```
 
 In order: an unknown top-level key, an unknown `theme` key, an unknown breakpoint name (the `default?:` part shows your own `default` map), an override object whose only prop is unknown, a wrong value type (`image: { lazy: 'yes' }`), a misspelled icon name, and an unknown `theme.extends` value.

@@ -87,14 +87,21 @@ new SnapTemplates(validateTemplatesConfig({
 
 Registered badge components are used by both `overlayBadge` and `calloutBadge`, wherever a badge with that template is placed. A registered component with the same name as a built-in one (for example `BadgePill`) replaces it.
 
-The badge component receives the badge's data as props - including its `tag`, `value` and `location` - and each template parameter as its own prop, named after the parameter (also available together as `parameters`):
+The badge component receives the badge's data as props - including its `tag`, `value` and `location` - and each template parameter as its own prop, named after the parameter (also available together as `parameters`). Type it with `BadgeComponentProps`, and declare the template parameters it reads as optional props:
 
-```jsx
-// src/components/Badges/CustomBadge/CustomBadge.jsx
+```tsx
+// src/components/Badges/CustomBadge/CustomBadge.tsx
+import { h } from 'preact';
 import { css } from '@emotion/react';
 import { observer } from 'mobx-react-lite';
+import type { BadgeComponentProps } from '@athoscommerce/snap-preact/components';
 
-export const CustomBadge = observer((props) => {
+type CustomBadgeProps = BadgeComponentProps & {
+	// template parameters from the badge template's .json file
+	bg_color?: string;
+};
+
+export const CustomBadge = observer((props: CustomBadgeProps) => {
 	const { tag, value, bg_color } = props;
 
 	return (
