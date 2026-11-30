@@ -370,9 +370,12 @@ export const Slideshow = observer((properties: SlideshowProps) => {
 	const totalSlides = normalizedSlides.length;
 	// When slideWidth is provided, compute how many slides fit in the container;
 	// otherwise fall back to the slidesToShow prop.
-	// Include gap in the calculation since each slide takes (slideWidth + gap) pixels
+	// Each slide takes (slideWidth + gap) pixels - a half gap of margin on each side. The last
+	// slide's trailing half gap needn't be on screen, and a slide cut off by at most a quarter of
+	// its width still counts, so the final step to the track's end is never a few-pixel nudge.
+	const slideStepPx = (slideWidth ?? 0) + (gap ?? 0);
 	const computedSlidesToShow =
-		slideWidth && containerWidth > 0 ? Math.max(1, Math.floor(containerWidth / (slideWidth + (gap ?? 0)))) : slidesToShow ?? 4;
+		slideWidth && containerWidth > 0 ? Math.max(1, Math.floor((containerWidth + (gap ?? 0) / 2 + slideWidth / 4) / slideStepPx)) : slidesToShow ?? 4;
 	const visibleSlides = Math.min(computedSlidesToShow, totalSlides);
 	const maxIndex = Math.max(0, totalSlides - visibleSlides);
 
@@ -680,11 +683,10 @@ export const Slideshow = observer((properties: SlideshowProps) => {
 		translateUnit = 'px';
 	} else if (slideWidth) {
 		// Fixed-width mode: translate by pixel amounts (slideWidth + gap per slide)
-		const slideStepPx = slideWidth + (gap ?? 0);
-		// the container rarely fits a whole number of steps, so the last step is partial -
-		// stop at the track's end rather than scrolling a full step past it into empty space
-		const maxTranslatePx = Math.max(0, totalSlides * slideStepPx - containerWidth);
-		translateX = -(containerWidth > 0 ? Math.min(currentIndex * slideStepPx, maxTranslatePx) : currentIndex * slideStepPx);
+		// the container rarely fits a whole number of steps, so the last step lands exactly on the
+		// track's end (minus the last slide's trailing half gap) rather than a full step past it
+		const maxTranslatePx = Math.max(0, totalSlides * slideStepPx - (gap ?? 0) / 2 - containerWidth);
+		translateX = -(containerWidth > 0 && maxIndex > 0 && currentIndex >= maxIndex ? maxTranslatePx : currentIndex * slideStepPx);
 		translateUnit = 'px';
 
 		// Apply drag offset
