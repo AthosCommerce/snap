@@ -1,4 +1,7 @@
-import { base, bocachica, denali, pike, snapnco } from './index';
+import { base, denali, pike } from './index';
+// in-progress themes are not exported yet, but their layouts are still checked
+import { bocachica } from './bocachica/bocachica';
+import { snapnco } from './snapnco/snapnco';
 import type { ThemeComplete } from '../providers';
 
 // The layout banner lint rules can't load themes, so they mirror the layout-relevant parts of
