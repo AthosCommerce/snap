@@ -220,7 +220,7 @@ Custom result components don't need `withTracking` or `ResultTracker`. The templ
 | Configuration Option | Description | Type | Default |
 |----------------------|-------------|------|---------|
 | `components` | Custom component definitions | Object | ➖ |
-| `components.badge[name]` | Custom badge component definition | Function (component) | ➖ |
+| `components.badge[name]` | Custom badge component definition. The component receives `BadgeComponentProps` (from `@athoscommerce/snap-preact/components`) plus each badge template parameter as an optional prop | Function (component) | ➖ |
 | `components.result[name]` | Custom result component definition | Function (component) | ➖ |
 | `components[componentType][name]` | Unlocked only - custom component for `customComponent` overrides of other component types (e.g. `button`) | Function (component) | ➖ |
 

@@ -46,6 +46,13 @@ The project theme contains the following properties:
 ### Theme `extends`
 The `extends` property is the name of the library theme to start from: `'base'`, `'pike'` or `'denali'` (no other values are accepted). The theme already contains variables, breakpoint overrides, and component props by default.
 
+The library themes are:
+
+| Theme | Look |
+|-------|------|
+| `base` | Minimal component styling, a starting point for fully custom designs |
+| `pike` | Square corners, bordered controls and neutral gray surfaces |
+| `denali` | Rounded: pill buttons and chips, circular controls, and rounded facet cards and images |
 
 ### Theme `variables`
 Each theme includes a common set of shared variables (for example, colors and breakpoints) that remain compatible when switching between themes.
@@ -67,6 +74,16 @@ new SnapTemplates(validateTemplatesConfig({
 	...
 }));
 ```
+
+The three colors each have one job, and the library themes use them the same way:
+
+| Color | Role | Used for |
+|-------|------|----------|
+| `primary` | Brand | Filled main actions (the filters' Apply, the quickview's More info, a bundle's add to cart) and every selected, active or current state - selected options and their checks, the current page, crumb, tab and term, selected tiles and swatches, and the price slider |
+| `secondary` | Structure | Titles, icons and chevrons, text actions and links (show more, no results), and every other button |
+| `accent` | Highlight | The query in the results header and in a spelling correction, the untyped part of each autocomplete suggestion, sale prices and rating stars |
+
+Every color defaults to `currentColor`, so a theme follows the page's text color until these are set. Setting `primary` alone brands every action and selection. The colors are used as set, as text, outlines and icons on the page background, so choose colors that read there; filled controls switch their text to black or white to suit the fill.
 
 ### Theme `style`
 Specifies a function that returns [emotion object styles](https://emotion.sh/docs/object-styles). This function receives an object with the theme `name` and `variables` (including its `breakpoints` and `colors`), so styles can use theme colors and respond to specific breakpoints. The resulting styles are injected into the document's `<head>` element, nested under the `.ss__theme__global` class that wraps Snap's rendered templates, so they only match elements inside those templates (`'.ss__result'` below becomes `.ss__theme__global .ss__result`). Type the function as `GlobalThemeStyleScript`.
