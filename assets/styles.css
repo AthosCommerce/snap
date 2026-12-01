@@ -34,6 +34,17 @@ body {
 	-webkit-font-smoothing: antialiased;
 }
 
+/* no rubber-band overscroll - the version banner is in normal flow while the navigation and content are fixed,
+   so a bounce slides the banner under them. Covers the page and each inner scroll area, so scrolling past the
+   end of one doesn't bounce it or hand the overscroll to the page */
+html,
+body,
+#navigation,
+#content-wrapper,
+.legend-container {
+	overscroll-behavior: none;
+}
+
 *,
 *:before,
 *:after {
