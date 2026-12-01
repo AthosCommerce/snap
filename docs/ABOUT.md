@@ -4,7 +4,6 @@ Snap is not an acronym! Snap is an open source SDK for building e-commerce exper
 
 The SDK includes multiple core packages published to npm that in combination with each other, provide the complete front-end tooling for building e-commerce experiences with Athos. However to simplify usage, the `@athoscommerce/snap-preact` package is an abstraction that combines all core packages into a single dependency in combination with Preact to render the UI. This documentation is primarily focused on the usage of this package.
 
----
 ## Who Can Use Snap
 
 Snap works with any storefront platform that supports custom JavaScript, including officially supported platforms **Shopify**, **BigCommerce**, and **Magento2**.
@@ -17,7 +16,6 @@ The right integration path depends on your team's frontend engineering capacity:
 
 See [Getting Started](#getting-started-with-snap) below for a full breakdown of each path.
 
----
 ## Getting Started with Snap
 
 This documentation is organized into three sections: Snap Integration, Snap Templates Integration, and API Integration. Depending on how you're going to integrate Snap, you'll want to reference the correct section to get started.
@@ -29,7 +27,6 @@ This documentation is organized into three sections: Snap Integration, Snap Temp
 | **Snap Integration** | Teams with solid JS/TS proficiency who want full control over markup, styling, and behavior | `Snap` export from `@athoscommerce/snap-preact` | Your own Preact components and plugins, on top of Snap's controllers and stores |
 | **Snap Templates Integration** | Teams who want a fast, configuration-driven integration with lighter dev effort | `SnapTemplates` export from `@athoscommerce/snap-preact` | Configuration and theme overrides only - the templates provide the components, so this is the quickest path |
 | **API Integration** | Teams building a fully custom or headless storefront, working directly against Athos APIs | `@athoscommerce/snap-client` (recommended, not required) | Everything - requests, state and UI, with no component layer |
----
 
 ### Snap Integration
 
@@ -53,7 +50,6 @@ An "API Integration" is a project that utilizes the Athos APIs directly to integ
 
 Continue by referencing the [API Integration](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_CLIENT.md) section.
 
----
 ## Packages
 
 Snap is modular — depending on your project's architecture, you can adopt it at the layer that best fits your needs, from a lightweight API client up to a full pre-built UI.
@@ -79,7 +75,6 @@ Snap is modular — depending on your project's architecture, you can adopt it a
 
 **Best for:** fast, high-performance storefront integrations where Snap handles the UI.
 
----
 ## Contributing
 
 Snap is open source, and we'd love your help making it better.
