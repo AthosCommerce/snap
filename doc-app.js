@@ -87,6 +87,16 @@ import('./docs/documents.js').then(function (_) {
 		});
 		return markdown.replace(imageUrl, (_, path) => `${siteRoot}images/${path}`);
 	};
+
+	// the generated changelog uses `#` for minor and major releases but `##` for patches - give every version the
+	// same level so they all render alike and show in the legend (which lists h2/h3); the page title stays `#`
+	const changelogVersionHeading = /^# (?=\[?\d+\.\d+\.\d+)/gm;
+	const prepareMarkdown = (file, markdown) => {
+		if (/(^|\/)CHANGELOG\.md$/.test(file)) {
+			markdown = markdown.replace(changelogVersionHeading, '## ');
+		}
+		return modifyLinks(markdown);
+	};
 	const App = {
 		data() {
 			return {
@@ -363,7 +373,7 @@ import('./docs/documents.js').then(function (_) {
 						file.map(async (file) => {
 							const response = await fetch(file);
 							let text = await response.text();
-							return modifyLinks(text);
+							return prepareMarkdown(file, text);
 						})
 					);
 					this.markdown = markdowns.join('\n');
@@ -372,7 +382,7 @@ import('./docs/documents.js').then(function (_) {
 					const response = await fetch(file);
 					let text = await response.text();
 					this.iframe = '';
-					this.markdown = modifyLinks(text);
+					this.markdown = prepareMarkdown(file, text);
 				}
 			},
 		},
