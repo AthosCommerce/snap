@@ -496,10 +496,11 @@ import('./docs/documents.js').then(function (_) {
 
 	const SCROLL_TO_HEADING_DELAY = 2000;
 	const DEBOUNCE_DELAY = 100;
+	let removeLegendScrollListener;
 	window.postRenderModifications = function () {
 		let headingIdsInView = [];
-		let lastScrolledUp = true;
-		let lastScrollY = window.scrollY;
+		// page scroll position a legend click or URL hash left the reader at - its heading stays active until they scroll away
+		let legendPinScrollTop = null;
 		let hashId = window.location.hash.split('#')[1];
 		if (hashId) {
 			// browsers percent-encode non-ASCII characters (eg. emoji) in the URL fragment;
@@ -511,16 +512,12 @@ import('./docs/documents.js').then(function (_) {
 			}
 		}
 		let preventLegendUpdate = Boolean(hashId); // if there is a hash id, prevent the legend from updating while scrolling
+		// heading the url hash points to - scrolled to at the end, once the legend and other page changes have settled the layout
+		let hashHeading = null;
 		if (hashId) {
-			// scroll to heading if it exists in the url
 			const heading = document.getElementById(hashId);
 			if (heading && createHeadingId(heading) === hashId) {
-				heading.scrollIntoView({ behavior: 'smooth' });
-				heading.classList.add('scrolled-to');
-				window.setTimeout(function () {
-					heading.classList.remove('scrolled-to');
-					preventLegendUpdate = false;
-				}, SCROLL_TO_HEADING_DELAY);
+				hashHeading = heading;
 			} else {
 				// handle redirects of old routes
 				if (hashId === '/') {
@@ -636,28 +633,59 @@ import('./docs/documents.js').then(function (_) {
 			bar.querySelector('.checklist-progress-text').textContent = `${checked} / ${total} complete`;
 		}
 
-		const handleScroll = debounce(() => {
-			if (window.scrollY > lastScrollY) {
-				lastScrolledUp = false;
-			} else {
-				lastScrolledUp = true;
-			}
-			lastScrollY = window.scrollY;
-		}, DEBOUNCE_DELAY);
+		// the content scrolls inside `#content-wrapper` where the legend shows, and the document scrolls on mobile
+		function getContentScroller() {
+			const wrapper = document.getElementById('content-wrapper');
+			return wrapper && wrapper.scrollHeight > wrapper.clientHeight ? wrapper : document.scrollingElement;
+		}
 
+		// reaching the bottom doesn't always change which headings are in view, so re-check on scroll too
+		const handleScroll = debounce(() => updateLegend(), DEBOUNCE_DELAY);
+		removeLegendScrollListener?.();
+		const contentWrapper = document.getElementById('content-wrapper');
+		contentWrapper?.addEventListener('scroll', handleScroll);
 		window.addEventListener('scroll', handleScroll);
+		removeLegendScrollListener = () => {
+			contentWrapper?.removeEventListener('scroll', handleScroll);
+			window.removeEventListener('scroll', handleScroll);
+		};
 
 		function updateLegend(id) {
 			if (preventLegendUpdate && !id) return;
 
+			const scroller = getContentScroller();
+			if (!id && legendPinScrollTop !== null) {
+				if (scroller.scrollTop === legendPinScrollTop) return;
+				legendPinScrollTop = null;
+			}
+
+			const previousItem = document.querySelector('.legend a.active');
 			document.querySelectorAll(`.legend a`).forEach((item) => {
 				item.classList.remove('active');
 			});
-			const activeHeadingId = id || headingIdsInView[lastScrolledUp ? 0 : headingIdsInView.length - 1];
+			// the last section can't scroll up far enough to be the first heading in view, so at the bottom it's the active one
+			const atBottom = scroller.scrollHeight > scroller.clientHeight && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
+			const activeHeadingId = id || (atBottom ? headingsRaw[headingsRaw.length - 1]?.id : headingIdsInView[0]);
 			const legendItem = document.querySelector(`.legend a[data-id="${activeHeadingId}"]`);
 			if (legendItem) {
 				legendItem.classList.add('active');
+				// only follow changes, so a reader scrolling the legend themselves isn't pulled back
+				if (legendItem !== previousItem) scrollLegendToItem(legendItem);
 			}
+		}
+
+		// scrolls the legend's own list (never the page) so a long legend follows the active item,
+		// centering it when it's out of view so the sections around it show too
+		function scrollLegendToItem(item, behavior = 'smooth') {
+			const container = item.closest('.legend-container');
+			if (!container || container.scrollHeight <= container.clientHeight) return;
+
+			const itemRect = item.getBoundingClientRect();
+			const containerRect = container.getBoundingClientRect();
+			if (itemRect.top >= containerRect.top && itemRect.bottom <= containerRect.bottom) return;
+
+			const offset = itemRect.top - containerRect.top - (container.clientHeight - itemRect.height) / 2;
+			container.scrollTo({ top: container.scrollTop + offset, behavior });
 		}
 
 		// update active legend item when clicked
@@ -665,6 +693,7 @@ import('./docs/documents.js').then(function (_) {
 		window.updateLegend = (id) => {
 			router.push({ hash: '#' + id });
 			document.getElementById(id).scrollIntoView({ behavior: 'instant' });
+			legendPinScrollTop = getContentScroller().scrollTop;
 			setTimeout(() => updateLegend(id), 1);
 		};
 
@@ -736,8 +765,20 @@ import('./docs/documents.js').then(function (_) {
 			// scroll active legend item into view
 			const activeLegendItem = document.querySelector('.legend a.active');
 			if (activeLegendItem) {
-				activeLegendItem.scrollIntoView({ behavior: 'instant' });
+				scrollLegendToItem(activeLegendItem, 'instant');
 			}
+		}
+
+		// scroll to the url hash heading last - adding the legend narrows the content and makes the page taller,
+		// so a scroll started before it is capped at the shorter page and stops short of headings near the bottom
+		if (hashHeading) {
+			hashHeading.scrollIntoView({ behavior: 'smooth' });
+			hashHeading.classList.add('scrolled-to');
+			window.setTimeout(function () {
+				hashHeading.classList.remove('scrolled-to');
+				preventLegendUpdate = false;
+				legendPinScrollTop = getContentScroller().scrollTop;
+			}, SCROLL_TO_HEADING_DELAY);
 		}
 	};
 
