@@ -7,6 +7,8 @@ Snap automatically tracks result **impressions and clicks** out of the box when 
 
 ## Quick Reference
 
+See the [Event Reference](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_EVENTS.md) for every tracking event Snap supports, whether it's tracked automatically or needs manual setup, and how each one is invoked.
+
 ### Tracked Automatically
 - **[Impressions](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_AUTOMATIC.md#impressions)** — via the `Results` component, Autocomplete components and Recommendation templates, or the `withTracking` higher-order component / `ResultTracker` component for custom result cards
 - **[Product Click](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_AUTOMATIC.md#product-click)** — same as above

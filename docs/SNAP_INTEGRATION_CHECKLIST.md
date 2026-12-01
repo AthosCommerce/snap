@@ -66,7 +66,7 @@ A step-by-step checklist for a **base level Snap Integration** — check off the
 
 ## Tracking
 - [ ] Result impression tracking added — confirm via dev tools network tab — see [Impressions](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_AUTOMATIC.md#impressions)
-- [ ] Result click tracking added (not required if using `withTracking`/`ResultTracker`) — see [Product Click](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_AUTOMATIC.md#product-click)
+- [ ] Result click tracking added — see [Product Click](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_AUTOMATIC.md#product-click)
 - [ ] Result add-to-cart tracking added — see [Product Add To Cart](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_MANUAL.md#product-add-to-cart)
 - [ ] Shopper login tracking added — see [Shopper Login](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_MANUAL.md#shopper-login)
 - [ ] Currency tracking added (if multi-currency) — see [Currency](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_MANUAL.md#currency)

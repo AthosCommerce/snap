@@ -16,7 +16,7 @@ The `RecommendationInstantiator` class handles the targeting and creation of rec
 | `components` | `object` | Yes | Mapping of component names to component loaders. |
 | `components[name]` | `() => Promise<any> \| any` | Yes | Function that loads a component. Keys should match template names (e.g., 'Default', 'Bundle'). |
 | `config` | `object` | Yes | Core configuration for recommendation behavior. |
-| `config.branch` | `string` | Yes | Git branch name for template branching. |
+| `config.branch` | `string` | No | Git branch name for template branching. Defaults to `'production'` (the TypeScript type still requires it). |
 | `config.realtime` | `boolean` | No | Enable real-time recommendations. |
 | `config.settings` | `object` | No | Controller settings applied to every recommendation controller the instantiator creates (`variants`, `searchOnPageShow`, `quickview`). |
 | `config.settings.variants` | `VariantConfig` | No | Configuration for variant handling, including realtime variant syncing. |

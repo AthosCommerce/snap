@@ -35,11 +35,6 @@ import('./docs/documents.js').then(function (_) {
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-logger)', b: '(./reference-logger)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-tracker)', b: '(./reference-tracker)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/docs/SNAP_TRACKING.md)', b: '(./snap-tracking)' },
-			{ a: '(https://github.com/athoscommerce/snap/tree/main/docs/SNAP_TRACKING.md#', b: '(./snap-tracking#' },
-			{
-				a: '(https://github.com/athoscommerce/snap/tree/main/docs/SNAP_TRACKING.md#cart-attribute-tracking)',
-				b: '(./snap-tracking#cart-attribute-tracking)',
-			},
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-client)', b: '(./snap-client)' },
 			{
 				a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-url-manager/src/Translators)',
@@ -71,15 +66,15 @@ import('./docs/documents.js').then(function (_) {
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-platforms/shopify)', b: '(./reference-platforms-shopify)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-platforms/magento2)', b: '(./reference-platforms-magento2)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-platforms/bigcommerce)', b: '(./reference-platforms-bigcommerce)' },
-
-			{ a: '(https://github.com/athoscommerce/snap/blob/main/docs/INTEGRATION_VARIANTS.md)', b: '(./reference-variants)' },
 		]);
 
 	const systemDarkMode = window.matchMedia('(prefers-color-scheme: dark)');
 
-	// where this site's own files are served from - same base the router uses (`/snap/` on GitHub Pages, `/` locally)
-	const siteSegment = window.location.hostname !== 'localhost' ? window.location.pathname.split('/')[1] : '';
-	const siteRoot = `${window.location.origin}/${siteSegment ? `${siteSegment}/` : ''}`;
+	// where this site is served from, shared by the router and image URLs - GitHub Pages serves it under the repo
+	// name (`/snap/`), every other host (localhost, 127.0.0.1, ...) from `/`. Only trust the first path segment on
+	// GitHub Pages, or a deep-route reload served through 404.html would take the route itself as the base
+	const siteBase = window.location.hostname.endsWith('github.io') ? `/${window.location.pathname.split('/')[1]}/` : '/';
+	const siteRoot = `${window.location.origin}${siteBase}`;
 
 	// images are referenced by their GitHub URL so they also render on GitHub - serve them from this site's
 	// own copy instead, so the docs site shows the images of the checkout it was built from (dev, branch or main)
@@ -128,6 +123,16 @@ import('./docs/documents.js').then(function (_) {
 					// silently ignore - banner just won't show if the registry is unreachable
 				});
 		},
+		watch: {
+			showVersionModal(open) {
+				if (open) {
+					document.addEventListener('keydown', this.onVersionModalKeydown);
+					this.$nextTick(() => document.getElementById('version-modal-close')?.focus());
+				} else {
+					document.removeEventListener('keydown', this.onVersionModalKeydown);
+				}
+			},
+		},
 		methods: {
 			toggleDarkMode() {
 				this.darkMode = !this.darkMode;
@@ -142,13 +147,20 @@ import('./docs/documents.js').then(function (_) {
 				this.showVersionModal = false;
 				localStorage.setItem('versionModalDismissed', this.latestVersion);
 			},
+			onVersionModalKeydown(e) {
+				if (e.key === 'Escape') this.dismissVersionModal();
+			},
 			copyVersionCommand() {
-				navigator.clipboard.writeText('npm install @athoscommerce/snap-preact@latest').then(() => {
-					this.versionCommandCopied = true;
-					setTimeout(() => {
-						this.versionCommandCopied = false;
-					}, 1500);
-				});
+				copyToClipboard('npm install @athoscommerce/snap-preact@latest')
+					.then(() => {
+						this.versionCommandCopied = true;
+						setTimeout(() => {
+							this.versionCommandCopied = false;
+						}, 1500);
+					})
+					.catch(() => {
+						// clipboard unavailable or denied - leave the button in its default state
+					});
 			},
 		},
 		computed: {
@@ -200,13 +212,13 @@ import('./docs/documents.js').then(function (_) {
                 <div id="ac-overlay"></div>
             </div>
             <div id="version-modal-overlay" v-if="showVersionModal" @click.self="dismissVersionModal">
-                <div id="version-modal">
-                    <button id="version-modal-close" @click="dismissVersionModal" title="Dismiss">
-                        <i class="fas fa-times"></i>
+                <div id="version-modal" role="dialog" aria-modal="true" aria-labelledby="version-modal-title">
+                    <button id="version-modal-close" @click="dismissVersionModal" title="Dismiss" aria-label="Dismiss">
+                        <i class="fas fa-times" aria-hidden="true"></i>
                     </button>
-                    <i class="fas fa-bolt"></i>
-                    <h3>Snap {{ latestVersion }} is available</h3>
-                    <p>Run the following to update to the latest version:</p>
+                    <i class="fas fa-bolt" aria-hidden="true"></i>
+                    <h3 id="version-modal-title">Snap {{ latestVersion }} is available</h3>
+                    <p>See what's new in the <router-link to="/changelog" @click="dismissVersionModal">changelog</router-link>, then run the following to update to the latest version:</p>
                     <div class="version-modal-code-wrapper">
                         <code>npm install @athoscommerce/snap-preact@latest</code>
                         <button type="button" class="copy-code-button" :class="{ copied: versionCommandCopied }" title="Copy to clipboard" @click="copyVersionCommand">
@@ -453,12 +465,17 @@ import('./docs/documents.js').then(function (_) {
 		{ path: '/', component: app.component('Content') },
 		// previously misspelled route, kept so existing links still resolve
 		{ path: '/build-deploy-ckecklist', redirect: '/build-deploy-checklist' },
+		// routes dropped in the docs overhaul, kept so existing links still resolve
+		{ path: '/reference-instantiator-recommendation', redirect: '/reference-snap-preact-instantiators' },
+		{ path: '/reference-platforms', redirect: '/package-platforms-common' },
+		// changelog route removed in 2025, restored as `/changelog`
+		{ path: '/dev-changelog', redirect: '/changelog' },
 		{ path: '/:path', component: app.component('Content') },
 		{ path: '/:pathMatch(.*)', component: app.component('Content') },
 	];
 
 	const router = VueRouter.createRouter({
-		history: VueRouter.createWebHistory(window.location.hostname !== 'localhost' ? `/${window.location.pathname.split('/')[1]}/` : undefined),
+		history: VueRouter.createWebHistory(siteBase),
 		routes,
 	});
 	router.afterEach((to, from) => {
@@ -546,24 +563,27 @@ import('./docs/documents.js').then(function (_) {
 
 			button.addEventListener('click', () => {
 				const code = pre.querySelector('code')?.innerText ?? pre.innerText;
-				navigator.clipboard.writeText(code).then(() => {
-					button.innerHTML = '<i class="fas fa-check"></i>';
-					button.classList.add('copied');
-					window.setTimeout(() => {
-						button.innerHTML = '<i class="fas fa-copy"></i>';
-						button.classList.remove('copied');
-					}, 1500);
-				});
+				copyToClipboard(code)
+					.then(() => {
+						button.innerHTML = '<i class="fas fa-check"></i>';
+						button.classList.add('copied');
+						window.setTimeout(() => {
+							button.innerHTML = '<i class="fas fa-copy"></i>';
+							button.classList.remove('copied');
+						}, 1500);
+					})
+					.catch(() => {
+						// clipboard unavailable or denied - leave the button in its default state
+					});
 			});
 
 			pre.appendChild(button);
 		});
 
 		// make GFM task-list checkboxes interactive and persist checked state per page
+		const checklistStorageKey = (checkbox) => `checklist:${window.location.pathname}:${checkbox.closest('li').textContent.trim()}`;
 		const checklistBoxes = document.querySelectorAll('#markdown li input[type="checkbox"]');
 		if (checklistBoxes.length) {
-			const checklistStorageKey = (checkbox) => `checklist:${window.location.pathname}:${checkbox.closest('li').textContent.trim()}`;
-
 			checklistBoxes.forEach((checkbox) => {
 				if (checkbox.dataset.checklistInit) return;
 				checkbox.dataset.checklistInit = 'true';
@@ -604,7 +624,7 @@ import('./docs/documents.js').then(function (_) {
 
 				bar.querySelector('.checklist-reset-button').addEventListener('click', () => {
 					document.querySelectorAll('#markdown li input[type="checkbox"]').forEach((box) => {
-						localStorage.removeItem(`checklist:${window.location.pathname}:${box.closest('li').textContent.trim()}`);
+						localStorage.removeItem(checklistStorageKey(box));
 						box.checked = false;
 						box.closest('li').classList.remove('checked');
 					});
@@ -656,15 +676,20 @@ import('./docs/documents.js').then(function (_) {
 			heading.id = id;
 			heading.addEventListener('click', () => {
 				const url = window.location.origin + window.location.pathname + '#' + id;
-				navigator.clipboard.writeText(url);
 				router.push({ hash: '#' + id });
-				const span = document.createElement('span');
-				span.textContent = 'Permalink copied!';
-				span.classList.add('permalink');
-				heading.prepend(span);
-				window.setTimeout(function () {
-					span.remove();
-				}, SCROLL_TO_HEADING_DELAY);
+				copyToClipboard(url)
+					.then(() => {
+						const span = document.createElement('span');
+						span.textContent = 'Permalink copied!';
+						span.classList.add('permalink');
+						heading.prepend(span);
+						window.setTimeout(function () {
+							span.remove();
+						}, SCROLL_TO_HEADING_DELAY);
+					})
+					.catch(() => {
+						// clipboard unavailable or denied - the URL hash still updates, just skip the "copied" note
+					});
 			});
 			const observer = new IntersectionObserver((entries) => {
 				entries.forEach((entry) => {
@@ -715,6 +740,12 @@ import('./docs/documents.js').then(function (_) {
 			}
 		}
 	};
+
+	// navigator.clipboard only exists in secure contexts (https, localhost), and a write can still be denied
+	function copyToClipboard(text) {
+		if (!navigator.clipboard) return Promise.reject(new Error('clipboard unavailable'));
+		return navigator.clipboard.writeText(text);
+	}
 
 	function debounce(func, wait) {
 		let timeout;

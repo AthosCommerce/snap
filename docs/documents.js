@@ -17,6 +17,13 @@ var documents = [
 				searchable: true,
 			},
 			{
+				label: 'Changelog',
+				route: '/changelog',
+				type: 'markdown',
+				url: './CHANGELOG.md',
+				searchable: false,
+			},
+			{
 				label: 'Accessibility Statement',
 				route: '/about-accessibility',
 				type: 'markdown',

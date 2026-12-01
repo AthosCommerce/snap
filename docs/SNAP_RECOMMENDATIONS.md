@@ -52,7 +52,7 @@ const snap = new Snap({
 > Note that the component is not required to be named `Default`, however `instantiators.recommendation.components` must contain the `Default` key as seen in the example above.
 
 >[!NOTE]
-> `instantiators.recommendation.config.branch` is required. Set it to the template repository's default branch (typically `production`), or to the current git branch when using template branching - see [Branching](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/src/Instantiators/README.md#branching).
+> `instantiators.recommendation.config.branch` defaults to `production`. Set it to the template repository's default branch if that differs, or to the current git branch when using template branching - see [Branching](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/src/Instantiators/README.md#branching).
 
 Any profile configured in the Athos Search & Product Discovery Console (ASD) with the `Default` template selected renders with this component. Profiles are placed on the page with a recommendations script block and a target element - see [Script Blocks](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_RECOMMENDATIONS_INTEGRATION.md#script-blocks) on the Profile Setup page for an example. The component configuration is handled within the [`RecommendationInstantiator`](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/src/Instantiators/README.md).
 

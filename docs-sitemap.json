@@ -13,6 +13,10 @@
 			"url": "/reference-migration",
 			"title": "Migration Guide"
 		},
+		"CHANGELOG.md": {
+			"url": "/changelog",
+			"title": "Changelog"
+		},
 		"docs/ACCESSIBILITY_STATEMENT.md": {
 			"url": "/about-accessibility",
 			"title": "Accessibility Statement"
