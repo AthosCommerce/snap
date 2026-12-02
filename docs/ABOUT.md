@@ -77,9 +77,9 @@ Snap is modular — depending on your project's architecture, you can adopt it a
 
 ## Contributing
 
-Snap is open source, and we'd love your help making it better.
+Snap is open source, and we'd love your help making it better. 🫰
 
-- **Explore the code** — the full repository lives on [Github](https://github.com/athoscommerce/snap).
+- **Explore the code** — the full repository lives on [GitHub](https://github.com/athoscommerce/snap).
 - **Get help or report a problem** — contact support through the [Help Center](https://searchspring.my.site.com/support/s/).
 - **Submit a fix or feature** — open a pull request.
 
