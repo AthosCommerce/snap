@@ -15,11 +15,11 @@ The `data` property contains the raw meta API response
 ## `badges` property
 The badges property contains a reference to `MetaBadges` class
 
-# MetaBadges
+## MetaBadges
 
 The `MetaBadges` class constructs data related to overlay badge layouts used in the `OverlayBadge` component
 
-## `groups` property
+### `groups` property
 
 The `groups` property is a mapping of overlay groups used by the `OverlayBadge` component to create CSS `grid-template-areas` and `grid-template-columns` values. It ensures that if a custom location mapping contains uneven length of locations in each section, the named grid areas can find a common denomination of sliced areas in the grid template
 
