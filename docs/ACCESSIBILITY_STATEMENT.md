@@ -6,7 +6,6 @@ Athos is committed to providing accessible digital experiences for people with d
 
 Snap is **partially conformant** with the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA - some parts of its components do not yet fully meet the standard.
 
-
 Accessibility improvements are part of our continuous development process and are prioritized based on user impact and feedback.
 
 ## Feedback and Contact Information
