@@ -10,7 +10,6 @@ The bare minimum configuration to create a **search controller** and render a ro
 >[!NOTE]
 >**Search** is also the controller behind **category pages** — scoping results to a category without displaying an active filter to the shopper is done by applying a **Background Filter** to the search controller's `globals.filters` property. See [Category Pages](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_CATEGORY_PAGES.md) for the full walkthrough.
 
----
 ## Search Store
 
 This section covers the properties available on the Search Store via a Search Controller, with examples of how to implement common custom components.
@@ -397,7 +396,6 @@ export const Content = observer((props) => {
 });
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: My facets array is always empty, even though I know the site has filterable attributes. Why?**

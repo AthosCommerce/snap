@@ -16,7 +16,6 @@ This guide will cover usage of the **Default templates** that are available in t
 
 >[!TIP]
 >See [Recommendations Controller reference](https://github.com/athoscommerce/snap/blob/main/packages/snap-controller/src/Recommendation/README.md) for all available context variables, plus more on batching, ordering, deduplication, filtering, and examples.
----
 
 ## Product Recommendations / Personalized Recommendations
 
@@ -95,7 +94,6 @@ export const Recs = observer((props) => {
 	);
 });
 ```
----
 
 ## Bundle Recommendations
 The Athos Search & Product Discovery Console also contains a `Bundle` template available for bundle profiles, this template does not require the use of the Snapfu CLI to create a custom template. To use the `Bundle` template, another component mapping will need to be added to your instantiator config.
@@ -204,7 +202,6 @@ export const Bundled = observer((props) => {
 });
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: My recommendation profile doesn't render anywhere on the page. Why?**

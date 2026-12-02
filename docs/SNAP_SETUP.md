@@ -17,8 +17,6 @@ npm install -g snapfu
 > We recommend using Node v24 or higher and npm v10 or higher.
 
 
----
-
 ## Initialize new project
 
 ```sh
@@ -31,7 +29,6 @@ During this you will also be prompted for your **Site ID and secret key**, which
 
 <img src="https://github.com/athoscommerce/snap/blob/main/images/setup-initialize.gif?raw=true" alt="Initializing a new project with snapfu init" />
 
----
 ## Development
 
 ```sh
@@ -58,7 +55,6 @@ This will start the local development server and serve the project build files a
 >There are two common ways to develop a project, using a [local mockup file](#local-mockup-file) or leveraging the [Snapfu Chrome extension](#snapfu-chrome-extension).
 
 
----
 ## Local mockup file
 
 The preconfigured scaffold shown above includes a `public/index.html` or `public/mockup.html` mockup file. For Snap components to render, this page needs to load `bundle.js` — the local development server serves the bundle, but it's the page's `<script>` tag that actually pulls it in.
@@ -83,7 +79,6 @@ The minimal mockup below includes just the script tag and target elements needed
 ```
 
 
----
 ## Snapfu Chrome Extension
  The Snapfu Chrome Extension is a Chrome extension that you can install manually via chrome developer mode. The extension allows you to inject the development `bundle.js` into a live storefront page. This is useful for previewing changes on a live domain.
  
@@ -97,7 +92,6 @@ The minimal mockup below includes just the script tag and target elements needed
  >[!NOTE]
 >Some of the other possible methods of serving the local development server while previewing changes on a live domain include: Browser local override modifying script src, or an alternative development domain (e.g. `https://dev.mysite.com`) or unpublished storefront theme with script src pointing to `https://localhost:3333/bundle.js` or a ngrok tunnel. However we encourage you to use our two native options included above.
 
----
 ## Minimum Viable Controller
 
 Snap organizes storefront functionality into distinct features, each backed by its own controller. With your mockup file in place, here's the bare minimum configuration to create a search controller and render a root level `Content` component into it.
@@ -195,7 +189,6 @@ With that in place, `npm run dev` will render live search results into your mock
 >[!TIP]
 >Continue to our **Features** section for more in depth details on setting up your Feature Controllers.
 
----
 ## Troubleshooting FAQ
 
 **Q: I'm using the Snapfu Chrome extension and the bundle silently fails to load or the page never updates. What's wrong?**

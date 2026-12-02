@@ -29,7 +29,6 @@
 | `initial.parameters.[param].action` | 'merge' \| 'set' | ➖ | `'merge'` | How to handle existing state values ('merge' = merge with existing, 'set' = replace completely) |
 | `initial.parameters.[param].ignoreParameters` | string[] | ➖ | - | Individual ignore parameters for this specific parameter |
 
----
 ## Basic Example
 
 In the simplified example below, a foreground filter is used to pre-apply a filter for the `on_sale` field.
@@ -71,7 +70,6 @@ const snap = new Snap(config);
 
 The `initial.parameters` object is keyed by **`UrlManager` state parameters** - such as filter, sort, page, and pageSize. Any valid `UrlManager` state parameters are available for usage here, even custom parameters; however, filter is the most likely to be used here.
 
----
 ## Ignoring Existing Parameters
 
 There is also an optional `ignoreParameters` param you can set on the `initial.settings` object - this allows for specifying additional UrlManager state parameters to be added to the ignore list. In the example below, the `initial.parameters.filter.state` filter `on_sale:yes` will be set even if there are other `filter` params present in the UrlManager state. Unless `useDefaultIgnoreParameters` is set to `false`, `query`, `tag`, and `fallbackQuery` are always added to the ignore list.
@@ -116,7 +114,6 @@ const config = {
 const snap = new Snap(config);
 ```
 
----
 ## Advanced Configuration
 Additional advanced configuration is available for special use cases. If you do not wish to use the default `ignoreParameters` you can specify as much using `initial.settings.useDefaultIgnoreParameters`, and setting it to `false`.
 
@@ -167,7 +164,6 @@ const config = {
 const snap = new Snap(config);
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: My initial filter isn't being applied on page load. Why?**

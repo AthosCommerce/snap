@@ -58,8 +58,6 @@ const snap = new Snap({
 });
 ```
 
----
-
 ## Autocomplete Store
 
 The following properties are specific to an Autocomplete Store via an Autocomplete Controller. This section will start with what's unique to Autocomplete, then cover the properties shared with `SearchController`.
@@ -115,8 +113,6 @@ The `history` property contains an array of previously searched terms, stored in
 
 <img src="https://github.com/athoscommerce/snap/blob/main/images/autocomplete-history-preview.gif?raw=true" alt="Previously searched terms shown in autocomplete" />
 
----
-
 The remaining properties are shared with `SearchController`. These are identical, so see [Search](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_SEARCH.md) for their descriptions and worked examples:
 
 - [`merchandising`](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_SEARCH.md#searchcontrollerstoremerchandising)
@@ -170,7 +166,6 @@ export const Autocomplete = withController(observer((props) => {
 >[!TIP]
 >`Results` is the same component from the [Search](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_SEARCH.md#searchcontrollerstoreresults) page — Autocomplete's `results` property is identical, so it renders without changes.
 
----
 ## Troubleshooting FAQ
 
 **Q: Trending terms never show up, even with an empty, focused input. Why?**

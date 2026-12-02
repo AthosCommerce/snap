@@ -131,7 +131,6 @@ athos.tracker.cookies.searched.add(['bottes'], 'at1234');
 athos.tracker.cookies.searched.get('at1234'); // ['bottes']
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: I'm using the default components and don't see any tracking calls. Do I need to add anything?**

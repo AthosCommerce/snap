@@ -8,7 +8,6 @@ A category (or collection) page displays search results scoped to a specific cat
 >[!TIP]
 >See [Search](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_SEARCH.md) for the full set of available store properties and example components shared with category pages.
 
----
 ## Retrieving the category
 
 Every storefront page that loads Snap includes a script tag context object — a small block of page-specific data the platform/theme injects before `bundle.js` loads. For a category page, this is typically where the shopper's active category or collection handle gets passed through.
@@ -54,7 +53,6 @@ if (context.collection?.handle) {
 >[!TIP]
 >`getContext` returns only the variables you list — e.g. `getContext(['collection'])` — so the call also documents what your code depends on. Context isn't limited to category data, it's a common way to pass **shopper info**, **page type**, or other page-level variables into your controllers and components.
 
----
 ## Applying the filter
 
 Assign the **background filter array** to **`config.globals.filters`** on the search controller so every request from this controller is scoped to the category, while `background: true` keeps the filter from being shown to the shopper as an active, removable filter. See [Background Filters](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_BACKGROUND_FILTERS.md) for how background filters work and the full filter object reference.
@@ -94,7 +92,6 @@ const snap = new Snap({
 >[!TIP]
 >To combine the category with other background filters (e.g. a user group), push each additional filter object into the same `backgroundFilters` array so every rule the controller applies stays in one place.
 
----
 ## Troubleshooting FAQ
 
 **Q: My category page returns zero results even though the collection has products. Why?**

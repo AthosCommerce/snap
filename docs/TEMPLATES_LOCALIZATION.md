@@ -190,8 +190,6 @@ Each currency's locale sets its symbol and, where they differ from the `Price` c
 | `ZAR` | South African Rand | R1 234 567,89 |
 | `ZMW` | Zambian Kwacha | ZK1,234,567.89 |
 
----
-
 ### Per Currency Overrides
 
 Several currencies have more than one accepted presentation - `$1,099.99` or `$1,099.99 USD`, `AED 1,099.99` or `1,099.99 د.إ`. The built-in locales pick one convention per currency; the top-level `currencies` property overrides component props for a single currency, layered on top of that locale.

@@ -9,7 +9,7 @@ Profiles must be setup in the Athos Search & Product Discovery Console (ASD) and
 
 >[!TIP]
 > See [Recommendations](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_RECOMMENDATIONS.md) for setting up the Default/Bundle templates before continuing here.
----
+
 ## Installation
 
 Recommendations are added to the page by placing a **recommendations script block** — a `<script type="athos/recommendations">` tag containing a `profiles` array, one entry per recommendation profile you want rendered on the page.
@@ -56,7 +56,7 @@ The script block doesn't need to be in the `<head>`. In the example below, a Sho
 
 > [!IMPORTANT]
 > Each profile entry creates a single controller (profiles in the same script block share one batched API request), regardless of how many DOM elements match its `selector`. If multiple elements match, they all render using the same shared controller and recommendation data. To render different recommendation data in different locations, use separate profile entries.
----
+
 ## Recommendation Context Variables
 Context variables are set within the script blocks and can be used to set either global or per profile (profile specific) functionality. Variables are used to alter the results displayed by our recommendations and may be required depending on the profile placements in use.
 
@@ -106,7 +106,6 @@ Global context variables are set via a `globals` object in the recommendations s
 
 >[!TIP]
 >Global `filters` (above) and profile-level `options.filters` (above) are two different things despite the shared name — global `filters` apply to every profile in the batch, while `options.filters` scope to just that one profile.
----
 
 ## Batching and Ordering
 Each "athos/recommendations" script block groups multiple recommendation profiles into a single API request, known as a batch. By default, the script tag fetches recommendations for all profiles with a matching selector in one batched request. The order of profiles in the array determines their priority within the batch.
@@ -140,7 +139,6 @@ While batching all profiles together is generally the most efficient approach, t
 	];
 </script>
 ```
----
 
 ## Deduping
 
@@ -281,7 +279,6 @@ The example below filters the recommendations for products matching field `color
 </script>
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: I added a new profile to an existing batch, but it's not being deduped against the others. Why?**

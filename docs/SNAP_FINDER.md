@@ -8,8 +8,6 @@ A Finder is a guided-selling experience that narrows down products through a seq
 
 <img src="https://github.com/athoscommerce/snap/blob/main/images/finder-example.png?raw=true" alt="A finder with dropdown selections and Find and Reset buttons" />
 
----
-
 ## Finder Controller
 To set up a product Finder using Snap, we'll need to define a finder controller in our Snap configuration.
 
@@ -119,7 +117,7 @@ const snap = new Snap({
 
 >[!NOTE]
 >When using fields that are not of hierarchy type, `levels` are not required. Specifying `levels` will display a dropdown for each hierarchy level. Finders that use hierarchy fields will enforce selecting dropdowns in order by disabling the following dropdowns. If `levels` are not defined, a single dropdown will be displayed on the initial load. Each selection will dynamically append additional dropdowns until there are no more available selections.
----
+
 ## Component Example
 
 ```js
@@ -183,7 +181,6 @@ export const Finder = observer((props) => {
 });
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: Finder renders nothing — no dropdowns show up at all. Why?**

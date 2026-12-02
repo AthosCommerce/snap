@@ -26,8 +26,6 @@ controller.store.results.map(result => {
 })
 ```
 
----
-
 >[!IMPORTANT]
 > The remaining events below rely on beacon data that is tracked outside of the main integration code. To ensure accurate reporting, these tracking events should be implemented on the relevant pages. Note that these tracking methods require the `bundle.js` script to be present on any page where they are used.
 
@@ -301,7 +299,6 @@ Allows for real-time updates to any recommendations when an element with this at
 <button ss-track-cart-view>View Cart</button>
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: My `Order Transaction` or `Product View` event isn't showing up in reporting. Why?**

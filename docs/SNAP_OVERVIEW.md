@@ -36,7 +36,5 @@ A root Preact component renders to the controller's target, receiving the contro
 **5. Interaction → urlManager → loop.**
 Clicking a facet, page number, or sort option updates the urlManager state, which triggers a new `controller.search()` — and the cycle repeats from step 2.
  
----
-
 >[!TIP]
 >For the concrete configuration and component code behind this lifecycle, see [Minimum Viable Controller](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_SETUP.md#minimum-viable-controller) in Setup — it walks through the controller config, `ControllerProvider`, and the `withController`/`observer` pattern used to build `Content` and `Results` components step by step.

@@ -66,7 +66,6 @@ const config = {
 const snap = new Snap(config);
 ```
 
----
 ## Troubleshooting FAQ
 
 **Q: My filter shows up as a normal, removable filter instead of being invisible to the shopper. Why?**
