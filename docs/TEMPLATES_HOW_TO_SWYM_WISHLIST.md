@@ -1,4 +1,4 @@
-## Using the Swym Wishlist Plugin
+# Using the Swym Wishlist Plugin
 
 The **Swym Wishlist plugin** connects the Swym Wishlist Plus app to Snap results. After each search it registers the results in Swym's product data and initializes the wishlist buttons rendered in your result component through the Swym SDK, so they add, remove and show the added state exactly as the theme's own buttons do. It can be used on every platform, and requires the Swym Wishlist Plus app to be installed on the store so that the Swym SDK loads on the page.
 

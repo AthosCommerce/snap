@@ -1,4 +1,4 @@
-## Using the Shopify Markets Plugin
+# Using the Shopify Markets Plugin
 
 The **Shopify Markets plugin** fetches region-specific product pricing from the Shopify Storefront API for storefronts using Shopify Markets, and writes it onto the results (`result.mappings.core.price` and `msrp`). It only fetches when the shopper's country (`Shopify.country`) differs from the plugin's `baseCountry` (default `'US'`); otherwise the indexed prices are kept.
 It localizes the price *values*; displaying them correctly also needs the matching currency locale, so configuring `markets` with a non-empty `token` automatically enables the [Shopify Currency plugin](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_HOW_TO_SHOPIFY_CURRENCY.md), unless `plugins.shopify.currency.enabled` is `false`. The plugin is not registered at all without a `token`.

@@ -1,4 +1,4 @@
-## Using Theme Variables in Styles
+# Using Theme Variables in Styles
 
 Theme breakpoint values (set in `theme.variables.breakpoints`, merged over the extended theme's own values) are available inside both the global `theme.style` function (as `variables.breakpoints`) and component-level style scripts (as `props.theme.variables.breakpoints`). Using them ensures your media queries always stay in sync with the responsive overrides defined in your theme configuration.
 

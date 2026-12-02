@@ -707,9 +707,8 @@ import('./docs/documents.js').then(function (_) {
 			setTimeout(() => updateLegend(id), 1);
 		};
 
-		// adds ids to headings for permalinks and handles clicks to copy to clipboard
-		const headingsRaw = Array.from(document.querySelectorAll('#content h2, #content h3'));
-		const headings = headingsRaw.map((heading) => {
+		// adds an id to a heading for permalinks and handles clicks to copy to clipboard
+		const addPermalink = (heading) => {
 			heading.role = 'link';
 			const id = createHeadingId(heading);
 			heading.id = id;
@@ -730,6 +729,16 @@ import('./docs/documents.js').then(function (_) {
 						// clipboard unavailable or denied - the URL hash still updates, just skip the "copied" note
 					});
 			});
+			return id;
+		};
+
+		// the page title is linkable too, but shows as the legend title rather than a legend item
+		const titleHeading = document.querySelector('#content h1');
+		const titleId = titleHeading ? addPermalink(titleHeading) : null;
+
+		const headingsRaw = Array.from(document.querySelectorAll('#content h2, #content h3'));
+		const headings = headingsRaw.map((heading) => {
+			addPermalink(heading);
 			const observer = new IntersectionObserver((entries) => {
 				entries.forEach((entry) => {
 					if (entry.isIntersecting) {
@@ -753,10 +762,11 @@ import('./docs/documents.js').then(function (_) {
 		if (headings.length) {
 			const legend = document.createElement('div');
 			legend.classList.add('legend');
-			const title = document.querySelector('#content h1')?.textContent;
 			legend.innerHTML =
 				`<div class="legend-container">` +
-				(title ? `<div class="legend-title">${title}</div>` : '') +
+				(titleHeading
+					? `<div class="legend-title"><a href="javascript:void(0)" onclick="updateLegend('${titleId}')">${titleHeading.textContent}</a></div>`
+					: '') +
 				`
 						<ul>
 							${headings

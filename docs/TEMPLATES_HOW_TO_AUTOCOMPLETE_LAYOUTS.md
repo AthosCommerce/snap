@@ -1,4 +1,4 @@
-## Customizing Autocomplete Layouts
+# Customizing Autocomplete Layouts
 
 Snap Templates ships three autocomplete variants — `AutocompleteFixed`, `AutocompleteModal`, and `AutocompleteSlideout`. All of them use the `AutocompleteLayout` component under the hood, whose `layout` prop controls which sections appear and how they are arranged. The `results` sub-component exposes `columns` and `rows` to control the product grid inside the dropdown.
 

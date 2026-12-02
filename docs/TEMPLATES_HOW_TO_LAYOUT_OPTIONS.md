@@ -1,4 +1,4 @@
-## Layout Options & Layout Selector
+# Layout Options & Layout Selector
 
 The `layoutOptions` prop on the Search templates lets users switch between pre-defined result grid configurations at runtime. A `layoutSelector` widget in a toolbar renders the toggle UI. When a user selects an option, its `overrides.components` are applied to that template's component tree automatically.
 

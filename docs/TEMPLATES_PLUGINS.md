@@ -1,4 +1,4 @@
-## Templates Plugins
+# Templates Plugins
 
 Plugins provide functionality to tie into various events within the Snap controllers by adding middleware on these events. The `plugins` object allows you to use and configure various plugins that are available within Snap Templates. Plugin configurations are grouped by the integration platform, `shopify`, `magento2`, `bigCommerce` and `common` (applies to all platforms, except `common.addToCart`), plus `custom` in unlocked mode. Platform groups only take effect when `config.platform` matches; a group for another platform is accepted by the types but ignored. Plugins listed as Enabled run without any configuration; set `enabled: false` in a plugin's configuration to turn it off (the Shopify `markets` plugin has no `enabled` option - it runs whenever `token` is set).
 

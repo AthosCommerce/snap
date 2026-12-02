@@ -1,4 +1,4 @@
-## Templates How Tos
+# Templates How Tos
 
 Step-by-step guides for common Snap Templates tasks. Each how-to has its own page. For the full list of configuration options, see [Templates Config](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_CONFIG.md) and [Templates Theming](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_THEMING.md).
 

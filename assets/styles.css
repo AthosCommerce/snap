@@ -305,6 +305,7 @@ table td {
 	box-shadow: 0 3px 0 0px var(--athos-secondary);
 }
 
+#content h1,
 #content h2, 
 #content h3, 
 #content h4, 
@@ -316,6 +317,7 @@ table td {
 	transition: background 0.5s ease;
 }
 
+#content h1::before,
 #content h2::before,
 #content h3::before,
 #content h4::before,
@@ -336,6 +338,7 @@ table td {
 	color: var(--athos-secondary);
 }
 
+#content h1:hover::before,
 #content h2:hover::before,
 #content h3:hover::before,
 #content h4:hover::before,
@@ -366,7 +369,6 @@ table td {
 	margin-top: 2em;
 }
 
-#markdown h2:first-of-type:not(h1 ~ h2),
 #markdown h1 {
 	color: var(--athos-primary);
 	border-bottom: 3px solid var(--athos-primary);
@@ -692,7 +694,11 @@ code:not([class]) {
 }
 .legend-title {
 	font-size: 1.2em;
-    margin-bottom: 1em;
+	margin-bottom: 0.4em;
+}
+/* .legend prefix outranks `.dark-mode a`, like the legend items */
+.legend .legend-title a {
+	color: inherit;
 }
 .legend ul {
 	list-style: none;

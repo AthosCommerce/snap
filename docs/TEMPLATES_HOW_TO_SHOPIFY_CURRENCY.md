@@ -1,4 +1,4 @@
-## Using the Shopify Currency Plugin
+# Using the Shopify Currency Plugin
 
 The **Shopify Currency plugin** takes the storefront's active currency (`Shopify.currency.active`) and applies the matching built-in currency locale, so the `Price` component's symbol, symbol position, decimal places and separators follow the market the shopper is browsing in. If `Shopify.currency.active` is missing or not a [supported currency](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_LOCALIZATION.md#supported-currencies), the plugin logs a warning and keeps `config.currency`. It is the display-side companion to the Markets plugin, which localizes the price values themselves.
 

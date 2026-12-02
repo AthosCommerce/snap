@@ -1,4 +1,4 @@
-## Localization
+# Localization
 
 Snap Templates localization is controlled by two [config](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_CONFIG.md) options: `config.language` selects the text translations applied across components, and `config.currency` selects how prices are displayed. They default to English (`EN`) and US Dollar (`USD`); an unknown code logs a console warning and falls back to that default. Both can also be changed at run-time via `window.athos.templates.setLanguage()` and `window.athos.templates.setCurrency()` (async; an unknown code logs a warning and leaves the current value unchanged).
 

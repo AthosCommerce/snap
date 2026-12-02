@@ -1,4 +1,4 @@
-## Custom Component Overrides
+# Custom Component Overrides
 
 The `customComponent` prop lets you completely replace a component in the tree with your own implementation. It works by referencing the name of a component you've registered in the `components` section of your configuration. This is only available in an **unlocked** configuration.
 

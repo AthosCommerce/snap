@@ -1,4 +1,4 @@
-## Customizing Toolbar Layouts
+# Customizing Toolbar Layouts
 
 The Search component (and `SearchCollapsible` and `SearchHorizontal`, which are built on it) renders three toolbars — **top**, **middle**, and **bottom** — that frame the result grid. Each toolbar accepts a `layout` prop: a 2-D array where each inner array defines a row, and the strings within a row are the module names to render left-to-right.
 

@@ -1,4 +1,4 @@
-## Templates Theming
+# Templates Theming
 Theming in Snap Templates is the primary method of customizing a template. A theme configuration defines a theme from the library to extend, theme variables, component props and responsive changes via overrides as well as global styles and a global result (product card) component.
 
 ```tsx

@@ -1,4 +1,4 @@
-## Templates
+# Templates
 
 Snap Templates is an alternative method of creating an Athos integration. The documentation in this 'Templates' section is only applicable if you are utilizing the `SnapTemplates` export. While there is overlap across other pages in the documentation, this section aims to outline the differences.
 

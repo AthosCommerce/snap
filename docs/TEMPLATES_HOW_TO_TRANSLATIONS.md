@@ -1,4 +1,4 @@
-## Language Translations
+# Language Translations
 
 Snap Templates includes built-in language support for 15 languages - see [Supported Languages](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_LOCALIZATION.md#supported-languages) for the codes. The active language is set via `config.language` (default English; an unknown code logs a warning and falls back to English). The top-level `translations` property in your configuration lets you override or extend the text strings of any component that has translatable text, for a given language.
 
