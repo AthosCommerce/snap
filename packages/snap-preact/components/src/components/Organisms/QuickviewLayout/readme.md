@@ -11,7 +11,7 @@ The state half of the feature lives on `QuickviewManager` (`@athoscommerce/snap-
 
 ## Usage
 
-When using Snap templates, a `QuickviewManager` is only created when the config has a `quickview` section. Its `targets[].component` is required and picks the container - `'QuickviewModal'` or `'QuickviewSlideout'` - which is injected into a `#athos-quickview` element appended to `targets[].selector` (default `body`).
+When using Snap templates, a `QuickviewManager` is only created when the config has a `quickview` section. Its `targets[].component` is required and picks the container - `'QuickviewModal'` or `'QuickviewSlideout'` - which is injected into a `#athos-quickview` element appended to `targets[].selector` (default `body`). With more than one target, the later ones get `#athos-quickview-<index>` (`#athos-quickview-1`, `#athos-quickview-2`, ...).
 
 ```tsx
 // Default (centered modal)
@@ -37,7 +37,7 @@ Each module name maps to a library component (so theme selectors and `customComp
 - `variantSelections` — one `VariantSelection` per variant selection.
 - `variantSelection.<field>` — a single `VariantSelection` for the matching selection field (e.g. `variantSelection.color`). The field also matches its component-name form (`color_family` → `color-family`), so `variantSelection.<field>` theme selectors can target it. A bare `variantSelection` module is not supported.
 - `productDetail.<path>` — a single product field via the `ProductDetail` atom, resolved from an explicit dot-path (e.g. `productDetail.mappings.core.name` or `productDetail.attributes.brand`). `productDetail.mappings.core.name` is the title; `productDetail.mappings.core.description` renders as rich HTML. Any product path is valid. The path's final segment names the component, so `productDetail.<name>` theme selectors can target it (e.g. `productDetail.description`).
-- `button.add-to-cart` / `button.more-info` — the action `Button`s (More info only renders when the product has a `url`). Clicking More info tracks a clickThrough for the product (`controller.track.product.clickThrough`, delegated with `quickView: true`) before navigating to the product page.
+- `button.add-to-cart` / `button.more-info` — the action `Button`s (More info only renders when the product has a `url`). Clicking More info tracks a clickThrough for the product (`quickviewManager.track.product.clickThrough`, delegated to the controller that opened the quickview with `quickView: true`) before navigating to the product page.
 - `quantityPicker` — the `QuantityPicker` molecule bound to the observable `product.quantity`, so `button.add-to-cart` adds the selected quantity to the cart. Part of both default layouts, in the same row as `button.add-to-cart`.
 - `productDetailTable` — the `ProductDetailTable` molecule (opt-in via the `displayFields` config).
 - `recommendation.<profile>` — a recommendation carousel for the named profile. `<profile>` becomes the `RecommendationController` **tag**; the controller is seeded with the currently-viewed product (`mappings.core.parentId || product.id`) and rendered through the theme's `Recommendation` component (configurable via the `recommendation` prop). The profile also names the component, so `recommendation.<profile>` theme selectors can target it. Renders `null` until the controller's store is loaded.
@@ -113,11 +113,11 @@ Recommendations require a Snap templates context (`useSnap().templates`); render
 
 ## Tracking
 
-Both containers wrap the layout in the exported `QuickviewTracker` component whenever a product is displayed. It uses the `useTracking` hook (`track: { click: false }`) to observe the quickview content and calls `quickviewManager.track.product.impression(product)` once the content has actually been viewed (the standard impression thresholds apply: ≥70% visible for at least 1s). The `QuickviewManager` delegates the call to the controller that opened the quickview with `{ quickView: true }`, and quickview impressions dedup separately from grid impressions there — one of each kind per product per response.
+Both containers wrap the layout in the exported `QuickviewTracker` component whenever a product is displayed. It uses the `useTracking` hook (`track: { click: false }`) to observe the quickview content and calls `quickviewManager.track.product.impression(product)` once the content has been in view for at least 1s. The visibility threshold is `0` rather than the standard 70%, so any visible part of the quickview counts. The `QuickviewManager` delegates the call to the controller that opened the quickview with `{ quickView: true }`, and quickview impressions dedup separately from grid impressions there — one of each kind per product per response.
 
 The tracker is keyed by `responseId`-`product.id`, so displaying a different product (or the same product from a new search response) remounts it and the new product view is observed and tracked. Because the impression fires from the containers, a standalone `QuickviewLayout` does not track impressions on its own.
 
-Generic click tracking is disabled inside the quickview (`track: { click: false }` — clicks on the content do not send click/clickThrough events). The only click-type event is the **More info** button, which tracks a clickThrough for the product before navigating to the product page. Add-to-cart tracking runs through `controller.addToCart`, which delegates to the originating controller's cart integration (also flagged `quickView: true`).
+Generic click tracking is disabled inside the quickview (`track: { click: false }` — clicks on the content do not send click/clickThrough events). The only click-type event is the **More info** button, which tracks a clickThrough for the product before navigating to the product page. Add-to-cart tracking runs through `quickviewManager.addToCart`, which delegates to the originating controller's cart integration (also flagged `quickView: true`).
 
 ## Styling & containers
 

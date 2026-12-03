@@ -9,7 +9,7 @@ Background filters allow a page to be refined without displaying the active filt
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
 | `field` | string | ✔️ | The field name to filter on (e.g., 'collection_handle', 'category', 'brand') |
-| `value` | string \| number \| object | ✔️ | The value to filter by: a string or number for type 'value', or `{ low, high }` for type 'range'. For multiple 'value' type filters provide an entry for each value as a new background filter object. |
+| `value` | string \| object | ✔️ | The value to filter by: a string for type 'value' (write numeric values as strings, e.g. `'123'`), or `{ low, high }` for type 'range'. For multiple 'value' type filters provide an entry for each value as a new background filter object. |
 | `type` | string | ✔️ | Filter type. Supported values: 'value', 'range' |
 | `background` | boolean | ✔️ | Must be set to `true` to indicate this is a background filter |
 

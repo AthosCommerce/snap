@@ -71,7 +71,7 @@ The following properties are specific to an Autocomplete Store via an Autocomple
 
 ### AutocompleteController.store.terms
 
-The `terms` property contains an array of autocomplete terms relevant to the query. Each term has a `preview` method, invoked on the `onFocus` event of a term value — this locks the current terms and unlocks the previous facets (if changing terms with a facet filter applied), so the store update for the new term doesn't change the original terms.
+The `terms` property contains an array of autocomplete terms relevant to the query. Each term has a `preview` method, invoked when a term value is hovered or focused — this locks the current terms and unlocks the previous facets (if changing terms with a facet filter applied), so the store update for the new term doesn't change the original terms.
 
 <img src="https://github.com/athoscommerce/snap/blob/main/images/autocomplete-term-preview.gif?raw=true" alt="Hovering suggested terms in autocomplete updates the previewed results" />
 
@@ -80,6 +80,7 @@ The `terms` property contains an array of autocomplete terms relevant to the que
 
 import { h } from 'preact';
 import { observer } from 'mobx-react-lite';
+import { createHoverProps } from '@athoscommerce/snap-preact/components';
 
 export const Terms = observer((props) => {
 	const { terms } = props;
@@ -88,7 +89,7 @@ export const Terms = observer((props) => {
 		<ul class="ss__terms">
 			{terms.map((term) => (
 				<li key={term.value} class={`ss__terms__term ${term.active ? 'ss__terms__term--active' : ''}`}>
-					<a href={term.url.href} onFocus={term.preview}>
+					<a href={term.url.href} onFocus={term.preview} {...createHoverProps(term.preview)}>
 						{term.value}
 					</a>
 				</li>
@@ -97,6 +98,8 @@ export const Terms = observer((props) => {
 	) : null;
 });
 ```
+
+`createHoverProps` returns the `onMouseEnter` and `onMouseLeave` handlers that call `preview` once the pointer has rested on the term (333ms by default), so passing over other terms on the way doesn't trigger a request for each. `onFocus` covers keyboard navigation.
 
 >[!TIP]
 >`trending` and `history` (below) are arrays of this same `Term` shape — `Terms` takes `terms` as a prop, so the same component renders all three, just passed a different store property.
@@ -125,11 +128,11 @@ The remaining properties are shared with `SearchController`. These are identical
 
 ### AutocompleteController.store.search
 
-Same shape as `SearchController.store.search`, except that it does not contain a `didYouMean` query and adds a `correctedQuery`.
+Same shape as `SearchController.store.search`, except that it does not contain a `didYouMean` or `originalQuery` query and adds a `correctedQuery`.
 
 ### AutocompleteController.store.facets
 
-Same shape as `SearchController.store.facets`, with one addition: each facet value also has a `preview` method — invoked on `onFocus`, it marks the value as filtered and locks the facets (so they don't change while the shopper previews other values). Unlike `terms.preview`, it does not lock or change the terms.
+Same shape as `SearchController.store.facets`, with one addition: each facet value also has a `preview` method — invoked on hover or focus, it marks the value as filtered and locks the facets (so they don't change while the shopper previews other values). Unlike `terms.preview`, it does not lock or change the terms.
 
 ## Putting It Together
 
@@ -145,15 +148,22 @@ import { Terms } from '../Terms/Terms';
 import { Results } from '../Results/Results';
 
 export const Autocomplete = withController(observer((props) => {
-	const { controller } = props;
+	// Snap passes the <input> this component was targeted for as the `input` prop
+	const { controller, input } = props;
 	const { store } = controller;
-	const { search, terms, trending, history, results } = store;
+	const { state, terms, trending, history, results } = store;
 
+	// only render for the focused input - this is what closes autocomplete when the shopper leaves it
 	// trending and history are shown before the first autocomplete response, so don't gate on store.loaded alone
-	return store.loaded || trending.length || history.length ? (
+	const visible =
+		input === state.focusedInput &&
+		(terms.length !== 0 || trending.length !== 0 || history.length !== 0 || (state.input && store.loaded));
+
+	return visible ? (
 		<ControllerProvider controller={controller}>
 			<div class="ss__autocomplete">
-				{search?.query?.string
+				{/* state.input is what the shopper typed - previewing a trending or history term doesn't change it */}
+				{state.input
 					? <Terms terms={terms} />
 					: <Terms terms={[...trending, ...history]} />}
 				{results.length !== 0 && <Results />}
@@ -178,5 +188,5 @@ export const Autocomplete = withController(observer((props) => {
 
 **Q: Hovering a suggested term doesn't update the results/facets preview. Why?**
 <br>
-**A:** Confirm `term.preview` is wired to the term's `onFocus` event, as shown in the `Terms` example above — without calling `preview()`, the store has no signal to fetch and lock in that term's results.
+**A:** Confirm `term.preview` is wired to the term's hover events with `createHoverProps` (and to `onFocus` for keyboard navigation), as shown in the `Terms` example above — `onFocus` alone doesn't fire on mouse hover, and without calling `preview()` the store has no signal to fetch and lock in that term's results.
 

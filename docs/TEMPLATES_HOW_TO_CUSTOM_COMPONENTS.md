@@ -78,9 +78,10 @@ const config = validateTemplatesConfigUnlocked({
 				perPage: {
 					customComponent: 'MyPerPage',
 				},
-				//or
-				//Replace only specific perPage components based on the treePath. 
-				'toolbar.top perPage': {
+				// or
+				// Replace only specific perPage components based on the treePath.
+				// (the Search template renders perPage in its middle toolbar)
+				'toolbar.middle perPage': {
 					customComponent: 'MyPerPage',
 				}
 			},

@@ -13,7 +13,7 @@ The default `result` component renders one `variantSelection` per variant option
 
 Selecting a value updates the result card - its image, price and other details switch to the selected variant.
 
-Use theme overrides to hide the selections or change how they render. `variantSelection` takes the option field name after a dot to target a single option:
+Use theme overrides to hide the selections or change how they render. `variantSelection` takes the option field name after a dot to target a single option. The name is the field in lower case with underscores as dashes, so a `Color_Family` field is targeted with `variantSelection.color-family`:
 
 ```tsx
 import { SnapTemplates, validateTemplatesConfig } from '@athoscommerce/snap-preact';
@@ -60,9 +60,9 @@ Each entry in `options` accepts:
 | Property | Description |
 | :--- | :--- |
 | `label` | Custom display label for the option field (e.g. "color" → "Colour") |
-| `preSelected` | Array of option values to select by default (e.g. `['red', 'blue']`) |
+| `preSelected` | Array of option values to select by default (e.g. `['red', 'blue']`). Only applied when `autoSelect` is `true` |
 | `thumbnailBackgroundImages` | When `true`, uses the variant thumbnail images as option background images |
-| `mappings` | Object of value-specific overrides, keyed by option value |
+| `mappings` | Object of value-specific overrides, keyed by the option value in lower case (`red` for a `Red` value) |
 | `mappings[optionValue].label` | Override display label for a specific option value |
 | `mappings[optionValue].background` | Override background color for a specific option value |
 | `mappings[optionValue].backgroundImageUrl` | Override background image URL for a specific option value |
@@ -75,6 +75,8 @@ new SnapTemplates(validateTemplatesConfig({
 		settings: {
 			variants: {
 				showDisabledSelectionValues: true,
+				// required for preSelected to apply
+				autoSelect: true,
 				options: {
 					color: {
 						label: 'Colour',

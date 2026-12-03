@@ -201,7 +201,7 @@ With that in place, `npm run dev` will render live search results into your mock
 
 **Q: My mockup page loads but no components render. Why?**
 <br>
-**A:** Confirm the mockup's `<script src="bundle.js">` tag is present and points to the dev server's bundle — see [Local mockup file](#local-mockup-file). Also confirm `siteId` in your controller config matches a valid site in the [Athos Search & Product Discovery Console](https://console.athoscommerce.net).
+**A:** Confirm the mockup's `<script src="bundle.js">` tag is present and points to the dev server's bundle — see [Local mockup file](#local-mockup-file). Also confirm the `siteId` in your Snap config (`client.globals.siteId`) matches a valid site in the [Athos Search & Product Discovery Console](https://console.athoscommerce.net).
 
 **Q: Setup ran fine and components render, but I don't see any results. What should I check?**
 <br>

@@ -331,7 +331,7 @@ export const SortBy = withController(observer((props) => {
 				}}
 			>
 				{sorting.options.map((option) => (
-					<option value={option.value} selected={option.value === sorting.current.value}>
+					<option value={option.value} selected={option.value === sorting.current?.value}>
 						{option.label}
 					</option>
 				))}
@@ -404,7 +404,7 @@ export const Content = observer((props) => {
 
 **Q: Clicking a facet value or filter link doesn't update the results. What am I missing?**
 <br>
-**A:** Make sure you're spreading `{...value.url.link}` (or `{...filter.url.link}`) onto the element, not just reading `.url.href`. `url.link` provides the `href` and the `onClick` handler together — using only one or the other breaks the URL update, the search request, or both.
+**A:** Make sure you're spreading `{...value.url.link}` (or `{...filter.url.link}`) onto the element, not just reading `.url.href`. `url.link` provides the `href` and the `onClick` handler together — with only the `href` the click is a normal browser navigation instead of an in-page update, and with only the `onClick` the element is no longer a real link (no open in a new tab, nothing for crawlers to follow).
 
 **Q: Product clicks and impressions aren't showing up in tracking/analytics. Why?**
 <br>
@@ -416,4 +416,4 @@ export const Content = observer((props) => {
 
 **Q: The sort dropdown doesn't seem to reflect the option I selected. Why?**
 <br>
-**A:** Confirm the `<option>`'s `selected` attribute is bound to `option.value === sorting.current.value` (as in the `SortBy.jsx` example above), and that `onChange` calls `selectedOption.url.go()` — that's what actually triggers the new sorted request and updates `sorting.current`.
+**A:** Confirm the `<option>`'s `selected` attribute is bound to `option.value === sorting.current?.value` (as in the `SortBy.jsx` example above), and that `onChange` calls `selectedOption.url.go()` — that's what actually triggers the new sorted request and updates `sorting.current`.

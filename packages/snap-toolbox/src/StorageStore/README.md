@@ -72,7 +72,7 @@ storage.clear()
 ```
 
 ## `state` property
-The `state` object holds all stored data, keyed by path (not nested under `key`). It is refreshed from the backing storage whenever `get` or `set` is called. If a config has not been provided, or the storage fell back to memory, the StorageStore manages its `state` object instead of using session storage, local storage, or cookies. 
+The `state` object holds all stored data, nested by path segment (not under `key`) - `set('a.b', 1)` gives `{ a: { b: 1 } }`. It is refreshed from the backing storage whenever `get` or `set` is called. If a config has not been provided, or the storage fell back to memory, the StorageStore manages its `state` object instead of using session storage, local storage, or cookies. 
 
 This `state` object can be accessed directly:
 

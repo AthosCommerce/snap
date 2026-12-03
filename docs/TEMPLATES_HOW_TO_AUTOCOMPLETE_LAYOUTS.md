@@ -77,10 +77,10 @@ columns: 4, rows: 1  →  [ result ][ result ][ result ][ result ]   (4 products
 
 ### Example: Standard Three-Column Layout
 
-The default desktop layout places terms in the left column, facets in the middle, and results with a see-more link on the right.
+The default desktop layout of `AutocompleteFixed` and `AutocompleteModal` places terms in the left column, facets in the middle, and results with a see-more link on the right. `AutocompleteSlideout` defaults to a single stacked column instead (`[['button.see-more'], ['termsList'], ['tabSelection'], ['content']]`) with a 2x2 result grid.
 
 > [!NOTE]
-> Any `theme.overrides.default` entry outranks the extended theme's own `mobile` and `tablet` overrides, which give the autocomplete templates a `'mobile'` layout on mobile, a `[['c1', 'c3']]` layout on tablet and a smaller result grid on both. When you set `layout` or the `results` grid under `default`, set them again in `mobile` and `tablet` (as the examples below do), or those breakpoints use your `default` values.
+> Any `theme.overrides.default` entry outranks the extended theme's own `mobile` and `tablet` overrides, which give `AutocompleteFixed` and `AutocompleteModal` a `'mobile'` layout on mobile, a `[['c1', 'c3']]` layout on tablet and a smaller result grid on both (`AutocompleteSlideout` only has the `'mobile'` layout override). When you set `layout` or the `results` grid under `default`, set them again in `mobile` and `tablet` (as the examples below do), or those breakpoints use your `default` values.
 
 ```tsx
 new SnapTemplates(validateTemplatesConfig({
@@ -155,9 +155,10 @@ new SnapTemplates(validateTemplatesConfig({
 					},
 
 					// Remaining space for results + CTA
+					// (tabSelection keeps the tabs of a tabbed search - it renders nothing without tabs)
 					column3: {
 						width: 'auto',
-						layout: [['content'], ['_', 'button.see-more']],
+						layout: [['tabSelection'], ['content'], ['_', 'button.see-more']],
 					},
 				},
 
@@ -215,9 +216,10 @@ new SnapTemplates(validateTemplatesConfig({
 					},
 
 					// product results
+					// (tabSelection keeps the tabs of a tabbed search - it renders nothing without tabs)
 					column3: {
 						width: 'auto',
-						layout: ['content'],
+						layout: [['tabSelection'], ['content']],
 					},
 				},
 			},

@@ -113,7 +113,7 @@ To enable unlocked mode you must:
 
 This makes additional configuration capabilities available:
 
-1. **Custom Component Prop in Theme Overrides for most components** - Ability to use the `customComponent` prop when customizing theme overrides, to completely replace what renders for a specific component. `result` and the template components (such as `search` or `autocompleteFixed`) do not support it - see [The `customComponent` Override Prop](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_THEMING.md#the-customcomponent-override-prop). A component used as a `customComponent` must be registered under `components.<componentType>` (see [Registering additional components](#registering-additional-components)).
+1. **Custom Component Prop in Theme Overrides for most components** - Ability to use the `customComponent` prop when customizing theme overrides, to completely replace what renders for a specific component. It has no effect on `result` or on the template components (such as `search` or `autocompleteFixed`) - see [The `customComponent` Override Prop](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_THEMING.md#the-customcomponent-override-prop). A component used as a `customComponent` must be registered under `components.<componentType>` (see [Registering additional components](#registering-additional-components)).
 
 2. **Custom Plugins** - Ability to define and register custom plugin functions (under `plugins.custom`) that integrate with the controller lifecycle.
 

@@ -386,9 +386,9 @@ Unlike `resultComponent`, `customComponent` does not use built-in fallback names
 > When using a locked configuration (the default), only the `resultComponent` prop is available. To use `customComponent`, you must use an unlocked configuration. See [Unlocked Configuration](https://github.com/athoscommerce/snap/blob/main/docs/TEMPLATES_CONFIG.md#unlocked-configuration) for more details.
 
 > [!IMPORTANT]
-> These components do **not** accept `customComponent` as an override, in locked or unlocked configurations:
+> `customComponent` has no effect on these components, in locked or unlocked configurations:
 > - `result` - to swap out result rendering, use [`resultComponent`](#the-resultcomponent-override-prop) on a parent template (`search`, `autocompleteFixed`, a recommendation template, etc.) or the [`globalResultComponent`](#theme-globalresultcomponent) theme setting instead.
-> - The template components themselves (`search`, `searchCollapsible`, `searchHorizontal`, `autocompleteFixed`, `autocompleteModal`, `autocompleteSlideout`, the recommendation templates and the quickview templates) and the `autocompleteLayout` component.
+> - The template components themselves (`search`, `searchCollapsible`, `searchHorizontal`, `autocompleteFixed`, `autocompleteModal`, `autocompleteSlideout`, the recommendation templates and the quickview templates) and the `autocompleteLayout` component. An unlocked configuration does not report `customComponent` on these as a type error - it is ignored when the template renders.
 
 **Usage Example:**
 

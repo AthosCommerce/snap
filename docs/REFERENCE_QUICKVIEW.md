@@ -121,7 +121,7 @@ quickview: {
 
 Both containers render the [QuickviewLayout](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Organisms/QuickviewLayout/readme.md) organism, which arranges named **modules** via a `layout` prop - the same pattern as `AutocompleteLayout`. Pass `layout` and `column1`-`column4` to the container (through the targeter `props`), which passes them down to `QuickviewLayout`. Every column needs a `width` (a CSS width or `'auto'`).
 
-Available modules include `slideshow`, `calloutBadge` (or `calloutBadge.<tag>` for a custom badge tag), `variantSelections` (or a single `variantSelection.<field>`), `productDetail.<path>` (any product field by dot-path, e.g. `productDetail.mappings.core.name`), `button.add-to-cart`, `button.more-info`, `quantityPicker`, `productDetailTable` (driven by `displayFields`), `recommendation.<profile>` (a recommendation carousel seeded with the viewed product), the `_` separator, and columns `c1`-`c4` which recurse into `column1`-`column4` configs.
+Available modules include `slideshow`, `calloutBadge` (or `calloutBadge.<tag>` for a custom badge tag), `variantSelections` (or a single `variantSelection.<field>`), `productDetail.<path>` (any product field by dot-path, e.g. `productDetail.mappings.core.name`), `button.add-to-cart`, `button.more-info`, `quantityPicker`, `productDetailTable` (driven by `displayFields`), the `_` separator, and columns `c1`-`c4` which recurse into `column1`-`column4` configs. The `recommendation.<profile>` module (a recommendation carousel seeded with the viewed product) is only available in Snap Templates - in a standard Snap integration it renders nothing.
 
 ```js
 props: {

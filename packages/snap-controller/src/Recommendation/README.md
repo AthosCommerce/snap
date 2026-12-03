@@ -8,7 +8,7 @@ The `RecommendationController` is used when making queries to the API `recommend
 |---|---|:---:|:---:|
 | id | unique identifier for this controller | ➖ | ✔️ |
 | tag | unique name of the recommendations profile | ➖ | ✔️ |
-| branch | template branch name sent with the recommendation request (see [Branching](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/src/Instantiators/README.md#branching)) | 'production' |   |
+| branch | template branch name sent with the profile request (see [Branching](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/src/Instantiators/README.md#branching)) | 'production' |   |
 | realtime | update recommendations if cart contents change (requires [cart attribute tracking](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_TRACKING_MANUAL.md#cart-attribute-tracking)) | ➖ |   |
 | batched | batch multiple recommendations into a single network request | true |   |
 | globals | keys defined here will be passed to the API request (can overwrite global config)| ➖ |   |
