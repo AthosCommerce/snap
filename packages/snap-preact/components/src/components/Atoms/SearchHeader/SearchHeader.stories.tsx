@@ -201,6 +201,18 @@ export default {
 			},
 			control: { type: 'boolean' },
 		},
+		titleTag: {
+			description: 'Heading element used for every title variant (results, expanded search, no results, landing page)',
+			table: {
+				type: {
+					summary: "'h1' | 'h2' | 'h3' | 'h4'",
+				},
+				category: 'Templates Legal',
+				defaultValue: { summary: 'h3' },
+			},
+			options: ['h1', 'h2', 'h3', 'h4'],
+			control: { type: 'select' },
+		},
 		...componentArgs,
 	},
 };
