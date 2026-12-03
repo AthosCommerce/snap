@@ -205,12 +205,12 @@ export default {
 			description: 'Heading element used for every title variant (results, expanded search, no results, landing page)',
 			table: {
 				type: {
-					summary: "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6'",
+					summary: "'h1' | 'h2' | 'h3' | 'h4'",
 				},
 				category: 'Templates Legal',
 				defaultValue: { summary: 'h3' },
 			},
-			options: ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+			options: ['h1', 'h2', 'h3', 'h4'],
 			control: { type: 'select' },
 		},
 		...componentArgs,

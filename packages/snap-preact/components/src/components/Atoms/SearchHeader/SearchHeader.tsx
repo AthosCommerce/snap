@@ -64,7 +64,7 @@ export const SearchHeader = observer((properties: SearchHeaderProps) => {
 		titleTag,
 	} = props;
 
-	const TitleTag = titleTag!;
+	const TitleTag = titleTag || 'h3';
 
 	const { overrideElement, shouldRenderDefault } = useCustomComponentOverride('searchHeader', props);
 
@@ -201,7 +201,7 @@ export type SearchHeaderTemplatesLegalProps = {
 	hideNoResultsText?: boolean;
 	hideDidYouMeanText?: boolean;
 	hideExpandedSearchText?: boolean;
-	titleTag?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+	titleTag?: 'h1' | 'h2' | 'h3' | 'h4';
 };
 
 export interface SearchHeaderLang {

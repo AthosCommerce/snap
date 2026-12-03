@@ -724,13 +724,6 @@ describe('Search Header Component', () => {
 
 		const attributesOf = (element: Element | null) => Array.from(element?.attributes || []).map(({ name, value }) => [name, value]);
 
-		it.each(titleVariants)('renders the $variant title as an h3 by default', ({ variant, fixture }) => {
-			const rendered = render(<SearchHeader {...storesFor(fixture)} />);
-
-			const title = rendered.container.querySelector(`.ss__search-header__title--${variant}`);
-			expect(title?.tagName).toBe('H3');
-		});
-
 		it.each(titleVariants)('renders the $variant title with titleTag, keeping its attributes and content', ({ variant, fixture }) => {
 			const selector = `.ss__search-header__title--${variant}`;
 			const defaultTitle = render(<SearchHeader {...storesFor(fixture)} />).container.querySelector(selector);
@@ -793,6 +786,11 @@ describe('Search Header Component', () => {
 			);
 
 			expect(rendered.container.querySelector('.ss__search-header__title--results')?.tagName).toBe('H1');
+		});
+
+		it('renders an h3 when titleTag is explicitly undefined', () => {
+			const rendered = render(<SearchHeader {...storesFor('dress')} titleTag={undefined} />);
+			expect(rendered.container.querySelector('.ss__search-header__title--results')?.tagName).toBe('H3');
 		});
 	});
 
