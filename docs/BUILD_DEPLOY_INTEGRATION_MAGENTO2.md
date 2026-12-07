@@ -316,6 +316,15 @@ const snap = new Snap({
 						},
 					},
 				},
+				targeters: [
+					{
+						selector: 'input[name="q"]',
+						hideTarget: true,
+						component: async () => {
+							return (await import('@athoscommerce/snap-preact/components')).Autocomplete;
+						},
+					},
+				],
 			},
 		],
 	},
@@ -423,6 +432,15 @@ const snap = new Snap({
 						},
 					},
 				},
+				targeters: [
+					{
+						selector: 'input[name="q"]',
+						hideTarget: true,
+						component: async () => {
+							return (await import('@athoscommerce/snap-preact/components')).Autocomplete;
+						},
+					},
+				],
 			},
 		],
 	},
