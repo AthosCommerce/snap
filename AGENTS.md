@@ -54,6 +54,13 @@ Steps stop at the first failure, so a lint or unit-test failure costs ~1 minute 
 
 CI calls `test:core` / `test:e2e` directly rather than `npm test`, which is the full-suite entry point and would build and run Cypress twice.
 
+### Demo deploys
+
+Every demo deploy goes through `.github/workflows/scripts/deployDemo.sh <name>`, which syncs the built demo to `/snap/<name>`, `/templates/<name>` and `/hybrid/<name>` on the CDN and invalidates those paths.
+
+- PRs: the `Tests` job deploys a preview named after the head branch.
+- `beta` and `main`: the `Publish` workflow deploys after publishing packages - `beta` to `beta`, `main` to `production` and the released version. It rebuilds the demo first, because the version is baked into the bundle and only exists once the publish step has run.
+
 ## Architecture
 
 ```
