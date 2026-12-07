@@ -42,7 +42,7 @@ There are a few core context variables utilized by Snap, `shopper`, `merchandisi
 | Option | Value | Page | Description |
 |---|---|:---:|---|
 | shopper.id | logged in user unique identifier | all | required for personalization functionality |
-| shopper.cart | array of cart objects, each object in the array should contain `uid` (required), `parentId` (required), `sku`, `price`, `qty` | all | current cart contents, required if checkout process does not contain a dedicated cart page (ie. slideout cart) |
+| shopper.cart | array of cart objects, each object in the array requires `qty`, `price` and at least one of `parentId`, `uid` or `sku` (items missing any of these are dropped) | all | current cart contents, required if checkout process does not contain a dedicated cart page (ie. slideout cart) |
 | currency.code | currency code string, ie. 'EUR' (ISO 4217) | all | currency code of the shopper's cart contents or order confirmation. Used for beacon events containing pricing data |
 | merchandising.segments | array of strings used for merchandising | any | segmented merchandising allows for custom control over products returned on search requests and must also be setup within the Athos Search & Product Discovery Console (ASD) |
 | config | object containing Snap configurations | any | advanced usage of Snap (not recommended for standard integrations) |
@@ -109,6 +109,6 @@ Example using multiple context variables together.
 
 ## Content Security Policy
 
-If your site requires a strict [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), an entry of `https://*.athoscommerce.io` should be added to your CSP configuration to ensure Athos is functional. 
+If your site requires a strict [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), entries of `https://*.athoscommerce.io` (the Snap bundle) and `https://*.athoscommerce.net` (API and tracking requests) should be added to your CSP configuration to ensure Athos is functional. 
 
 The `'unsafe-eval'` source expression is NOT required, as long as context scripts contain only variable assignments of literal values (strings, numbers, booleans, objects, and arrays) — as shown in all of the examples above. Context variables are read using a static parser that performs no JavaScript evaluation. Context scripts containing functions, expressions, or references such as `window.something` require `'unsafe-eval'` to be evaluated; on a site whose CSP disallows it, no variables are read from the script at all (an error naming the unsupported statement is logged to the console, and the site id is still taken from the script `src`).

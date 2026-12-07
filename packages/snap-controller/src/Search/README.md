@@ -24,7 +24,6 @@ The `SearchController` is used when making queries to the API `search` endpoint.
 | settings.history.max | how many search terms should be kept in the history store | 25 |   | 
 | settings.history.url | allows for adjust the root URL for history store terms (default is relative URLs) | ➖ |   | 
 | settings.pagination.pageSizeOptions | setting to change the page size options available | ➖ |   | 
-| settings.variants.field | used to set the field in which to grab the variant data from | ➖ |   | 
 | settings.variants.showDisabledSelectionValues | determines if completely out of stock (disabled) options should appear in variant selections | false |   | 
 | settings.variants.realtime.enabled | enable real time variant updates | ➖ |   | 
 | settings.variants.realtime.filters | specify which filters to use to determine which results are updated | ➖ |   | 
@@ -285,9 +284,9 @@ For the `track.product.*` events above, `trackEvent` includes `quickView: true` 
 
 Impressions are deduped per product per response: `track.product.impression` sends at most one regular impression and one quickview-delegated impression for each result of a response. The two kinds dedup separately, so opening the quickview still sends an impression for a product whose grid impression was already tracked (and vice versa).
 
-### track.product.redirect
+### track.redirect
 - Called with `eventData` = { controller, redirectURL, trackEvent } 
-- Always invoked after `track.product.redirect()` method has been invoked
+- Always invoked after `track.redirect()` method has been invoked
 
 ### addToCart
 - Called with `eventData` = { controller, products } 

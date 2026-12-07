@@ -66,7 +66,7 @@ const client = new Client({
 	siteId: '1234567890',
 }, {
 	mode: 'development',
-	fetchApi: window.fetch,
+	fetchApi: window.fetch.bind(window),
 	search: {
 		cache: {
 			enabled: true,

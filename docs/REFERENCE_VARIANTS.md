@@ -28,12 +28,12 @@ Once configured, each result that has variants in `controller.store.results` sho
 
 ## Updating Variant Data
 
-Use `result.variants.update(newData)` to modify variant data after initialization. This is useful for adding dynamic data like:
+Use `result.variants.update(newData)` to modify variant data after initialization. `newData` is an array of `VariantData`, one entry per variant, and replaces the result's existing variants. This is useful for adding dynamic data like:
 - Pricing
 - Inventory levels  
 - Swatch information
 
-The update function expects the new variant data to match the variantData type.
+Each entry in the array must match the `VariantData` type.
 
 ```js
 export type VariantData = {
@@ -53,12 +53,15 @@ export type VariantData = {
 
 snap.getController('search').then((search) => {
 	search.on('afterStore', async (eventData, next) => {
-		search.store.results.forEach((result) => {
-			//fetch new variant data from external source
-			const newVariantData: VariantData = await fetchVariantData(result.id);
-			//update the variant data in the result
-			result.variants.update(newVariantData);
-		});
+		await Promise.all(
+			search.store.results.map(async (result) => {
+				if (!result.variants) return;
+				//fetch new variant data from external source
+				const newVariantData: VariantData[] = await fetchVariantData(result.id);
+				//update the variant data in the result
+				result.variants.update(newVariantData);
+			})
+		);
 		await next();
 	});
 });
@@ -101,7 +104,7 @@ const selections = result.variants.selections;
         <h5 className="ss__selection__field">{selection.field}</h5>
         <ul className="ss__selection__options">
             {selection.values.map((option) => {
-                const selected = selection.selected.value == option.value;
+                const selected = selection.selected?.value == option.value;
                 return (
                     <li
                         className={
@@ -224,7 +227,7 @@ const config = {
 					mappings: {
 						red: {
 							label: 'Cherry',
-							backroundImageUrl: '/images/cherry.png'
+							backgroundImageUrl: '/images/cherry.png'
 						},
 						blue: {
 							label: "Sky",

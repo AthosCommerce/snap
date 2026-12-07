@@ -79,7 +79,7 @@ An example in JSX:
 {
 	search?.originalQuery && 
 	<div>
-		Search instead for "<a href={ search.originalQuery.url }>{ search.originalQuery.string }</a>"
+		Search instead for "<a href={ search.originalQuery.url.href }>{ search.originalQuery.string }</a>"
 	</div>
 }
 ```
@@ -96,7 +96,7 @@ All facets contain the following base properties:
 	field: 'ss_price',
 	filtered: false,
 	custom: {},
-	collapse: false,
+	collapsed: false,
 	display: 'slider',
 	label: 'Price',
 	storage: {},
@@ -146,7 +146,7 @@ cntrlr.on('afterStore', async ({ controller }, next) => {
 });
 ```
 
-### `collapse` property
+### `collapsed` property
 
 Collapse state that will contain an initial state that can be defined in the Athos Search & Product Discovery Console, or toggled programmatically using `toggleCollapse()`.
 
@@ -168,7 +168,7 @@ enum FacetDisplay {
 Contains the facet label as configured in the Athos Search & Product Discovery Console.
 
 ### `storage` property
-This is a reference to the `StorageStore` instance that is used to store the current facet state for `collapse` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
+This is a reference to the `StorageStore` instance that is used to store the current facet state for `collapsed` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
 
 ### `history` property
 This is a reference to the `HistoryStore` instance that is used to store the previously searched terms. This store's historical terms can be accessed via `queries`. It also has a few methods used to modify the search history, namely `save`, `remove` and `reset`.
@@ -424,25 +424,13 @@ Core product attributes object
 
 `result.mask.set` a function to set the mask data. Overwrites the current mask data. This function accepts a single object as its only parameter.
 
-`result.mask.clear` a function to clear the mask data, reverting to the original display state.
+`result.mask.reset` a function to clear the mask data, reverting to the original display state.
 
 `result.display` an object used for display in result components. Containing the currently set display state from the `result.mask` combined with the underlying core data for the result. 
 
 `result.quantity` integer used in the cart store for automatically updating the bundle pricing and quantities for add to cart functions. 
 
 `result.variants` contains information about product variants like size and color options, as well as the variant selections data. (requires variants to be enabled and configured) For more variant integration information, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_VARIANTS.md)
-
-
-### `children` property
-Only applicable to results with `type` of `product`
-
-Array of product variants. Each variant contains the same properties as the parent object with the following differences:
-
-`type` will be `child`
-
-`id` will contain the id of the parent with a suffix of the variant index.
-
-`mappings` is not present. All attributes can be found in `attributes`
 
 
 ### `custom` property
