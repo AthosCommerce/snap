@@ -85,12 +85,36 @@ jobs:
         run: npm run release:beta
 
       - name: Configure AWS credentials
-        if: github.event_name == 'push' && github.ref_name == 'main'
+        if: github.ref_name == 'main' || github.ref_name == 'beta'
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.SNAPFU_AWS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.SNAPFU_AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
+
+      # main's demo is deployed by docs.yml after this workflow - beta has no docs run, so it deploys here
+      # no event check - a manual run on beta redeploys the demo without publishing
+      - name: Copy beta demo to S3
+        if: github.ref_name == 'beta'
+        run: |
+          aws s3 sync --acl public-read packages/snap-preact-demo/snap/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/snap s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/templates/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/templates s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/hybrid/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/hybrid s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/beta
+          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/beta
+
+      - name: Invalidate beta demo CDN files
+        if: github.ref_name == 'beta'
+        env:
+          AWS_MAX_ATTEMPTS: 9
+        run: |
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/snap/beta/*"
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/templates/beta/*"
+          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/hybrid/beta/*"
 
       # - name: Generate Metrics Files
       #   run: npm run build:metrics
