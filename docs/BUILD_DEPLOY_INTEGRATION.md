@@ -37,7 +37,7 @@ Context variables are conditionally rendered within the `bundle.js` script's inn
 
 The innerHTML of the script MUST only contain variable assignments without `var`, `let`, or `const`. Each declaration should end with a semi-colon to ensure minification does not impact the functions ability to parse the innerHTML. These variables are retrieved using the [getContext](https://github.com/athoscommerce/snap/blob/main/packages/snap-toolbox/src/getContext/README.md) function at run time.
 
-There are a few core context variables utilized by Snap, `shopper`, `merchandising` and `config` - these are reserved context variable names and should not be utilized for custom context functionality.
+There are a few core context variables utilized by Snap, such as `shopper`, `currency`, `page`, `merchandising` and `config` (see the table below) - these are reserved context variable names and should not be utilized for custom context functionality.
 
 | Option | Value | Page | Description |
 |---|---|:---:|---|
@@ -50,11 +50,11 @@ There are a few core context variables utilized by Snap, `shopper`, `merchandisi
 
 ## Examples
 
-The custom variable example below shows a custom context being added for 'page'. The value would typically be assigned server side using template logic. This would be used to possibly toggle the siteId utilized by the client (to fetch different catalog data) or to modify text or currency displays.
+The custom variable example below shows a custom context being added for 'region'. The value would typically be assigned server side using template logic. This would be used to possibly toggle the siteId utilized by the client (to fetch different catalog data) or to modify text or currency displays.
 
 ```html
 <script src="https://snapui.athoscommerce.io/[your_site_id]/bundle.js" id="athos-context">
-	page = "404";
+	region = "ca";
 </script>
 ```
 
@@ -94,7 +94,7 @@ Example using multiple context variables together.
 
 ```html
 <script src="https://snapui.athoscommerce.io/[your_site_id]/bundle.js" id="athos-context">
-	page = "404";
+	region = "ca";
 	shopper = {
 		id: 'canadian@shopper.com'
 	};

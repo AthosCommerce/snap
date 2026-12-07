@@ -82,9 +82,9 @@ const client = new Client({
 
 If the Client is running in a browser environment, the client will cache responses for 5 minutes in sessionStorage if available. This prevents unnecessary network requests and improves performance for previously made requests.
 
-Also, for unexpected API response status codes, the client will retry failed requests by default up to 8 times with starting with a 1 second delay with fibonacci backoff for each subsequent retry.
+Also, when the API responds with a `429` (rate limited) status, the client will retry the request up to 8 times, starting with a 1 second delay with fibonacci backoff for each subsequent retry. Other error statuses are not retried.
 
-Both caching and retries can be disabled or configured for each endpoint in the `ClientConfig` object.
+Caching can be disabled or configured for each endpoint with the `cache` option in the `ClientConfig` object (`enabled`, `ttl`, `maxSize`, `type`). Retries can't be configured.
 
 
 ## Opting out of API tracking

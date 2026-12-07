@@ -12,8 +12,6 @@ The build output files are placed in the `dist` directory. Each project is confi
 
 If you are managing the project and repository (also referred to as "Self-Snap"), you will need handle the deployment of the build files to your CDN or hosting provider. (ie. Shopify, BigCommerce, Magento, AWS S3, etc..)
 
-If the URL above is used it will result in a 403 Error.
-
 To host your own build files follow the below steps in your project.
 
 1. Ensure you have changed directories so that you are in the root of the project directory
@@ -42,7 +40,7 @@ Builds on different branch names will be deployed to:
 - Repository must be managed by the Athos [Github organization](https://github.com/snap-implementations)
 - Repository must have a default branch named `production`
 - Repository must have repository secrets for each siteId in the repository. Found at `https://github.com/[owner]/[repository]/settings/secrets/actions`
-  - Secret Key Name: `WEBSITE_SECRET_KEY_[SITEID]` where `[SITEID]` should be replaced with the 6 character alphanumeric siteId found in the [Athos Search & Product Discovery Console](https://console.athoscommerce.net). For example: `WEBSITE_SECRET_KEY_ABC123`
+  - Secret Key Name: `WEBSITE_SECRET_KEY_[SITEID]` where `[SITEID]` should be replaced with the 6 character alphanumeric siteId found in the [Athos Search & Product Discovery Console](https://console.athoscommerce.net). For example: `WEBSITE_SECRET_KEY_AT1234`
   - Value: `secretKey` located adjacent to the siteId in the [Athos Search & Product Discovery Console](https://console.athoscommerce.net)
 - Repository must have a `snap-action` workflow file in the `.github/workflows` directory. See section below.
 - Repository must have a `package.json` file that contains all siteIds associated with this project. See section below.
@@ -82,7 +80,7 @@ Single siteId example:
     ...
     "athos": {
         "siteId": {
-            "abc123": {
+            "at1234": {
                 "name": "site1.com"
             }
         },
@@ -97,10 +95,10 @@ Multi siteId example:
     ...
     "athos": {
         "siteId": {
-            "abc123": {
+            "at1234": {
                 "name": "site1.com"
             },
-            "def456": {
+            "at5678": {
                 "name": "site1.com.au"
             }
         },

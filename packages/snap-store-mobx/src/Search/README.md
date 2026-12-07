@@ -11,6 +11,14 @@ Used to set a service (`urlManager` or `tracker`) on the store.
 store.setService('tracker', tracker);
 ```
 
+## `storage` property
+This is a reference to the `StorageStore` instance on the `SearchStore` that is used to store the current facet state for `collapsed` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
+
+## `history` property
+This is a reference to the `HistoryStore` instance that is used to store the previously searched terms. This store's historical terms can be accessed via `queries`. It also has a few methods used to modify the search history, namely `save`, `remove` and `reset`.
+
+When a `tracker` service is provided (when creating the store or with the `setService` method - a `SearchController` sets its tracker with `setService` when the store was created without one), `save` also records the term as a searched term for the `globals.siteId` in the store config, including when `globals.personalization.disabled` is set. `remove` also removes the term from the searched terms, and `reset` clears the searched terms, for that siteId. Emptying or trimming the history to the configured `max` does not change the searched terms.
+
 ## Quickview
 
 The quickview modal state does not live on `SearchStore` — it is held by the `QuickviewStore`, the store of the shared [QuickviewManager](https://github.com/athoscommerce/snap/tree/main/packages/snap-controller/src/Quickview), reached via any controller at `controller.quickviewManager.store`. `SearchController` exposes a `quickview(result)` method that forwards to the manager.
@@ -167,14 +175,6 @@ enum FacetDisplay {
 ### `label` property
 Contains the facet label as configured in the Athos Search & Product Discovery Console.
 
-### `storage` property
-This is a reference to the `StorageStore` instance that is used to store the current facet state for `collapsed` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
-
-### `history` property
-This is a reference to the `HistoryStore` instance that is used to store the previously searched terms. This store's historical terms can be accessed via `queries`. It also has a few methods used to modify the search history, namely `save`, `remove` and `reset`.
-
-When a `tracker` service is provided (when creating the store or with the `setService` method - a `SearchController` sets its tracker with `setService` when the store was created without one), `save` also records the term as a searched term for the `globals.siteId` in the store config, including when `globals.personalization.disabled` is set. `remove` also removes the term from the searched terms, and `reset` clears the searched terms, for that siteId. Emptying or trimming the history to the configured `max` does not change the searched terms.
-
 ### `step` property
 Only applicable to facets where `type` is `range`.
 
@@ -306,7 +306,7 @@ The `type` property has two possible values:
 ### `id` property
 Internal product id.
 
-If `type` is `banner`, id will be set to `ssid-${banner.config.position.index}`
+If `type` is `banner`, id is set to the banner's `data-banner-id` attribute value when its HTML has one, otherwise to `ss-ib-${banner.config.position.index}`
 
 ### `attributes` property
 Only applicable to results with `type` of `product` or `child`
@@ -506,7 +506,7 @@ For example, if the `pageSize` is `24` and the current page is `2`, `pagination.
 
 ### `end` getter
 The number of the last product position on the current page.
-For example, if the `pageSize` is `24` and the current page is `2`, `pagination.begin` will return `48`.
+For example, if the `pageSize` is `24` and the current page is `2`, `pagination.end` will return `48`.
 
 ### `totalPages` getter
 The total number of pages.
@@ -530,19 +530,17 @@ Returns a `Page` object of the next page.
 Returns a `Page` object of the previous page.
 
 ### `getPages` method
-Returns an array of `Page` objects.
+Returns an array of `Page` objects. Pages outside of `1` to `totalPages` are left out.
 
-Typical usage to retrieve 5 pages:
+Typical usage to retrieve 5 pages around the active page (page 3 here):
 ```js
-const pages = getPages(5) // 1, 2, *3*, 4, 5
+const pages = pagination.getPages(5); // 1, 2, *3*, 4, 5
 ```
 
-Typical usage to retrieve 2 pages to the left, and 5 pages to the right of the active page
+Typical usage to retrieve 2 pages to the left, and 5 pages to the right of the active page (page 4 here):
 ```js
-const pages = getPages(2, 5) // 2, 3, *4*, 5, 6, 7, 8
+const pages = pagination.getPages(2, 5); // 2, 3, *4*, 5, 6, 7, 8, 9
 ```
-
-<!-- TODO: confim example is correct -->
 
 ### `setPageSize` method
 Sets `pageSize` and performs a query. Typical usage would be to invoke `setPageSize` on the `onChange` event the results per page dropdown:
@@ -583,5 +581,5 @@ Returns an `Option` object of the current selected sort option
 | `label` | Label of this sorting, ie. 'Price'. |
 | `direction` | Sorting direction. `asc` (ascending) or `desc` (descending). |
 | `type` | Sorting type. `field` (sorting using a field) or `relevance` (sorting by relevance). |
-| `value` | The value of the sorting Option, set to `${option.field}:${option.direction}`, ie. 'ss_price:asc'. |
+| `value` | A unique value for the sorting Option, set to `${option.label}:${option.field}:${option.direction}:${index}` (`index` is the option's position in `options`), ie. 'Price:ss_price:asc:1'. |
 | `url` | Set to an instance of UrlManager for the sorting Option. |

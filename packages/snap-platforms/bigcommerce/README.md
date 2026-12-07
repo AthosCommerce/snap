@@ -47,7 +47,7 @@ Pass `result.display.mappings.core` to get the selected variant's id when [Snap 
 ## Plugins
 
 ### pluginAddToCart
-Plugin to attach a custom function to the addToCart controller event.
+Plugin that adds products to the BigCommerce cart with the [addToCart](#addtocart) function whenever the controller's `addToCart` event fires. It takes the same options as `addToCart`, plus `enabled`.
 
 | Configuration Option | Description | Type | Default | Required |
 |----------------------|-------------|------|---------|----------|

@@ -14,7 +14,7 @@ The `RecommendationInstantiator` class handles the targeting and creation of rec
 | `client.globals.siteId` | `string` | Yes* | Athos site identifier. Required if no client service provided. |
 | `client.config` | `ClientConfig` | No | Optional client configuration for cache settings, origins, etc. |
 | `components` | `object` | Yes | Mapping of component names to component loaders. |
-| `components[name]` | `() => Promise<any> \| any` | Yes | Function that loads a component. Keys should match template names (e.g., 'Default', 'Bundle'). |
+| `components[name]` | `RecommendationComponentFunc \| RecommendationComponentObject` | Yes | Function that loads a component, or an object `{ component, props?, onTarget }` where `component` is that loader function, `props` are passed to the component and `onTarget` is called when a target is found. Keys should match template names (e.g., 'Default', 'Bundle'). |
 | `config` | `object` | Yes | Core configuration for recommendation behavior. |
 | `config.branch` | `string` | No | Git branch name for template branching. Defaults to `'production'` (the TypeScript type still requires it). |
 | `config.realtime` | `boolean` | No | Enable real-time recommendations. |
@@ -23,7 +23,7 @@ The `RecommendationInstantiator` class handles the targeting and creation of rec
 | `config.beacon` | `BeaconSettings` | No | Beacon tracking settings. |
 | `config.middleware` | `object` | No | Event middleware configuration. |
 | `config.plugins` | `PluginGrouping[]` | No | Plugin configurations. |
-| `selector` | `string` | No | Custom selector for targeting script elements. Defaults to `'script[type="athos/recommendations"], script[type="athos/recommend"]'`. |
+| `selector` | `string` | No | Custom selector for targeting legacy script elements. Defaults to `'script[type="searchspring/recommend"], script[type="searchspring/personalized-recommendations"], script[type="athos/recommend"], script[type="athos/personalized-recommendations"]'`. Grouped `script[type="athos/recommendations"]` blocks and email profile blocks are always targeted. |
 | `url` | `UrlTranslatorConfig` | No | URL translation configuration for state management. |
 | `context` | `ContextVariables` | No | Context variables available to components. |
 
@@ -64,7 +64,7 @@ The grouped block uses a `script[type="athos/recommendations"]` tag containing a
 ```
 
 > [!IMPORTANT]
-> Each profile entry in the `profiles` array creates exactly **one controller**, regardless of how many DOM elements match the `selector`. If a selector like `.ss__recs__trending` matches three elements, all three will render using the same shared controller. This means a single API request is made per profile, and all matched elements receive the same recommendation data.
+> Each profile entry in the `profiles` array creates exactly **one controller**, regardless of how many DOM elements match the `selector`. If a selector like `.ss__recs__trending` matches three elements, all three will render using the same shared controller. All matched elements receive the same recommendation data. Profiles are batched by default, so all profiles in one script block are fetched in a single API request.
 
 ### Legacy Block
 

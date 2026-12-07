@@ -146,7 +146,7 @@ const searchConfig = {
 	settings: {
 		infinite: {
 			backfill: 5,
-		}
+		},
 		restorePosition: {
 			enabled: false,
 		}
@@ -195,38 +195,34 @@ const searchConfig = {
 
 
 ### Infinite Scrolling
-By default when using the infinite configuration, additional pages are appended when `store.pagination.next()` is invoked. To automatically request the next page when the user has scrolled to the bottom, an `useIntersection` hook along with a `useRef` attached to an element below the results can be used to invoke `pagination.next.url.go({ history: 'replace' })` when the element comes into the viewport. 
+By default when using the infinite configuration, additional pages are appended when the next page's URL is followed (`store.pagination.next.url.go({ history: 'replace' })`). To automatically request the next page when the user has scrolled to the bottom, an `useIntersection` hook along with a `useRef` attached to an element below the results can be used to invoke `pagination.next.url.go({ history: 'replace' })` when the element comes into the viewport. 
 
 ```tsx
-import { h, Fragment, Component } from 'preact';
-import { useRef } from 'preact/hooks';
+import { h } from 'preact';
+import { useRef, useEffect } from 'preact/hooks';
 import { observer } from 'mobx-react-lite';
 import { ControllerProvider, useIntersection, Results } from '@athoscommerce/snap-preact/components';
 
-@observer
-export class Content extends Component {
-	render() {
-		const controller = this.props.controller;
-		const {
-			store: { pagination, merchandising, loading },
-		} = controller;
+export const Content = observer((props) => {
+	const { controller } = props;
+	const { pagination, loading } = controller.store;
 
-		const infinite = useRef(null);
-		const atBottom = pagination.totalResults > 0 ? useIntersection(infinite, '50px') : false;
-		if (atBottom && pagination.next && !loading) {
-			setTimeout(() => {
-				pagination.next.url.go({ history: 'replace' });
-			})
+	const infinite = useRef(null);
+	const atBottom = useIntersection(infinite, '50px');
+
+	useEffect(() => {
+		if (atBottom && pagination.totalResults > 0 && pagination.next && !loading) {
+			pagination.next.url.go({ history: 'replace' });
 		}
-		return (
-			<ControllerProvider controller={controller}>
-				<Results results={controller.store.results}>		
-				<div style={{ display: loading ? 'none' : 'block' }} ref={infinite}></div>
-			</ControllerProvider>
-		);
-	}
-}
+	}, [atBottom, loading]);
 
+	return (
+		<ControllerProvider controller={controller}>
+			<Results results={controller.store.results} />
+			<div style={{ display: loading ? 'none' : 'block' }} ref={infinite}></div>
+		</ControllerProvider>
+	);
+});
 ```
 
 ## Events
@@ -247,13 +243,13 @@ export class Content extends Component {
 ### afterSearch
 - Called with `eventData` = { controller, request, response }
 - Always invoked after an API request is made 
-- Invokes `window.location.replace()` if API response contains merchandising redirects AND if `config.settings.redirects.merchandising = true` (default)
+- Invokes `window.location.replace()` if the API response contains a merchandising redirect AND `config.settings.redirects.merchandising = true` (default) AND the response has no filters applied AND the store has not loaded a response yet (only the first search on the page redirects). `track.redirect()` is invoked before redirecting
 - Sets `controller.store.loading = false`
 
 ### afterStore
 - Called with `eventData` = { controller, request, response }
 - Always invoked after data has been stored in mobx store
-- Invokes `window.location.replace()` to redirect to product detail page if the query returned a single product (`controller.store.pagination.totalProducts === 1`, so inline banners are not counted) AND `config.settings.redirects.singleResult = true` (default)
+- Invokes `window.location.replace()` to redirect to the product detail page (`mappings.core.url` of the result) if the query returned a single product (`controller.store.pagination.totalProducts === 1`, so inline banners are not counted) AND `config.settings.redirects.singleResult = true` (default) AND the request has a search query AND no filters other than background filters are applied
 
 ### restorePosition
 - Called with `eventData` = { controller, element }

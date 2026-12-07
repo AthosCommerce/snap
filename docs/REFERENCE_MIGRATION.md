@@ -29,7 +29,7 @@ npm uninstall @searchspring/snap-preact @searchspring/snap-preact-components pre
 npm install @athoscommerce/snap-preact
 ```
 
-The `@athoscommerce/snap-preact` package includes `preact`, `mobx`, and `mobx-react-lite` as dependencies -- they no longer need to be installed separately.
+The `@athoscommerce/snap-preact` package lists `preact`, `mobx`, and `mobx-react-lite` as peer dependencies -- npm 7 and later installs them automatically, so they no longer need to be installed separately.
 
 **Replace `mobx-react` with `mobx-react-lite`:**
 
@@ -102,24 +102,30 @@ This includes any usage in custom scripts, middleware, Cypress tests, or externa
 // Before
 {
   "searchspring": {
-    "siteId": "abc123",
-    "framework": "preact",
-    "platform": "shopify"
+    "siteId": {
+      "abc123": {
+        "name": "site1.com"
+      }
+    },
+    "framework": "preact"
   }
 }
 
 // After
 {
   "athos": {
-    "siteId": "at1234",
-    "framework": "preact",
-    "platform": "shopify"
+    "siteId": {
+      "at1234": {
+        "name": "site1.com"
+      }
+    },
+    "framework": "preact"
   }
 }
 ```
 
 > [!NOTE]
-> Remember to update the `siteId` value to your new Athos siteId (prefixed with `at`).
+> Remember to replace the `siteId` key with your new Athos siteId (prefixed with `at`). `siteId` is an object keyed by siteId, with one entry per site in the project.
 
 ### 4. Class Components
 

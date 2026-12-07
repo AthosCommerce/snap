@@ -16,7 +16,7 @@ import('./docs/documents.js').then(function (_) {
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Autocomplete)', b: '(./reference-store-autocomplete)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Recommendation)', b: '(./reference-store-recommendation)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Finder)', b: '(./reference-store-finder)' },
-			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Storage)', b: '(./reference-store-storage)' },
+			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-toolbox/src/StorageStore)', b: '(./reference-store-storage)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Abstract)', b: '(./reference-store-abstract)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Cart)', b: '(./reference-store-cart)' },
 			{ a: '(https://github.com/athoscommerce/snap/tree/main/packages/snap-store-mobx/src/Meta)', b: '(./reference-store-meta)' },

@@ -307,6 +307,7 @@ const snap = new Snap({
 			{
 				config: {
 					id: 'autocomplete',
+					selector: 'input[name="q"]',
 					plugins: [[pluginBase]],
 					globals: {
 						filters: visibilityFilters,
@@ -413,6 +414,7 @@ const snap = new Snap({
 			{
 				config: {
 					id: 'autocomplete',
+					selector: 'input[name="q"]',
 					plugins: [[pluginBase]],
 					globals: {
 						filters: visibilityFilters,
