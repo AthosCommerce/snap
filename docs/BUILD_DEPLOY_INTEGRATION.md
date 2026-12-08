@@ -33,16 +33,16 @@ The bundle should be included in the <head> tag, ideally near the top of the nod
 
 ## Context Variables
 
-Context variables are conditionally rendered within the `bundle.js` script's innerHTML via server side code or template logic. They provide various context variables that can be utilized by the Snap integration. Typically these variables are used to specify category page details (for [background filtering](https://athoscommerce.github.io/snap/snap-background-filters)), shopper details (for personalization), merchandising segmentation, or any other custom variables needed for the integration.
+Context variables are conditionally rendered within the `bundle.js` script's innerHTML via server side code or template logic. They provide various context variables that can be utilized by the Snap integration. Typically these variables are used to specify category page details (for [background filtering](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_BACKGROUND_FILTERS.md)), shopper details (for personalization), merchandising segmentation, or any other custom variables needed for the integration.
 
-The innerHTML of the script MUST only contain variable assignments without `var`, `let`, or `const`. Each declaration should end with a semi-colon to ensure minification does not impact the functions ability to parse the innerHTML. These variables are retrieved using the [getContext](https://athoscommerce.github.io/snap/reference-toolbox-getcontext) function at run time.
+The innerHTML of the script MUST only contain variable assignments without `var`, `let`, or `const`. Each declaration should end with a semi-colon to ensure minification does not impact the functions ability to parse the innerHTML. These variables are retrieved using the [getContext](https://github.com/athoscommerce/snap/blob/main/packages/snap-toolbox/src/getContext/README.md) function at run time.
 
-There are a few core context variables utilized by Snap, `shopper`, `merchandising` and `config` - these are reserved context variable names and should not be utilized for custom context functionality.
+There are a few core context variables utilized by Snap, such as `shopper`, `currency`, `page`, `merchandising` and `config` (see the table below) - these are reserved context variable names and should not be utilized for custom context functionality.
 
 | Option | Value | Page | Description |
 |---|---|:---:|---|
 | shopper.id | logged in user unique identifier | all | required for personalization functionality |
-| shopper.cart | array of cart objects, each object in the array should contain `uid` (required), `parentId` (required), `sku`, `price`, `qty` | all | current cart contents, required if checkout process does not contain a dedicated cart page (ie. slideout cart) |
+| shopper.cart | array of cart objects, each object in the array requires `qty`, `price` and at least one of `parentId`, `uid` or `sku` (items missing any of these are dropped) | all | current cart contents, required if checkout process does not contain a dedicated cart page (ie. slideout cart) |
 | currency.code | currency code string, ie. 'EUR' (ISO 4217) | all | currency code of the shopper's cart contents or order confirmation. Used for beacon events containing pricing data |
 | merchandising.segments | array of strings used for merchandising | any | segmented merchandising allows for custom control over products returned on search requests and must also be setup within the Athos Search & Product Discovery Console (ASD) |
 | config | object containing Snap configurations | any | advanced usage of Snap (not recommended for standard integrations) |
@@ -50,11 +50,11 @@ There are a few core context variables utilized by Snap, `shopper`, `merchandisi
 
 ## Examples
 
-The custom variable example below shows a custom context being added for 'page'. The value would typically be assigned server side using template logic. This would be used to possibly toggle the siteId utilized by the client (to fetch different catalog data) or to modify text or currency displays.
+The custom variable example below shows a custom context being added for 'region'. The value would typically be assigned server side using template logic. This would be used to possibly toggle the siteId utilized by the client (to fetch different catalog data) or to modify text or currency displays.
 
 ```html
 <script src="https://snapui.athoscommerce.io/[your_site_id]/bundle.js" id="athos-context">
-	page = "404";
+	region = "ca";
 </script>
 ```
 
@@ -94,7 +94,7 @@ Example using multiple context variables together.
 
 ```html
 <script src="https://snapui.athoscommerce.io/[your_site_id]/bundle.js" id="athos-context">
-	page = "404";
+	region = "ca";
 	shopper = {
 		id: 'canadian@shopper.com'
 	};
@@ -109,6 +109,6 @@ Example using multiple context variables together.
 
 ## Content Security Policy
 
-If your site requires a strict [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), an entry of `https://*.athoscommerce.io` should be added to your CSP configuration to ensure Athos is functional. 
+If your site requires a strict [Content Security Policy (CSP)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP), entries of `https://*.athoscommerce.io` (the Snap bundle) and `https://*.athoscommerce.net` (API and tracking requests) should be added to your CSP configuration to ensure Athos is functional. 
 
 The `'unsafe-eval'` source expression is NOT required, as long as context scripts contain only variable assignments of literal values (strings, numbers, booleans, objects, and arrays) — as shown in all of the examples above. Context variables are read using a static parser that performs no JavaScript evaluation. Context scripts containing functions, expressions, or references such as `window.something` require `'unsafe-eval'` to be evaluated; on a site whose CSP disallows it, no variables are read from the script at all (an error naming the unsupported statement is logged to the console, and the site id is still taken from the script `src`).

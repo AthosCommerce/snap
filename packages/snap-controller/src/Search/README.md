@@ -24,7 +24,6 @@ The `SearchController` is used when making queries to the API `search` endpoint.
 | settings.history.max | how many search terms should be kept in the history store | 25 |   | 
 | settings.history.url | allows for adjust the root URL for history store terms (default is relative URLs) | ➖ |   | 
 | settings.pagination.pageSizeOptions | setting to change the page size options available | ➖ |   | 
-| settings.variants.field | used to set the field in which to grab the variant data from | ➖ |   | 
 | settings.variants.showDisabledSelectionValues | determines if completely out of stock (disabled) options should appear in variant selections | false |   | 
 | settings.variants.realtime.enabled | enable real time variant updates | ➖ |   | 
 | settings.variants.realtime.filters | specify which filters to use to determine which results are updated | ➖ |   | 
@@ -147,7 +146,7 @@ const searchConfig = {
 	settings: {
 		infinite: {
 			backfill: 5,
-		}
+		},
 		restorePosition: {
 			enabled: false,
 		}
@@ -196,38 +195,34 @@ const searchConfig = {
 
 
 ### Infinite Scrolling
-By default when using the infinite configuration, additional pages are appended when `store.pagination.next()` is invoked. To automatically request the next page when the user has scrolled to the bottom, an `useIntersection` hook along with a `useRef` attached to an element below the results can be used to invoke `pagination.next.url.go({ history: 'replace' })` when the element comes into the viewport. 
+By default when using the infinite configuration, additional pages are appended when the next page's URL is followed (`store.pagination.next.url.go({ history: 'replace' })`). To automatically request the next page when the user has scrolled to the bottom, an `useIntersection` hook along with a `useRef` attached to an element below the results can be used to invoke `pagination.next.url.go({ history: 'replace' })` when the element comes into the viewport. 
 
 ```tsx
-import { h, Fragment, Component } from 'preact';
-import { useRef } from 'preact/hooks';
+import { h } from 'preact';
+import { useRef, useEffect } from 'preact/hooks';
 import { observer } from 'mobx-react-lite';
 import { ControllerProvider, useIntersection, Results } from '@athoscommerce/snap-preact/components';
 
-@observer
-export class Content extends Component {
-	render() {
-		const controller = this.props.controller;
-		const {
-			store: { pagination, merchandising, loading },
-		} = controller;
+export const Content = observer((props) => {
+	const { controller } = props;
+	const { pagination, loading } = controller.store;
 
-		const infinite = useRef(null);
-		const atBottom = pagination.totalResults > 0 ? useIntersection(infinite, '50px') : false;
-		if (atBottom && pagination.next && !loading) {
-			setTimeout(() => {
-				pagination.next.url.go({ history: 'replace' });
-			})
+	const infinite = useRef(null);
+	const atBottom = useIntersection(infinite, '50px');
+
+	useEffect(() => {
+		if (atBottom && pagination.totalResults > 0 && pagination.next && !loading) {
+			pagination.next.url.go({ history: 'replace' });
 		}
-		return (
-			<ControllerProvider controller={controller}>
-				<Results results={controller.store.results}>		
-				<div style={{ display: loading ? 'none' : 'block' }} ref={infinite}></div>
-			</ControllerProvider>
-		);
-	}
-}
+	}, [atBottom, loading]);
 
+	return (
+		<ControllerProvider controller={controller}>
+			<Results results={controller.store.results} />
+			<div style={{ display: loading ? 'none' : 'block' }} ref={infinite}></div>
+		</ControllerProvider>
+	);
+});
 ```
 
 ## Events
@@ -248,13 +243,13 @@ export class Content extends Component {
 ### afterSearch
 - Called with `eventData` = { controller, request, response }
 - Always invoked after an API request is made 
-- Invokes `window.location.replace()` if API response contains merchandising redirects AND if `config.settings.redirects.merchandising = true` (default)
+- Invokes `window.location.replace()` if the API response contains a merchandising redirect AND `config.settings.redirects.merchandising = true` (default) AND the response has no filters applied AND the store has not loaded a response yet (only the first search on the page redirects). `track.redirect()` is invoked before redirecting
 - Sets `controller.store.loading = false`
 
 ### afterStore
 - Called with `eventData` = { controller, request, response }
 - Always invoked after data has been stored in mobx store
-- Invokes `window.location.replace()` to redirect to product detail page if the query returned a single product (`controller.store.pagination.totalProducts === 1`, so inline banners are not counted) AND `config.settings.redirects.singleResult = true` (default)
+- Invokes `window.location.replace()` to redirect to the product detail page (`mappings.core.url` of the result) if the query returned a single product (`controller.store.pagination.totalProducts === 1`, so inline banners are not counted) AND `config.settings.redirects.singleResult = true` (default) AND the request has a search query AND no filters other than background filters are applied
 
 ### restorePosition
 - Called with `eventData` = { controller, element }
@@ -285,9 +280,9 @@ For the `track.product.*` events above, `trackEvent` includes `quickView: true` 
 
 Impressions are deduped per product per response: `track.product.impression` sends at most one regular impression and one quickview-delegated impression for each result of a response. The two kinds dedup separately, so opening the quickview still sends an impression for a product whose grid impression was already tracked (and vice versa).
 
-### track.product.redirect
+### track.redirect
 - Called with `eventData` = { controller, redirectURL, trackEvent } 
-- Always invoked after `track.product.redirect()` method has been invoked
+- Always invoked after `track.redirect()` method has been invoked
 
 ### addToCart
 - Called with `eventData` = { controller, products } 
@@ -309,4 +304,4 @@ controller.on('quickview', async ({ product }, next) => {
 ```
 
 ## Variants
-For variant integration details, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/INTEGRATION_VARIANTS.md)
+For variant integration details, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_VARIANTS.md)
