@@ -1,0 +1,77 @@
+# Touchpoint checklists for changing the non-component packages. Paths relative to the repo root.
+# Each list is the Constitution §5 "complete across touchpoints" set. Tests and docs are touchpoints.
+
+controller_config_option:
+  example: a new SearchController setting
+  steps:
+    - type: packages/snap-store-mobx/src/types.ts - SearchStoreConfigSettings (or FacetStoreConfig / FilterStoreConfig). Check siblings AutocompleteStoreConfigSettings and Recommendation's settings for the same need
+    - default: packages/snap-controller/src/Search/SearchController.ts defaultConfig; normalise legacy shapes in the constructor if needed
+    - behaviour: middleware or params in the controller, or the store (sub-stores receive config through SearchStore.update())
+    - recommendation_only: map it in packages/snap-preact/src/Instantiators/RecommendationInstantiator.tsx (controllerConfigBase settings mapping) and RecommendationInstantiatorConfigSettings
+    - templates: search.settings is typed SearchStoreConfigSettings, so Snap Templates gets it automatically; optionally the editor UI (packages/snap-preact/src/Templates/Stores/TemplateEditor/uiAbstractions/searchControllerUI.ts)
+    - docs: settings table in packages/snap-controller/src/Search/README.md; docs/SNAP_SEARCH.md; docs/TEMPLATES_CONFIG.md if templates users see it
+    - tests: SearchController.test.ts + the relevant *Store.test.ts; sibling controllers if they share the option
+  interface_note: a new option is a public surface (Constitution §2) - say so in the PR
+
+event_or_middleware_hook:
+  steps:
+    - fire: await this.eventManager.fire('name', { controller: this, ... }) wrapped in the standard cancelled/error try/catch (architecture/README.md)
+    - type: an XObj payload type in packages/snap-controller/src/types.ts
+    - siblings: the same event in sibling controllers where it applies
+    - docs: Events section of packages/snap-controller/src/<Type>/README.md; docs/REFERENCE_CONFIGURATION_MIDDLEWARE.md for global events
+    - tests: cancellation (log.warn "'<event>' middleware cancelled"), payload (toHaveBeenCalledWith exact object), error (log.error)
+    - global_events: packages/snap-preact/src/setupEvents.ts + setupEvents.test.tsx instead
+
+tracking_method:
+  steps:
+    - controller track object (e.g. SearchTrackMethods in SearchController.ts); dedupe via this.events[responseId]
+    - fire 'track.<thing>.<action>' then this.tracker.events[this.page.type].<method>(...) behind config.beacon?.enabled
+    - identifiers from result.mappings.core (uid, parentId, sku); omit child fields when the variant is unknown
+    - docs: controller README tracking section; docs/SNAP_TRACKING_AUTOMATIC.md (automatic events) or docs/SNAP_TRACKING_MANUAL.md (manual methods); docs/SNAP_TRACKING_EVENTS.md
+    - tests: the beacon call payload with toEqual; dedupe on repeat calls
+
+snap_templates_plugin:
+  steps:
+    - implementation: packages/snap-platforms/<platform>/src/plugins/plugin<Platform>X.ts + .test.ts (guard enabled === false, controller-type check, register work via cntrlr.on)
+    - config type: PluginXConfig = {...} & AbstractPluginConfig
+    - export: alias from packages/snap-platforms/<platform>/src/index.ts
+    - docs: packages/snap-platforms/<platform>/README.md; docs/TEMPLATES_PLUGINS.md
+    - library re-export: packages/snap-preact/src/Templates/Stores/library/plugins/<platform>/pluginX.ts (directory is bigCommerce; import key bigcommerce; config key bigCommerce)
+    - registry: packages/snap-preact/src/Templates/Stores/LibraryStore.ts (type + import.plugins)
+    - config type: packages/snap-preact/src/Templates/Stores/TemplateStore.ts <Platform>Plugins / CommonPlugins
+    - wiring: packages/snap-preact/src/Templates/SnapTemplates.tsx imports, TemplatePlugins union, createPlugins()
+    - tests: plugin test + SnapTemplates.test.tsx
+  naming: pluginX / plugin<Platform>X (Constitution §2 consistent names)
+
+toolbox_utility:
+  steps:
+    - packages/snap-toolbox/src/<name>/<name>.ts + <name>.test.ts + README.md
+    - export * from './<name>/<name>' in packages/snap-toolbox/src/index.ts
+    - packages/snap-toolbox/README.md import list
+    - docs/documents.js - register the README under Toolbox
+    - npm run build:sitemap, commit docs-sitemap.json
+  note: packages/snap-preact/toolbox re-exports it automatically; zero dependencies (toolbox is the leaf of the graph)
+
+client_endpoint_or_param:
+  steps:
+    - packages/snap-client/src/Client/apis/<Endpoint>.ts (API<Paths> subclass; copy apis/Meta.ts) and apis/index.ts
+    - request/response shaping in Client/transforms/* when the API shape differs from the snapi model
+    - Client.ts public method + ClientConfig paths; local types in snap-client/src/types.ts when not in @athoscommerce/snapi-types
+    - MockClient override in packages/snap-shared/src/MockClient/MockClient.ts + a fixture under MockData
+    - docs: packages/snap-client/README.md; docs/SNAP_CLIENT.md
+    - tests: exact request URL + init (apis/*.test.ts), cache behaviour (call counts)
+
+store_field:
+  steps:
+    - the sub-store class; makeObservable entry in its constructor (no makeAutoObservable)
+    - populated in the store's constructor/update from data, not mutated by another store
+    - store README.md in packages/snap-store-mobx/src/<Type>/
+    - tests: initial state toEqual + derived values from MockData
+
+new_workspace_package:
+  route: Spec first (docs/skills/core/spec-driven.md)
+  steps:
+    - packages/snap-<name>/ with package.json (version = lerna.json), tsconfig, jest.config.js spreading jest.base.config.json, README.md
+    - jest.base.config.json moduleNameMapper AND tsconfig.test.json paths (or tests resolve stale dist/)
+    - docs/documents.js + build:sitemap
+    - dependents' package.json (import only declared packages)

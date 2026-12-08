@@ -1,0 +1,21 @@
+# Index: which checklist lists the files a change must touch (Constitution §5).
+# Tests, readme/README, stories, docs pages and the sitemap are touchpoints, not extras.
+
+by_change:
+  new component / prop / lang key / named instance / rename or removal: ../components/touchpoints.yml
+  controller config option: ../architecture/extending.yml#controller_config_option
+  event or middleware hook: ../architecture/extending.yml#event_or_middleware_hook
+  tracking method: ../architecture/extending.yml#tracking_method
+  Snap Templates plugin: ../architecture/extending.yml#snap_templates_plugin
+  toolbox utility: ../architecture/extending.yml#toolbox_utility
+  client endpoint or request param: ../architecture/extending.yml#client_endpoint_or_param
+  store field: ../architecture/extending.yml#store_field
+  new workspace package: ../architecture/extending.yml#new_workspace_package
+  theme / default layout / selector behaviour: ../../../packages/snap-preact/AGENTS.md (keep eslint/src/utils/banners.cjs in sync)
+  any docs-visible change: ../docs-updates/README.md
+
+always:
+  - tests for the behaviour (../testing/checklist.yml)
+  - every doc that describes what changed (../docs-updates/README.md)
+  - npm run build:sitemap when a story title/readme import, package README or docs/documents.js changed
+  - interface changes listed in the PR description (Constitution §2)

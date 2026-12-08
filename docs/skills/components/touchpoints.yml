@@ -1,0 +1,88 @@
+# Every file a component change must touch, and what breaks if you miss one.
+# Paths relative to packages/snap-preact/. Rules: components/AGENTS.md "Registration" (authoritative).
+# "silent" = build and tests still pass; an integrator finds the gap.
+
+new_component:
+  example: "Foo, type key 'foo', in tier <Tier>"
+  steps:
+    - file: components/src/components/<Tier>/Foo/{Foo.tsx,index.ts,readme.md,Foo.stories.tsx,Foo.test.tsx}
+      what: the component, copied from the nearest sibling of the same tier (README.md anatomy)
+    - file: components/src/index.ts
+      what: export * from './components/<Tier>/Foo'
+      if_missed: not importable from @athoscommerce/snap-preact/components (silent)
+    - file: components/src/providers/themeComponents.ts
+      what: >-
+        import FooProps/FooTemplatesLegalProps, then add 'foo' to the four mapped-type blocks -
+        ThemeComponents (Partial<FooProps>), ThemeComponentsRestrictedNamedProps (ThemeComponentCascade<FooTemplatesLegalProps>),
+        ThemeComponentsRestrictedWithCustomComponentNamed (adds & WithCustomComponent), ThemeComponentTemplateOverrides.
+        Use the ...NamedSelectors<'foo', FooNames> variants if Foo has a FooNames union.
+      if_missed: theme/override keys for 'foo' are type errors ("unknown theme override selector") although they work at runtime
+    - file: components/src/providers/themeComponents.ts
+      what: ALL_CUSTOM_COMPONENT_TYPES and ComponentTypePropsMap
+      if_missed: customComponent overrides for 'foo' rejected; components.foo config untyped (silent)
+    - file: src/Templates/Stores/LibraryStore.ts
+      what: LibraryImports.component.foo type, components.foo field type, `foo: {}` in the components initializer and in import.component
+      if_missed: addComponentImport silently ignores unknown types, so a custom-component override for 'foo' never renders (silent)
+    - file: src/Templates/Stores/LibraryStore.test.ts
+      what: the toStrictEqual of the default components map
+      if_missed: test fails (not silent)
+    - file: components/src/providers/langComponents.ts
+      what: import FooLang, add `foo: FooLang` to LangComponents (only if Foo has a lang prop)
+      if_missed: langComponents.test.ts fails (not silent)
+    - file: src/Templates/Stores/library/languages/*.ts
+      what: translations for Foo's lang keys in the 14 non-English files (en.ts is empty; English lives in defaultLang)
+      if_missed: non-English locales fall back to English (silent)
+    - file: components/src/themes/<theme>/components/<tier>/foo.ts + that tier's index.ts
+      what: only if a theme styles Foo. The tier index spreads foo.default / .mobile / .tablet / .desktop separately
+      if_missed: a missing breakpoint spread silently drops that breakpoint's styles
+    - file: docs-sitemap.json (repo root)
+      what: npm run build:sitemap, commit the result
+      if_missed: CI fails (build:sitemap --check)
+  templates_only:
+    - src/Templates/Stores/library/components/Foo.ts (one-line re-export)
+    - the LibraryImports.component.<group> lazy importer in LibraryStore.ts
+    - target types in src/Templates/Stores/TemplateStore.ts
+    - eslint/src/utils/banners.cjs default-layout tables when the template renders banners (packages/snap-preact/AGENTS.md "Keep the lint rules in sync")
+  open_named_selectors:
+    when: the component supports `foo.<anything>` selectors (like facet.<field>)
+    files:
+      - components/src/providers/themeComponents.ts ThemeComponentOpenNamedComponentTypes
+      - eslint/src/rules/override-selectors.cjs OPEN_NAMED_COMPONENT_PROPS_TYPE
+    if_missed: lint squiggles missing (silent); the two lists must mirror each other
+
+new_prop:
+  steps:
+    - Foo.tsx - the type (XTemplatesLegalProps if config can set it, else XProps), default in defaultProps (never a scattered `||`), behaviour
+    - Foo.test.tsx - a test of what the prop does (not that it renders)
+    - readme.md - a `### propName` section with an example
+    - Foo.stories.tsx - argTypes entry (description, type summary, category, defaultValue matching the real default, control), in the right order
+    - themes - only if a theme should set it
+    - "subProps / children - if the prop must cascade, pass it through defined({...}) in subProps"
+    - docs/*.md - if an integrator-facing page documents the component's options
+
+new_lang_key:
+  steps:
+    - FooLang interface + English default in defaultLang
+    - the element spread ({...mergedLang.key.all | .value | .attributes})
+    - Foo.test.tsx - the lang loop covers the new key (string, function, HTML string)
+    - readme.md `## Lang` table
+    - src/Templates/Stores/library/languages/*.ts
+
+new_named_instance:
+  what: rendering <Button name="foo"> (or Icon/Banner/Filter/Price/Result/Terms/Toolbar)
+  steps:
+    - add 'foo' to the child's *Names union (e.g. ButtonNames)
+  if_missed: selector button.foo is a type error but still matches at runtime
+
+rename_or_remove:
+  rule: Constitution §2 - a released prop/classname/lang key/selector needs a compatible path; beta-only surfaces may change freely
+  steps:
+    - grep the old name across packages/, docs/, and stories; remove every type, prop, *Names entry, lang entry, theme entry, story arg, readme section and style targeting its classname (AGENTS.md "Leftovers and scope")
+    - disable rather than delete when preserving history, following the Toggle precedent (rename files to .nope and comment out index.ts, themeComponents.ts, langComponents.ts lines)
+
+parity_not_enforced_by_tests:
+  # Only langComponents.ts and the LibraryStore defaults are tested. These drift silently:
+  - components/src/index.ts exports
+  - ALL_CUSTOM_COMPONENT_TYPES / ComponentTypePropsMap
+  - the four ThemeComponents* blocks
+  - the eslint open-named map

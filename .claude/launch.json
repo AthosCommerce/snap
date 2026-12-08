@@ -12,6 +12,12 @@
 			"runtimeExecutable": "npm",
 			"runtimeArgs": ["run", "storybook:matrix", "--workspace=@athoscommerce/snap-preact", "--", "--no-open"],
 			"port": 6007
+		},
+		{
+			"name": "demo",
+			"runtimeExecutable": "npm",
+			"runtimeArgs": ["run", "dev", "--workspace=@athoscommerce/snap-preact-demo"],
+			"port": 2222
 		}
 	]
 }

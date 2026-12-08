@@ -199,3 +199,11 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 - `snap-preact` has sub-exports (`/components`, `/toolbox`) defined in its `exports` field — these are separate TypeScript compilation roots under `components/` and `toolbox/`.
 - Preact is pinned to `10.28.4` via root `overrides` in `package.json`.
 - Legacy SearchSpring references remain in some configs (prettier package, browserslist config, stale bot). The brand is now Athos Commerce.
+
+## Developer guides & assistant commands
+
+How-to guides live in [`docs/skills/`](docs/skills/README.md) (repo-internal; not on the docs site). Start with
+[`docs/skills/contributing.md`](docs/skills/contributing.md): the flow from clone to PR, the surrounding repos
+(snapfu CLI, snapfu-extension, snapfu-library, snapps, snap-action) and how a release reaches sites. Where
+a guide and this file disagree, this file wins. Assistant commands, for Claude Code and Copilot alike, are
+listed in [`docs/skills/assistant-framework.md`](docs/skills/assistant-framework.md).

@@ -1,0 +1,24 @@
+# Machine-readable map of docs/skills (same content as README.md). Paths relative to this folder.
+rules_authority:
+  - ../../AGENTS.md
+  - ../../packages/snap-preact/components/AGENTS.md
+  - ../../packages/snap-preact/AGENTS.md
+  - ../AGENTS.md
+always: [CONSTITUTION.md, core/verify.yml]
+plan: [core/copy-from.yml, core/touchpoints.yml, core/spec-driven.md]
+start: contributing.md   # end-to-end flow + ecosystem map
+tasks:
+  contribute: [contributing.md]
+  setup: [setup/README.md]
+  snapp: [setup/snapps.md]
+  component: [components/README.md, components/touchpoints.yml, components/gotchas.yml]
+  hook: [components/hooks.yml, testing/recipes.md#3-hook]
+  core_package: [architecture/README.md, architecture/extending.yml]
+  unit_test: [testing/README.md, testing/recipes.md, testing/checklist.yml]
+  e2e: [testing/e2e.md]
+  manual_test: [testing/manual.md]
+  docs_update: [docs-updates/README.md]
+  reported_bug: [bugs.md, testing/manual.md, setup/snapps.md]
+  self_review: [self-review.md]
+  code_review: [code-review.md, reference/known-drift.md]
+  framework: [assistant-framework.md]

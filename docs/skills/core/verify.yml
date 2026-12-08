@@ -1,0 +1,56 @@
+# What decides whether a change is correct, as opposed to an assistant's confidence.
+# Source of the commands: /AGENTS.md (Commands, CI order, Testing, Gotchas). If this file and
+# AGENTS.md disagree, AGENTS.md wins and this file is the bug (Constitution §11).
+
+before_pr:
+  # The three gates AGENTS.md "Before opening a PR" requires, in CI order (cheapest first).
+  - cmd: npm run lint
+    checks: ESLint via Lerna (Nx-cached). Test files are NOT linted.
+  - cmd: npm run typecheck:tests
+    checks: The ONLY type gate for *.test.ts(x). Jest is transpile-only and build/lint exclude tests.
+  - cmd: npm run test:core
+    checks: All Jest suites, bail on first failure, silent. Needs no build (moduleNameMapper -> src/).
+
+conditional:
+  - when: a story title, a story's readme import, a package README, or docs/documents.js changed, or a component was added
+    cmd: npm run build:sitemap
+    checks: Regenerates docs-sitemap.json. CI runs `npm run build:sitemap -- --check` and fails when stale. Commit the result.
+  - when: a component's rendered output, a Cypress command, or the demo changed
+    cmd: npm run build && npm run test:e2e
+    checks: Component Cypress, then demo Cypress. Needs packages/*/dist; `build` (ESM-only) is enough.
+  - when: only component Cypress specs changed
+    cmd: npm run build && npm run test:e2e:components
+  - when: a public type or a package's emitted output changed
+    cmd: npm run build:prod
+    checks: Full ESM+CJS build, the same one CI runs before e2e and the preview deploy.
+  - when: theme override typing, Snap Templates config or eslint/ rules changed
+    cmd: npm run test --workspace=@athoscommerce/snap-preact
+    checks: mergeProps*.test.ts, ThemeStore.test.ts, layoutBannerDefaults.test.ts, eslint/tests/*.
+
+iterate:
+  - cmd: npx jest <path/to/file.test.tsx>
+    note: Run from the repo root so the root jest.config.json projects and moduleNameMapper apply.
+  - cmd: npm run test --workspace=@athoscommerce/<package>
+    note: One package's suite.
+  - cmd: npx jest <path> --watch
+  - cmd: npm run test:coverage
+    note: Coverage is opt-in. There is no global coverage gate in this repo.
+  - cmd: cd packages/snap-preact-demo && npx cypress run --project tests --spec tests/cypress/e2e/<spec>
+    note: Start the demo dev server first (npm run dev, https://localhost:2222). --spec resolves against cwd, not --project.
+
+what_runs_without_you_asking:
+  on_commit:
+    hook: .husky/pre-commit -> npx lint-staged
+    runs: Prettier + ESLint --fix on staged .js/.cjs/.ts/.tsx
+    blocks: the commit (lint errors)
+    does_not_run: Jest, typecheck:tests, sitemap, build
+  on_pr:
+    workflow: .github/workflows/test.yml (job name "Tests"; do not rename, since branch protection matches it)
+    order: lint -> typecheck:tests -> test:core -> build:sitemap --check -> build:prod -> test:e2e -> S3 preview deploy
+
+gotchas:
+  - A fresh worktree has no node_modules or dist. Run `npm ci` first, or `npx tsc` falls through to a global compiler with confusing errors.
+  - Never `npm install` to "fix" things. `npm ci`; the lockfile is the source of truth.
+  - testTimeout set in a package jest.config.js is silently ignored; suites call jest.setTimeout() in-file.
+  - Adding a workspace package or sub-export requires jest.base.config.json moduleNameMapper AND tsconfig.test.json paths, or tests resolve stale dist/.
+  - Demo Cypress has testIsolation false. After touching tests/cypress/support/commands.js run the whole demo suite.
