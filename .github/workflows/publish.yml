@@ -109,7 +109,9 @@ jobs:
           if [ "$DEMO_DEPLOY" = "production" ]; then
             version="$(node -p "require('./lerna.json').version")"
 
-            # a resume can run where the release never got as far as its version commit - that build is unreleased
+            # only deploy the release commit, which lerna tags v<version>
+            # without that tag the release never happened (a resume after a run that failed before versioning)
+            # deploying then would overwrite the last release's demo with unreleased code
             if ! git tag --points-at HEAD | grep -qxF "v$version"; then
               echo "HEAD is not the v$version release - not deploying the demo" >&2
               exit 1
