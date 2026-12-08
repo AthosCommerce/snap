@@ -40,6 +40,7 @@ export const SearchHeader = observer((properties: SearchHeaderProps) => {
 				: `<span>No results found.</span>`
 		}`,
 		expandedSearchText: `We couldn't find an exact match for "<span class="ss__search-header__results-query">${search?.query?.string}</span>", but here's something similar:`,
+		titleTag: 'h3',
 		treePath: globalTreePath,
 	};
 
@@ -60,7 +61,10 @@ export const SearchHeader = observer((properties: SearchHeaderProps) => {
 		hideNoResultsText,
 		hideExpandedSearchText,
 		hideDidYouMeanText,
+		titleTag,
 	} = props;
+
+	const TitleTag = titleTag || 'h3';
 
 	const { overrideElement, shouldRenderDefault } = useCustomComponentOverride('searchHeader', props);
 
@@ -107,29 +111,29 @@ export const SearchHeader = observer((properties: SearchHeaderProps) => {
 		<CacheProvider>
 			<header {...styling} className={classnames('ss__search-header', className, internalClassName)}>
 				{landingPage ? (
-					<h3 className={classnames('ss__search-header__title', 'ss__search-header__title--landing-page')}>{landingPage.title}</h3>
+					<TitleTag className={classnames('ss__search-header__title', 'ss__search-header__title--landing-page')}>{landingPage.title}</TitleTag>
 				) : (
 					<>
 						{pagination?.totalResults ? (
 							<>
 								{!hideExpandedSearchText && search?.matchType && search.matchType == 'expanded' ? (
-									<h3
+									<TitleTag
 										className={classnames('ss__search-header__title', 'ss__search-header__title--expanded')}
 										aria-atomic="true"
 										aria-live="polite"
 										{...mergedLang.expandedSearchText?.all}
-									></h3>
+									></TitleTag>
 								) : (
 									<></>
 								)}
 
 								{!hideTitleText && (search?.matchType !== 'expanded' || hideExpandedSearchText) && (
-									<h3
+									<TitleTag
 										className={classnames('ss__search-header__title', 'ss__search-header__title--results')}
 										aria-atomic="true"
 										aria-live="polite"
 										{...mergedLang.titleText?.all}
-									></h3>
+									></TitleTag>
 								)}
 
 								{search?.originalQuery && !hideCorrectedQueryText && (
@@ -145,12 +149,12 @@ export const SearchHeader = observer((properties: SearchHeaderProps) => {
 							pagination?.totalResults === 0 && (
 								<div className="ss__search-header__no-results-wrapper">
 									{!hideNoResultsText && (
-										<h3
+										<TitleTag
 											className={classnames('ss__search-header__title', 'ss__search-header__title--no-results')}
 											aria-atomic="true"
 											aria-live="polite"
 											{...mergedLang.noResultsText?.all}
-										></h3>
+										></TitleTag>
 									)}
 
 									{search?.didYouMean && !hideDidYouMeanText && (
@@ -197,6 +201,7 @@ export type SearchHeaderTemplatesLegalProps = {
 	hideNoResultsText?: boolean;
 	hideDidYouMeanText?: boolean;
 	hideExpandedSearchText?: boolean;
+	titleTag?: 'h1' | 'h2' | 'h3' | 'h4';
 };
 
 export interface SearchHeaderLang {
