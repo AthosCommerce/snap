@@ -12,6 +12,9 @@ jobs:
   Tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # preview name - empty for manual runs (no head branch), forks (no secrets) and the names Publish deploys to
+      PREVIEW: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'beta' && github.head_ref != 'production' && github.head_ref || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -91,30 +94,16 @@ jobs:
         run: npm run test:e2e
 
       - name: Configure AWS credentials
+        if: env.PREVIEW != ''
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.SNAPFU_AWS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.SNAPFU_AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
 
-      - name: Copy files to S3
-        shell: bash
-        run: |
-          aws s3 sync --acl public-read packages/snap-preact-demo/snap/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/snap s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/snap/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/templates/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/templates s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/templates/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/hybrid/dist s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/hybrid s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/${{ github.head_ref }}
-          aws s3 sync --acl public-read packages/snap-preact-demo/public/shared s3://${{ secrets.SNAPFU_AWS_BUCKET }}/hybrid/${{ github.head_ref }}
-
-      - name: Invalidate CDN files
-        shell: bash
+      - name: Deploy demo preview
+        if: env.PREVIEW != ''
         env:
-          AWS_MAX_ATTEMPTS: 9
-        run: |
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/snap/${{ github.head_ref }}/*"
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/templates/${{ github.head_ref }}/*"
-          aws cloudfront create-invalidation --distribution-id ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }} --paths "/hybrid/${{ github.head_ref }}/*"
+          AWS_BUCKET: ${{ secrets.SNAPFU_AWS_BUCKET }}
+          AWS_DISTRIBUTION_ID: ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }}
+        run: .github/workflows/scripts/deployDemo.sh "$PREVIEW"

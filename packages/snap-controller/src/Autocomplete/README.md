@@ -10,6 +10,7 @@ The `AutocompleteController` is used when making queries to the API `autocomplet
 | selector | css selector for input elements that DOM events should be bound to | ➖ | ✔️ |
 | action | optional way to override the form action or provide one when it does not exist | ➖ |   |
 | globals | keys defined here will be passed to the API request (can overwrite global config)| ➖ |   |
+| beacon.enabled | enables beacon tracking for this controller. When `false`, beacon events are not sent and the controller's API requests opt out of tracking by sending `tracking.beacon: false` (see [Opting out of API tracking](https://github.com/athoscommerce/snap/blob/main/docs/SNAP_CLIENT.md#opting-out-of-api-tracking)) | true |   |
 | settings.initializeFromUrl | initialize the controller with query parameter from URL (pre-fill input with current search) | true |   |
 | settings.disableClickOutside | prevent the autocomplete from closing on clicks to the document | false |   |
 | settings.syncInputs | if the selector targets multiple inputs, the value of those inputs will be synced | true |   |
@@ -23,7 +24,6 @@ The `AutocompleteController` is used when making queries to the API `autocomplet
 | settings.redirects.singleResult | enable redirect to product detail page if search yields 1 result count | false |   |
 | settings.bind.input | boolean to disable binding of the input element (selector) | true |   | 
 | settings.bind.submit | boolean to disable binding of the submit event (form submission of enter key press) | true |   |
-| settings.variants.field | used to set the field in which to grab the variant data from | ➖ |   | 
 | settings.variants.showDisabledSelectionValues | determines if completely out of stock (disabled) options should appear in variant selections | false |   | 
 | settings.variants.realtime.enabled | enable real time variant updates | ➖ |   | 
 | settings.variants.realtime.filters | specify which filters to use to determine which results are updated | ➖ |   | 
@@ -173,4 +173,4 @@ controller.on('quickview', async ({ product }, next) => {
 ```
 
 ## Variants
-For variant integration details, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/INTEGRATION_VARIANTS.md)
+For variant integration details, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_VARIANTS.md)

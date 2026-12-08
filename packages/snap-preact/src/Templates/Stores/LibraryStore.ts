@@ -14,6 +14,7 @@ import { pluginMutateResults as shopifyPluginMutateResults } from './library/plu
 import { pluginAddToCart as shopifyPluginAddToCart } from './library/plugins/shopify/pluginAddToCart';
 import { pluginMarkets as shopifyPluginMarkets } from './library/plugins/shopify/pluginMarkets';
 import { pluginCurrency as shopifyPluginCurrency } from './library/plugins/shopify/pluginCurrency';
+import { pluginSwymWishlist } from './library/plugins/common/pluginSwymWishlist';
 import { pluginAddToCart as bigCommercePluginAddToCart } from './library/plugins/bigCommerce/pluginAddToCart';
 import { pluginAddToCart as magento2PluginAddToCart } from './library/plugins/magento2/pluginAddToCart';
 import { pluginAddToCart as commonPluginAddToCart } from './library/plugins/common/pluginAddToCart';
@@ -43,7 +44,7 @@ export type LibraryImports = {
 		// matterhorn: (args?: any) => Promise<ThemeComplete>;
 		pike: (args?: any) => Promise<ThemeComplete>;
 		// snapnco: (args?: any) => Promise<ThemeComplete>;
-		// snappy: (args?: any) => Promise<ThemeComplete>;
+		denali: (args?: any) => Promise<ThemeComplete>;
 	};
 	plugins: {
 		shopify: {
@@ -68,6 +69,7 @@ export type LibraryImports = {
 			logger: typeof pluginLogger;
 			addToCart: typeof commonPluginAddToCart;
 			klaviyoEvents: typeof pluginKlaviyoEvents;
+			swymWishlist: typeof pluginSwymWishlist;
 		};
 		custom?: {
 			[name: string]: PluginFunction;
@@ -446,9 +448,9 @@ export class LibraryStore {
 			// snapnco: async () => {
 			// 	return this.themes.snapnco || (this.themes.snapnco = (await import('./library/themes/snapnco')).snapnco);
 			// },
-			// snappy: async () => {
-			// 	return this.themes.snappy || (this.themes.snappy = (await import('./library/themes/snappy')).snappy);
-			// },
+			denali: async () => {
+				return this.themes.denali || (this.themes.denali = (await import('./library/themes/denali')).denali);
+			},
 		},
 		plugins: {
 			shopify: {
@@ -473,6 +475,7 @@ export class LibraryStore {
 				logger: pluginLogger,
 				addToCart: commonPluginAddToCart,
 				klaviyoEvents: pluginKlaviyoEvents,
+				swymWishlist: pluginSwymWishlist,
 			},
 		},
 		component: {
