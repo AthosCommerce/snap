@@ -1,0 +1,33 @@
+# Constitution §1: the sibling to copy for each kind of change. Copy its shape, then adapt.
+# If nothing here fits, say "no precedent" and propose a shape - do not invent one silently.
+
+components:
+  simple atom: packages/snap-preact/components/src/components/Atoms/Button
+  stateful / controlled molecule: packages/snap-preact/components/src/components/Molecules/Checkbox
+  store-driven molecule with lang data: packages/snap-preact/components/src/components/Molecules/Pagination
+  organism over a store list: packages/snap-preact/components/src/components/Organisms/Facet
+  template (alias, subProps, layouts): packages/snap-preact/components/src/components/Templates/Search
+  theme component file: packages/snap-preact/components/src/themes/pike/components/atoms/button.ts
+  matrix story: packages/snap-preact/components/matrix/Controls.matrix.stories.tsx
+
+hooks:
+  pure helper: packages/snap-preact/components/src/hooks/useLang.tsx
+  stateful hook: packages/snap-preact/components/src/hooks/useCreateController.tsx
+
+core:
+  controller: packages/snap-controller/src/Finder/FinderController.ts (smallest full lifecycle) · Search/SearchController.ts
+  root store: packages/snap-store-mobx/src/Recommendation/RecommendationStore.ts
+  sub-store: packages/snap-store-mobx/src/Search/Stores/SearchSortingStore.ts
+  client API: packages/snap-client/src/Client/apis/Meta.ts
+  translator: packages/snap-url-manager/src/Translators/Noop/NoopTranslator.ts
+  toolbox utility: packages/snap-toolbox/src/until/
+  platform plugin: packages/snap-platforms/common/src/plugins/pluginScrollToTop.ts
+  create factory: packages/snap-preact/src/create/createSearchController.ts
+  eslint config rule: packages/snap-preact/eslint/src/rules/ (one rule per file, test in eslint/tests/)
+
+tests: ../testing/recipes.md (reference file per archetype)
+
+docs:
+  component readme: packages/snap-preact/components/src/components/Molecules/Checkbox/readme.md
+  controller README: packages/snap-controller/src/Search/README.md
+  integrator page: docs/SNAP_SEARCH.md

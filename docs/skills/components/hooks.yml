@@ -1,0 +1,80 @@
+# Custom hooks in packages/snap-preact/components/src/hooks/ (snap-preact/src has none).
+# Before adding a hook, check this list for one that already covers the need (Constitution §3).
+
+conventions:
+  location: components/src/hooks/<useName>.tsx (or .ts), one hook per file, named after the hook
+  export:
+    public: re-export from hooks/index.ts AND components/src/index.ts (public API, Constitution §2 applies)
+    internal: hooks/index.ts only (useComponent, useCustomComponentOverride, useLayoutOptions, useAcRenderedInput, useControllerStorage are internal)
+  naming: use<Thing>. Note useA11y and useLang are NOT real hooks (plain functions); calling them in ref callbacks or loops is intentional
+  rules:
+    - Call hooks before useCustomComponentOverride's early return in a component (25 components currently call hooks after it - debt, not precedent)
+    - No conditional hooks in new code (Checkbox's conditional useState is debt)
+    - DOM listeners in useEffect with cleanup and a stable handler (AGENTS.md "Correctness")
+    - Hooks come from preact/hooks, never react
+    - Signatures that may grow take an options object - useLang(lang, data, { activeBreakpoint }) (AGENTS.md "Extensible signatures")
+  tests: see docs/skills/testing/recipes.md section 3 - no renderHook; pure hooks are called directly, stateful hooks use a HookProbe component
+
+hooks:
+  - name: useA11y(elem, tabIndex?, trapFocus?, escCallback?)
+    purpose: sets ss-a11y + tabIndex, Enter/Space -> click, optional focus trap and Esc. Called from ref callbacks
+    tested: true
+  - name: useLang(lang, data?, { activeBreakpoint })
+    purpose: turns Lang objects into { value, attributes, all } spreadable props; value -> dangerouslySetInnerHTML
+    tested: true
+  - name: useCustomComponentOverride(key, props)
+    purpose: looks up snap.templates.library.import.component[key]; returns { overrideElement, shouldRenderDefault, shouldWaitForNamedOverride }
+    tested: true
+  - name: useComponent(map, name?)
+    purpose: resolves a sync/async component from a ComponentMap, guarding stale promises
+    tested: true
+  - name: useCreateController(snap, type, config)
+    purpose: get-or-create a controller; recommendation controllers inherit instantiator plugins/middleware
+    tested: true
+  - name: useLayoutOptions(props, globalTheme)
+    purpose: resolves the selected layoutOptions entry, persisted via controller storage
+    tested: true
+  - name: useAcRenderedInput({...})
+    purpose: binds an autocomplete input rendered inside the component to the AC controllers
+    tested: true
+  - name: useControllerStorage(controller, key, default?)
+    purpose: useState backed by controller.storage
+    tested: false
+  - name: useMediaQuery(query, runOnCleanup?)
+    purpose: matchMedia wrapper; returns early when SSR or matchMedia missing
+    tested: false
+  - name: useDisplaySettings(breakpointsObj)
+    purpose: legacy breakpoint-props resolver, debounced on resize; also exports getDisplaySettings
+    tested: false
+  - name: useIntersection(ref, rootMargin, fireOnce)
+    purpose: simple IntersectionObserver
+    tested: false
+  - name: useIntersectionAdvanced(ref, { rootMargin, fireOnce, threshold, minVisibleTime })
+    purpose: visibility with dwell time; returns { inViewport, updateRef }
+    tested: false
+  - name: useTracking({ controller, result, banner, type, content, track })
+    purpose: impression + click tracking ref
+    tested: false
+  - name: useClickOutside(cb, capture = false)
+    purpose: returns a ref; fires on outside clicks
+    tested: false
+  - name: useFuncDebounce(func, delay)
+    purpose: debounced effect
+    tested: false
+  - name: useConstructor(cb)
+    purpose: runs once before first render
+    tested: false
+  - name: useDeepCompareEffect / useDeepCompareMemoize
+    purpose: deep-equal dependency arrays
+    tested: false
+  - name: createRecommendationTemplate(templates)
+    purpose: hook-like (calls useSnap) without the use prefix; creates recs controller + component
+    tested: false
+
+providers:
+  # Context accessors in components/src/providers/; each also has a withX HOC.
+  - useTheme (re-exported from @emotion/react)
+  - useSnap
+  - useController (no component uses it; components take controller as a prop)
+  - useStore
+  - useTreePath

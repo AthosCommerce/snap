@@ -1,0 +1,31 @@
+# Component behaviours that surprise people. Paths relative to packages/snap-preact/.
+# Review note: these describe EXISTING code. Flag one only when a diff adds or touches it (Constitution §9).
+
+- id: jsx-runtime
+  fact: snap-preact compiles with "jsx": "react-jsx" and "jsxImportSource": "@emotion/react" (tsconfig.json). `import { h } from 'preact'` is kept by convention only; isolatedModules means type re-exports must use `export type { … }`.
+- id: classic-vs-templates-mergeProps
+  fact: mergeProps uses classic mode (exact theme.components[type] key, no selectors) unless globalTheme.type === 'templates'. A non-templates integrator's theme.components['toolbar.top'] does nothing.
+- id: lang-value-replaces-children
+  fact: a lang `value` renders as dangerouslySetInnerHTML (hooks/useLang.tsx); spreading .value or .all on an element that also has JSX children replaces them.
+- id: hooks-after-override-gate
+  fact: 25 components call hooks after `if (!shouldRenderDefault) return overrideElement;`. When an async custom-component import fails, shouldRenderDefault flips and extra hooks run for the first time. New code calls hooks before the gate.
+- id: autocomplete-layout-selector-mismatch
+  fact: themeComponents.ts types the selector 'autocompleteTemplate' but AutocompleteLayout calls mergeProps('autocompleteLayout'). An 'autocompleteTemplate' override type-checks but never matches.
+- id: theme-extends-limited
+  fact: Only 'base', 'pike' and 'denali' are usable - themes/index.ts exports only those, Storybook offers only those, and Snap Templates theme.extends accepts only those (LibraryStore.ts has bocachica/snapnco commented out). The bocachica and snapnco directories are in-progress themes, so don't add styles there expecting them to ship.
+- id: override-keys-outside-registry
+  fact: useCustomComponentOverride('autocomplete') and ('quickview') use keys missing from ALL_CUSTOM_COMPONENT_TYPES, so those overrides can never register. Templates, TemplateSelect, Layout and ResultTracker have no override gate.
+- id: hardcoded-colors-debt
+  fact: Button ('#fff', '#333') and Checkbox ('#333') fall back to hardcoded colours, and Pagination hardcodes aria-label="Pagination" - debt against components/AGENTS.md, not precedent.
+- id: feed-publishing
+  fact: docs/generateFeed.js publishes a component .md only when it sits next to a *.stories.* or *.mdx file. Readme-only folders (Organisms/AutocompleteLayout, QuickviewLayout) are not published. documentation/*.md are.
+- id: storybook-no-react-alias
+  fact: .storybook/main.ts does not alias react; import hooks from preact/hooks.
+- id: breakpoints-differ
+  fact: defaultTheme breakpoints are 540/767/1200 (providers/theme.ts); the base theme uses 767/1024/1400.
+- id: stories-args-order
+  fact: components/AGENTS.md says spread {...args} last; Pagination.stories.tsx spreads args first then sets pagination=. Follow AGENTS.md in new stories.
+- id: observer-exceptions
+  fact: BranchOverride.tsx is a plain function component; Molecules/Terms/index.tsx and Organisms/TermsList/index.tsx are .tsx barrels.
+- id: missing-docs-or-tests
+  fact: QuickviewModal and QuickviewSlideout have no readme; Swatches, SearchCollapsible, SearchHorizontal and some RecommendationBundle* templates have no Jest test.

@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "tinyspec": {
+      "version": "1.0.0",
+      "source": "local",
+      "manifest_hash": "sha256:8289b99fd82f2314d9cd8203169eab2b44ddb28a8f209ee14e38004e6dea6f88",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.tinyspec.tinyspec",
+          "speckit.tinyspec.clarify",
+          "speckit.tinyspec.implement",
+          "speckit.tinyspec.classify"
+        ]
+      },
+      "registered_skills": [
+        "speckit-tinyspec-tinyspec",
+        "speckit-tinyspec-clarify",
+        "speckit-tinyspec-implement",
+        "speckit-tinyspec-classify"
+      ],
+      "installed_at": "2026-12-08T12:32:07.416599+00:00"
+    },
+    "bug": {
+      "version": "1.0.2",
+      "source": "local",
+      "manifest_hash": "sha256:00ec851a8e57713e9d65401e4c7fa5b4fa4a689decacb0b654ba5411c653b647",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "claude": [
+          "speckit.bug.assess",
+          "speckit.bug.fix",
+          "speckit.bug.test"
+        ]
+      },
+      "registered_skills": [
+        "speckit-bug-assess",
+        "speckit-bug-fix",
+        "speckit-bug-test"
+      ],
+      "installed_at": "2026-12-09T08:44:10.054508+00:00"
+    }
+  }
+}
