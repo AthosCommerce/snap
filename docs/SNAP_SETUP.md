@@ -102,10 +102,10 @@ import { Snap } from '@athoscommerce/snap-preact';
 
 const snap = new Snap({
     client: {
-		globals: {
-			siteId: 'REPLACE_WITH_YOUR_SITE_ID',    
-		},
-	},
+        globals: {
+            siteId: 'REPLACE_WITH_YOUR_SITE_ID',
+        },
+    },
     controllers: {
         search: [
             {
@@ -116,7 +116,7 @@ const snap = new Snap({
                     {
                         selector: '#athos-content',
                         component: async () => {
-                            return (await import('./components/Content/Content')).Content;                            
+                            return (await import('./components/Content/Content')).Content;
                         },
                     },
                 ],

@@ -507,7 +507,12 @@ import('./docs/documents.js').then(function (_) {
 	const SCROLL_TO_HEADING_DELAY = 2000;
 	const DEBOUNCE_DELAY = 100;
 	let removeLegendScrollListener;
+	let headingObservers = [];
 	window.postRenderModifications = function () {
+		// observers from the previous render would keep updating the legend with stale state
+		headingObservers.forEach((observer) => observer.disconnect());
+		headingObservers = [];
+
 		let headingIdsInView = [];
 		// page scroll position a legend click or URL hash left the reader at - its heading stays active until they scroll away
 		let legendPinScrollTop = null;
@@ -521,13 +526,15 @@ import('./docs/documents.js').then(function (_) {
 				// malformed percent-encoding - fall back to the raw value
 			}
 		}
-		let preventLegendUpdate = Boolean(hashId); // if there is a hash id, prevent the legend from updating while scrolling
+		// prevents the legend from updating while scrolling to the url hash heading (only set once that heading is found)
+		let preventLegendUpdate = false;
 		// heading the url hash points to - scrolled to at the end, once the legend and other page changes have settled the layout
 		let hashHeading = null;
 		if (hashId) {
 			const heading = document.getElementById(hashId);
 			if (heading && createHeadingId(heading) === hashId) {
 				hashHeading = heading;
+				preventLegendUpdate = true;
 			} else {
 				// handle redirects of old routes
 				if (hashId === '/') {
@@ -712,6 +719,9 @@ import('./docs/documents.js').then(function (_) {
 			heading.role = 'link';
 			const id = createHeadingId(heading);
 			heading.id = id;
+			// re-renders that keep the same markdown (eg. two routes sharing one README) reuse the heading elements
+			if (heading.dataset.permalink) return id;
+			heading.dataset.permalink = 'true';
 			heading.addEventListener('click', () => {
 				const url = window.location.origin + window.location.pathname + '#' + id;
 				router.push({ hash: '#' + id });
@@ -755,6 +765,7 @@ import('./docs/documents.js').then(function (_) {
 				});
 			});
 			observer.observe(heading);
+			headingObservers.push(observer);
 			return heading;
 		});
 
@@ -821,9 +832,25 @@ import('./docs/documents.js').then(function (_) {
 	}
 
 	// converts `pre > code.language-mermaid` blocks into diagrams, keeping the source so they can be redrawn for a theme change
-	function renderMermaid({ redraw = false } = {}) {
-		if (!window.mermaid) return;
+	// mermaid is large, so it is only loaded the first time a page has a diagram
+	const MERMAID_SRC = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js';
+	let mermaidLoading;
+	function loadMermaid() {
+		mermaidLoading ??= new Promise((resolve, reject) => {
+			const script = document.createElement('script');
+			script.src = MERMAID_SRC;
+			script.onload = resolve;
+			script.onerror = () => {
+				// allow a later page to retry
+				mermaidLoading = undefined;
+				reject(new Error('failed to load mermaid'));
+			};
+			document.head.appendChild(script);
+		});
+		return mermaidLoading;
+	}
 
+	function renderMermaid({ redraw = false } = {}) {
 		document.querySelectorAll('#markdown pre > code.language-mermaid').forEach((code) => {
 			const diagram = document.createElement('div');
 			diagram.className = 'mermaid';
@@ -839,8 +866,12 @@ import('./docs/documents.js').then(function (_) {
 			diagram.removeAttribute('data-processed');
 			diagram.textContent = diagram.dataset.source;
 		});
-		window.mermaid.initialize({ startOnLoad: false, theme: document.body.classList.contains('dark-mode') ? 'dark' : 'default' });
-		window.mermaid.run({ nodes: diagrams }).catch((err) => console.error('mermaid render failed', err));
+		loadMermaid()
+			.then(() => {
+				window.mermaid.initialize({ startOnLoad: false, theme: document.body.classList.contains('dark-mode') ? 'dark' : 'default' });
+				return window.mermaid.run({ nodes: diagrams });
+			})
+			.catch((err) => console.error('mermaid render failed', err));
 	}
 	window.renderMermaid = renderMermaid;
 

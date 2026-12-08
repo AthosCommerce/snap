@@ -65,9 +65,9 @@ Snap is modular — depending on your project's architecture, you can adopt it a
 
 ### Logic Layer: Snap Controller
 
-[`@athoscommerce/snap-controller`](https://github.com/athoscommerce/snap/blob/main/packages/snap-controller/README.md) sits on top of the Client and manages state — active filters, current page, sorting, event tracking, and cookie management — exposing a store your UI can listen to. It's primarily used internally by Snap Preact, but is also published standalone for teams who want Snap's state management without adopting its UI layer.
+[`@athoscommerce/snap-controller`](https://github.com/athoscommerce/snap/blob/main/packages/snap-controller/README.md) sits on top of the Client and manages state — active filters, current page, sorting, event tracking, and cookie management — exposing a store your UI can listen to. It's used internally by Snap Preact - although it is published as a standalone package, it isn't intended to be used directly.
 
-**Best for:** apps where you want to own the UI (Vue, Angular, vanilla JS) but don't want to write your own filtering or pagination logic.
+**Best for:** understanding how Snap works under the hood. To own the UI, use a Snap Integration with your own components, or Snap Client for a pure API Integration.
 
 ### UI Layer: Snap Preact
 
