@@ -58,8 +58,9 @@ CI calls `test:core` / `test:e2e` directly rather than `npm test`, which is the 
 
 Every demo deploy goes through `.github/workflows/scripts/deployDemo.sh <name>`, which syncs the built demo to `/snap/<name>`, `/templates/<name>` and `/hybrid/<name>` on the CDN and invalidates those paths.
 
-- PRs: the `Tests` job deploys a preview named after the head branch.
+- PRs: the `Tests` job deploys a preview named after the head branch. Manual runs, fork PRs (no secrets) and head branches named `beta` or `production` skip it.
 - `beta` and `main`: the `Publish` workflow deploys after publishing packages - `beta` to `beta`, `main` to `production` and the released version. It rebuilds the demo first, because the version is baked into the bundle and only exists once the publish step has run.
+- A failed demo deploy fails `Publish`, which skips the Docs, Merge and Patch Generate workflows. On `main`, recover with a manual `Publish` run with `resume` - it publishes nothing new and redeploys. Don't re-run the failed job; that runs the release again. `beta` has no redeploy path - the next push to `beta` deploys.
 
 ## Architecture
 

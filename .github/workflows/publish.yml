@@ -107,7 +107,15 @@ jobs:
           AWS_DISTRIBUTION_ID: ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }}
         run: |
           if [ "$DEMO_DEPLOY" = "production" ]; then
-            .github/workflows/scripts/deployDemo.sh production "$(node -p "require('./lerna.json').version")"
+            version="$(node -p "require('./lerna.json').version")"
+
+            # a resume can run where the release never got as far as its version commit - that build is unreleased
+            if ! git tag --points-at HEAD | grep -qxF "v$version"; then
+              echo "HEAD is not the v$version release - not deploying the demo" >&2
+              exit 1
+            fi
+
+            .github/workflows/scripts/deployDemo.sh production "$version"
           else
             .github/workflows/scripts/deployDemo.sh "$DEMO_DEPLOY"
           fi
