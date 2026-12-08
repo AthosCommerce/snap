@@ -11,6 +11,14 @@ Used to set a service (`urlManager` or `tracker`) on the store.
 store.setService('tracker', tracker);
 ```
 
+## `storage` property
+This is a reference to the `StorageStore` instance on the `SearchStore` that is used to store the current facet state for `collapsed` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
+
+## `history` property
+This is a reference to the `HistoryStore` instance that is used to store the previously searched terms. This store's historical terms can be accessed via `queries`. It also has a few methods used to modify the search history, namely `save`, `remove` and `reset`.
+
+When a `tracker` service is provided (when creating the store or with the `setService` method - a `SearchController` sets its tracker with `setService` when the store was created without one), `save` also records the term as a searched term for the `globals.siteId` in the store config, including when `globals.personalization.disabled` is set. `remove` also removes the term from the searched terms, and `reset` clears the searched terms, for that siteId. Emptying or trimming the history to the configured `max` does not change the searched terms.
+
 ## Quickview
 
 The quickview modal state does not live on `SearchStore` — it is held by the `QuickviewStore`, the store of the shared [QuickviewManager](https://github.com/athoscommerce/snap/tree/main/packages/snap-controller/src/Quickview), reached via any controller at `controller.quickviewManager.store`. `SearchController` exposes a `quickview(result)` method that forwards to the manager.
@@ -79,7 +87,7 @@ An example in JSX:
 {
 	search?.originalQuery && 
 	<div>
-		Search instead for "<a href={ search.originalQuery.url }>{ search.originalQuery.string }</a>"
+		Search instead for "<a href={ search.originalQuery.url.href }>{ search.originalQuery.string }</a>"
 	</div>
 }
 ```
@@ -96,7 +104,7 @@ All facets contain the following base properties:
 	field: 'ss_price',
 	filtered: false,
 	custom: {},
-	collapse: false,
+	collapsed: false,
 	display: 'slider',
 	label: 'Price',
 	storage: {},
@@ -146,7 +154,7 @@ cntrlr.on('afterStore', async ({ controller }, next) => {
 });
 ```
 
-### `collapse` property
+### `collapsed` property
 
 Collapse state that will contain an initial state that can be defined in the Athos Search & Product Discovery Console, or toggled programmatically using `toggleCollapse()`.
 
@@ -166,14 +174,6 @@ enum FacetDisplay {
 
 ### `label` property
 Contains the facet label as configured in the Athos Search & Product Discovery Console.
-
-### `storage` property
-This is a reference to the `StorageStore` instance that is used to store the current facet state for `collapse` and `overflow`; this preserves these states as additional API queries are made (think faceting, pagination, etc...). The `SearchStore` automatically manages this stored state.
-
-### `history` property
-This is a reference to the `HistoryStore` instance that is used to store the previously searched terms. This store's historical terms can be accessed via `queries`. It also has a few methods used to modify the search history, namely `save`, `remove` and `reset`.
-
-When a `tracker` service is provided (when creating the store or with the `setService` method - a `SearchController` sets its tracker with `setService` when the store was created without one), `save` also records the term as a searched term for the `globals.siteId` in the store config, including when `globals.personalization.disabled` is set. `remove` also removes the term from the searched terms, and `reset` clears the searched terms, for that siteId. Emptying or trimming the history to the configured `max` does not change the searched terms.
 
 ### `step` property
 Only applicable to facets where `type` is `range`.
@@ -306,7 +306,7 @@ The `type` property has two possible values:
 ### `id` property
 Internal product id.
 
-If `type` is `banner`, id will be set to `ssid-${banner.config.position.index}`
+If `type` is `banner`, id is set to the banner's `data-banner-id` attribute value when its HTML has one, otherwise to `ss-ib-${banner.config.position.index}`
 
 ### `attributes` property
 Only applicable to results with `type` of `product` or `child`
@@ -424,25 +424,13 @@ Core product attributes object
 
 `result.mask.set` a function to set the mask data. Overwrites the current mask data. This function accepts a single object as its only parameter.
 
-`result.mask.clear` a function to clear the mask data, reverting to the original display state.
+`result.mask.reset` a function to clear the mask data, reverting to the original display state.
 
 `result.display` an object used for display in result components. Containing the currently set display state from the `result.mask` combined with the underlying core data for the result. 
 
 `result.quantity` integer used in the cart store for automatically updating the bundle pricing and quantities for add to cart functions. 
 
-`result.variants` contains information about product variants like size and color options, as well as the variant selections data. (requires variants to be enabled and configured) For more variant integration information, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/INTEGRATION_VARIANTS.md)
-
-
-### `children` property
-Only applicable to results with `type` of `product`
-
-Array of product variants. Each variant contains the same properties as the parent object with the following differences:
-
-`type` will be `child`
-
-`id` will contain the id of the parent with a suffix of the variant index.
-
-`mappings` is not present. All attributes can be found in `attributes`
+`result.variants` contains information about product variants like size and color options, as well as the variant selections data. (requires variants to be enabled and configured) For more variant integration information, see [Variant Integration Docs](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_VARIANTS.md)
 
 
 ### `custom` property
@@ -518,7 +506,7 @@ For example, if the `pageSize` is `24` and the current page is `2`, `pagination.
 
 ### `end` getter
 The number of the last product position on the current page.
-For example, if the `pageSize` is `24` and the current page is `2`, `pagination.begin` will return `48`.
+For example, if the `pageSize` is `24` and the current page is `2`, `pagination.end` will return `48`.
 
 ### `totalPages` getter
 The total number of pages.
@@ -542,19 +530,17 @@ Returns a `Page` object of the next page.
 Returns a `Page` object of the previous page.
 
 ### `getPages` method
-Returns an array of `Page` objects.
+Returns an array of `Page` objects. Pages outside of `1` to `totalPages` are left out.
 
-Typical usage to retrieve 5 pages:
+Typical usage to retrieve 5 pages around the active page (page 3 here):
 ```js
-const pages = getPages(5) // 1, 2, *3*, 4, 5
+const pages = pagination.getPages(5); // 1, 2, *3*, 4, 5
 ```
 
-Typical usage to retrieve 2 pages to the left, and 5 pages to the right of the active page
+Typical usage to retrieve 2 pages to the left, and 5 pages to the right of the active page (page 4 here):
 ```js
-const pages = getPages(2, 5) // 2, 3, *4*, 5, 6, 7, 8
+const pages = pagination.getPages(2, 5); // 2, 3, *4*, 5, 6, 7, 8, 9
 ```
-
-<!-- TODO: confim example is correct -->
 
 ### `setPageSize` method
 Sets `pageSize` and performs a query. Typical usage would be to invoke `setPageSize` on the `onChange` event the results per page dropdown:
@@ -595,5 +581,5 @@ Returns an `Option` object of the current selected sort option
 | `label` | Label of this sorting, ie. 'Price'. |
 | `direction` | Sorting direction. `asc` (ascending) or `desc` (descending). |
 | `type` | Sorting type. `field` (sorting using a field) or `relevance` (sorting by relevance). |
-| `value` | The value of the sorting Option, set to `${option.field}:${option.direction}`, ie. 'ss_price:asc'. |
+| `value` | A unique value for the sorting Option, set to `${option.label}:${option.field}:${option.direction}:${index}` (`index` is the option's position in `options`), ie. 'Price:ss_price:asc:1'. |
 | `url` | Set to an instance of UrlManager for the sorting Option. |
