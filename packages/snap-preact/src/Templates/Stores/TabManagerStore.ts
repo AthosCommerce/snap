@@ -120,6 +120,8 @@ export class TabManagerStore {
 				this.setRedirects(tab, false);
 			}
 
+			this.setSubmit(tab, tab.id == this.active?.id);
+
 			if (tab.prefetch || tab.id == this.active?.id) {
 				this.searchTab(tab);
 			}
@@ -136,8 +138,10 @@ export class TabManagerStore {
 		const previousTab = this.active;
 
 		this.setRedirects(previousTab, false);
+		this.setSubmit(previousTab, false);
 		this.active = tabToSelect;
 		this.setRedirects(tabToSelect, true);
+		this.setSubmit(tabToSelect, true);
 
 		if (tabToSelect.controller.type == ControllerTypes.search) {
 			if (updateUrl) {
@@ -159,6 +163,18 @@ export class TabManagerStore {
 		const config = tab.controller.config as RedirectableConfig;
 		config.settings = config.settings || {};
 		config.settings.redirects = enabled ? { ...tab.redirects } : { merchandising: false, singleResult: false };
+	};
+
+	// every autocomplete tab binds to the same input - an inactive tab handling the submit would add its own
+	// spelling correction (fallbackQuery) and tab param to the url, so only the active tab may submit
+	private setSubmit = (tab: Tab | undefined, enabled: boolean) => {
+		if (!tab || tab.controller.type != ControllerTypes.autocomplete) {
+			return;
+		}
+
+		const config = (tab.controller as AutocompleteController).config;
+		config.settings = config.settings || {};
+		config.settings.disableSubmit = !enabled;
 	};
 
 	private searchTab = (tab: Tab) => {

@@ -1943,6 +1943,186 @@ describe('Autocomplete Controller', () => {
 		trendingfn.mockClear();
 	});
 
+	describe('submit handling', () => {
+		const query = 'dresss';
+
+		// mock responses: 'corrected' corrects the query to 'dress', 'default' carries no corrected query
+		const createController = (config: AutocompleteStoreConfig, mockResponse: 'corrected' | 'default' = 'corrected') => {
+			const controller = new AutocompleteController(config, {
+				client: new MockClient(globals, {}),
+				store: new AutocompleteStore(config, services),
+				urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+			(controller.client as MockClient).mockData.updateConfig({ autocomplete: mockResponse, siteId: '8uyt2m' });
+
+			return controller;
+		};
+
+		// own settings object - earlier tests mutate the settings object shared through acConfigBase
+		const formConfig = (settings: AutocompleteStoreConfig['settings'] = {}) => ({
+			...acConfig,
+			selector: '#search_query',
+			action: '',
+			settings: { initializeFromUrl: true, ...settings },
+		});
+
+		// waitFor cannot assert the negative cases, so elapse the submit delay on the fake clock instead
+		const dispatchAndSettle = async (target: EventTarget, event: Event) => {
+			jest.useFakeTimers({ doNotFake: ['performance'] });
+			try {
+				target.dispatchEvent(event);
+				await jest.advanceTimersByTimeAsync(INPUT_DELAY);
+			} finally {
+				jest.runOnlyPendingTimers();
+				jest.useRealTimers();
+			}
+		};
+
+		const beforeSubmitCalls = (fire: jest.SpyInstance) => fire.mock.calls.filter(([event]) => event == 'beforeSubmit').length;
+
+		let formSubmitSpy: jest.SpyInstance;
+		// count only this form's submits - earlier tests can still have a pending submit on their own (detached) form
+		const submitsOf = (form: HTMLFormElement) => formSubmitSpy.mock.contexts.filter((context) => context === form).length;
+
+		beforeEach(() => {
+			document.body.innerHTML = '<div><form action="/search.html"><input type="text" id="search_query"></form></div>';
+			formSubmitSpy = jest.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => undefined);
+		});
+
+		afterEach(() => {
+			formSubmitSpy.mockRestore();
+		});
+
+		it('ignores a form submit while disableSubmit is true', async () => {
+			const controller = createController(formConfig({ disableSubmit: true }));
+			controller.urlManager = controller.urlManager.set('query', query);
+			await controller.bind();
+			await controller.search();
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+
+			const inputEl = document.querySelector(controller.config.selector) as HTMLInputElement;
+			inputEl.value = query;
+			const form = inputEl.form!;
+			const fire = jest.spyOn(controller.eventManager, 'fire');
+
+			const event = new Event('submit', { bubbles: true, cancelable: true });
+			await dispatchAndSettle(form, event);
+
+			expect(event.defaultPrevented).toBe(false);
+			expect(form.querySelector('input[name="fallbackQuery"]')).toBeNull();
+			expect(beforeSubmitCalls(fire)).toBe(0);
+			expect(submitsOf(form)).toBe(0);
+		});
+
+		it('ignores the enter key while disableSubmit is true', async () => {
+			document.body.innerHTML = '<div><input type="text" id="search_query"></div>';
+			const controller = createController({ ...formConfig({ disableSubmit: true }), action: '/search' });
+			controller.urlManager = controller.urlManager.set('query', query);
+			await controller.bind();
+			await controller.search();
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+
+			// @ts-ignore - jsdom does not support navigation, so window.location is replaced for the test
+			delete window.location;
+			window.location = { ...window.location, href: '' } as unknown as string & Location;
+
+			const inputEl = document.querySelector(controller.config.selector) as HTMLInputElement;
+			inputEl.value = query;
+			const fire = jest.spyOn(controller.eventManager, 'fire');
+
+			const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: KEY_ENTER });
+			await dispatchAndSettle(inputEl, event);
+
+			expect(event.defaultPrevented).toBe(false);
+			expect(window.location.href).toBe('');
+			expect(beforeSubmitCalls(fire)).toBe(0);
+		});
+
+		it('reads disableSubmit on every submit, so it can change after bind', async () => {
+			const controller = createController(formConfig());
+			controller.urlManager = controller.urlManager.set('query', query);
+			await controller.bind();
+			await controller.search();
+
+			const inputEl = document.querySelector(controller.config.selector) as HTMLInputElement;
+			inputEl.value = query;
+			const form = inputEl.form!;
+			const fire = jest.spyOn(controller.eventManager, 'fire');
+
+			expect(controller.config.settings?.disableSubmit).toBeUndefined();
+
+			controller.config.settings!.disableSubmit = true;
+			await dispatchAndSettle(form, new Event('submit', { bubbles: true, cancelable: true }));
+
+			expect(form.querySelector('input[name="fallbackQuery"]')).toBeNull();
+			expect(beforeSubmitCalls(fire)).toBe(0);
+			expect(submitsOf(form)).toBe(0);
+
+			controller.config.settings!.disableSubmit = false;
+			const event = new Event('submit', { bubbles: true, cancelable: true });
+			await dispatchAndSettle(form, event);
+
+			expect(event.defaultPrevented).toBe(true);
+			expect((form.querySelector('input[name="fallbackQuery"]') as HTMLInputElement).value).toBe('dress');
+			expect(beforeSubmitCalls(fire)).toBe(1);
+			expect(submitsOf(form)).toBe(1);
+		});
+
+		// an earlier submit cancelled by beforeSubmit, or a page restored from the back/forward cache, can leave one behind
+		const addLeftoverFallbackQuery = (form: HTMLFormElement) => {
+			const leftover = document.createElement('input');
+			leftover.type = 'hidden';
+			leftover.name = 'fallbackQuery';
+			leftover.value = 'stale';
+			form.append(leftover);
+		};
+
+		it('removes a leftover fallbackQuery input when the submitted query has no correction', async () => {
+			const controller = createController(formConfig(), 'default');
+			controller.urlManager = controller.urlManager.set('query', query);
+			await controller.bind();
+			await controller.search();
+			expect(controller.store.search.correctedQuery).toBeUndefined();
+
+			const inputEl = document.querySelector(controller.config.selector) as HTMLInputElement;
+			inputEl.value = query;
+			const form = inputEl.form!;
+			addLeftoverFallbackQuery(form);
+
+			expect((form.querySelector('input[name="fallbackQuery"]') as HTMLInputElement).value).toBe('stale');
+
+			await dispatchAndSettle(form, new Event('submit', { bubbles: true, cancelable: true }));
+
+			expect(form.querySelector('input[name="fallbackQuery"]')).toBeNull();
+			expect(submitsOf(form)).toBe(1);
+		});
+
+		it('replaces a leftover fallbackQuery input with the current correction', async () => {
+			const controller = createController(formConfig());
+			controller.urlManager = controller.urlManager.set('query', query);
+			await controller.bind();
+			await controller.search();
+
+			const inputEl = document.querySelector(controller.config.selector) as HTMLInputElement;
+			inputEl.value = query;
+			const form = inputEl.form!;
+			addLeftoverFallbackQuery(form);
+
+			expect((form.querySelector('input[name="fallbackQuery"]') as HTMLInputElement).value).toBe('stale');
+
+			await dispatchAndSettle(form, new Event('submit', { bubbles: true, cancelable: true }));
+
+			const fallbackInputs = form.querySelectorAll('input[name="fallbackQuery"]');
+			expect(fallbackInputs).toHaveLength(1);
+			expect((fallbackInputs[0] as HTMLInputElement).value).toBe('dress');
+			expect(submitsOf(form)).toBe(1);
+		});
+	});
+
 	describe('clearing the input', () => {
 		const setup = async (settings: AutocompleteStoreConfig['settings']) => {
 			// own settings - earlier tests mutate the settings object shared through acConfigBase

@@ -1,7 +1,7 @@
 import 'whatwg-fetch';
 
 import { SearchStore, AutocompleteStore } from '@athoscommerce/snap-store-mobx';
-import { SearchController, AutocompleteController } from '@athoscommerce/snap-controller';
+import { SearchController, AutocompleteController, INPUT_DELAY } from '@athoscommerce/snap-controller';
 import type { AutocompleteTabConfig, SearchTabConfig } from '@athoscommerce/snap-controller';
 import { UrlManager, UrlTranslator, reactLinker } from '@athoscommerce/snap-url-manager';
 import { EventManager } from '@athoscommerce/snap-event-manager';
@@ -385,6 +385,235 @@ describe('TabManagerStore', () => {
 			await controllers[0].eventManager.fire('beforeSubmit', { controller: controllers[0], input });
 
 			expect(document.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
+		});
+	});
+
+	// every autocomplete tab controller binds to the same input - only the active tab may handle a submit
+	describe('submit', () => {
+		const acTabs: AutocompleteTabConfig[] = [
+			{ id: 'ACProducts', siteId: 'abc123', param: 'prod', default: true },
+			{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
+		];
+		const query = 'dresss';
+		const selector = '#ac-input';
+
+		// mock responses: 'default' carries no corrected query, 'corrected' corrects the query to 'dress'
+		const createTabController = (tab: AutocompleteTabConfig, mockResponse: 'default' | 'corrected', action: string) => {
+			const config = { id: tab.id, selector, action, globals: {}, settings: {} };
+			const translator = new UrlTranslator({ parameters: { custom: { [TAB_PARAM]: { type: 'query' } } } });
+			// every url a tab builds carries its own tab param, as SnapTemplates configures them
+			const urlManager = new UrlManager(translator, reactLinker, { [TAB_PARAM]: tab.param }, undefined, undefined, [], { url: '' }).set(
+				'query',
+				query
+			);
+
+			const controller = new AutocompleteController(config, {
+				client: new MockClient(globals, {}),
+				store: new AutocompleteStore(config, { urlManager }),
+				urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+			(controller.client as MockClient).mockData.updateConfig({ autocomplete: mockResponse, siteId: '8uyt2m' });
+
+			return controller;
+		};
+
+		// ACProducts has no correction for the query, ACBlog corrects it - the SE-400 reproduction
+		const setupTabs = async ({ action = '' } = {}) => {
+			document.body.innerHTML = action ? `<input type="text" id="ac-input">` : `<form action="/search"><input type="text" id="ac-input"></form>`;
+
+			const controllers = [createTabController(acTabs[0], 'default', action), createTabController(acTabs[1], 'corrected', action)];
+			for (const controller of controllers) {
+				await controller.bind();
+				await controller.search();
+			}
+
+			const input = document.querySelector(selector) as HTMLInputElement;
+			input.value = query;
+			const fires = controllers.map((controller) => jest.spyOn(controller.eventManager, 'fire'));
+
+			return { controllers, input, form: input.form, fires };
+		};
+
+		// waitFor cannot assert the negative cases, so elapse the submit delay on the fake clock instead
+		const dispatchAndSettle = async (target: EventTarget, event: Event) => {
+			jest.useFakeTimers({ doNotFake: ['performance'] });
+			try {
+				target.dispatchEvent(event);
+				await jest.advanceTimersByTimeAsync(INPUT_DELAY + 10);
+			} finally {
+				jest.runOnlyPendingTimers();
+				jest.useRealTimers();
+			}
+		};
+
+		const submitForm = (form: HTMLFormElement) => dispatchAndSettle(form, new Event('submit', { bubbles: true, cancelable: true }));
+
+		const beforeSubmitCalls = (fire: jest.SpyInstance) => fire.mock.calls.filter(([event]) => event == 'beforeSubmit').length;
+
+		const hiddenValue = (form: HTMLFormElement, name: string) =>
+			(form.querySelector(`input[type="hidden"][name="${name}"]`) as HTMLInputElement | null)?.value;
+
+		let formSubmitSpy: jest.SpyInstance;
+		// count only this form's submits - earlier tests can still have a pending submit on their own (detached) form
+		const submitsOf = (form: HTMLFormElement) => formSubmitSpy.mock.contexts.filter((context) => context === form).length;
+
+		beforeEach(() => {
+			formSubmitSpy = jest.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => undefined);
+		});
+
+		afterEach(() => {
+			formSubmitSpy.mockRestore();
+			document.body.innerHTML = '';
+		});
+
+		it('submits only from the active tab, so an inactive tab correction never reaches the form', async () => {
+			const { controllers, form, fires } = await setupTabs();
+
+			expect(controllers[0].store.search.correctedQuery).toBeUndefined();
+			expect(controllers[1].store.search.correctedQuery?.string).toBe('dress');
+
+			new TabManagerStore(acTabs, controllers);
+			await submitForm(form!);
+
+			expect(hiddenValue(form!, 'fallbackQuery')).toBeUndefined();
+			expect(hiddenValue(form!, TAB_PARAM)).toBe('prod');
+			expect(beforeSubmitCalls(fires[0])).toBe(1);
+			expect(beforeSubmitCalls(fires[1])).toBe(0);
+			expect(submitsOf(form!)).toBe(1);
+		});
+
+		it('submits the active tab correction as fallbackQuery when the active tab has one', async () => {
+			const { controllers, form, fires } = await setupTabs();
+			const blogDefault = [
+				{ ...acTabs[0], default: false },
+				{ ...acTabs[1], default: true },
+			];
+
+			new TabManagerStore(blogDefault, controllers);
+			await submitForm(form!);
+
+			expect(hiddenValue(form!, 'fallbackQuery')).toBe('dress');
+			expect(hiddenValue(form!, TAB_PARAM)).toBe('blog');
+			expect(beforeSubmitCalls(fires[0])).toBe(0);
+			expect(beforeSubmitCalls(fires[1])).toBe(1);
+			expect(submitsOf(form!)).toBe(1);
+		});
+
+		it('enables submit on the active autocomplete tab and disables it everywhere else', () => {
+			const controllers = setupAutocomplete(acTabs);
+
+			expect(controllers[0].config.settings?.disableSubmit).toBeUndefined();
+			expect(controllers[1].config.settings?.disableSubmit).toBeUndefined();
+
+			new TabManagerStore(acTabs, controllers);
+
+			expect(controllers[0].config.settings?.disableSubmit).toBe(false);
+			expect(controllers[1].config.settings?.disableSubmit).toBe(true);
+		});
+
+		it('moves submit along with the active tab', () => {
+			const controllers = setupAutocomplete(acTabs);
+			const tabManager = new TabManagerStore(acTabs, controllers);
+
+			expect(controllers[0].config.settings?.disableSubmit).toBe(false);
+			expect(controllers[1].config.settings?.disableSubmit).toBe(true);
+
+			tabManager.setActive('ACBlog');
+
+			expect(controllers[0].config.settings?.disableSubmit).toBe(true);
+			expect(controllers[1].config.settings?.disableSubmit).toBe(false);
+		});
+
+		it('uses the newly active tab correction after switching tabs, and none after switching back', async () => {
+			const { controllers, form, fires } = await setupTabs();
+			const tabManager = new TabManagerStore(acTabs, controllers);
+
+			tabManager.setActive('ACBlog');
+			await submitForm(form!);
+
+			expect(hiddenValue(form!, 'fallbackQuery')).toBe('dress');
+			expect(hiddenValue(form!, TAB_PARAM)).toBe('blog');
+			expect(beforeSubmitCalls(fires[0])).toBe(0);
+			expect(beforeSubmitCalls(fires[1])).toBe(1);
+
+			tabManager.setActive('ACProducts');
+			await submitForm(form!);
+
+			expect(hiddenValue(form!, 'fallbackQuery')).toBeUndefined();
+			expect(hiddenValue(form!, TAB_PARAM)).toBe('prod');
+			expect(beforeSubmitCalls(fires[0])).toBe(1);
+			expect(beforeSubmitCalls(fires[1])).toBe(1);
+			expect(submitsOf(form!)).toBe(2);
+		});
+
+		describe('with an action configured (enter key)', () => {
+			const action = '/search';
+			let hrefs: string[];
+			let originalLocation: Location;
+
+			beforeEach(() => {
+				hrefs = [];
+				originalLocation = window.location;
+				// @ts-ignore - jsdom does not support navigation, so window.location is replaced to record it
+				delete window.location;
+				window.location = {
+					get href() {
+						return hrefs[hrefs.length - 1] || '';
+					},
+					set href(value: string) {
+						hrefs.push(value);
+					},
+				} as unknown as string & Location;
+			});
+
+			afterEach(() => {
+				window.location = originalLocation as unknown as string & Location;
+			});
+
+			const pressEnter = (input: HTMLInputElement) =>
+				dispatchAndSettle(input, new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: 13 }));
+
+			const navigatedTo = (href: string) => {
+				const url = new URL(href, 'https://localhost');
+				return { path: url.pathname, params: Object.fromEntries(url.searchParams) };
+			};
+
+			it('navigates once, from the active tab, without an inactive tab correction', async () => {
+				const { controllers, input, fires } = await setupTabs({ action });
+				new TabManagerStore(acTabs, controllers);
+
+				await pressEnter(input);
+
+				expect(hrefs).toHaveLength(1);
+				expect(navigatedTo(hrefs[0])).toEqual({ path: action, params: { q: query, [TAB_PARAM]: 'prod' } });
+				expect(beforeSubmitCalls(fires[0])).toBe(1);
+				expect(beforeSubmitCalls(fires[1])).toBe(0);
+			});
+
+			it('navigates with the newly active tab param and correction after switching tabs', async () => {
+				const { controllers, input, fires } = await setupTabs({ action });
+				const tabManager = new TabManagerStore(acTabs, controllers);
+
+				tabManager.setActive('ACBlog');
+				await pressEnter(input);
+
+				expect(hrefs).toHaveLength(1);
+				expect(navigatedTo(hrefs[0])).toEqual({ path: action, params: { q: query, [TAB_PARAM]: 'blog', fallbackQuery: 'dress' } });
+				expect(beforeSubmitCalls(fires[0])).toBe(0);
+				expect(beforeSubmitCalls(fires[1])).toBe(1);
+			});
+		});
+
+		it('leaves search tab controllers untouched', () => {
+			const { controllers } = setup(tabs);
+
+			new TabManagerStore(tabs, controllers);
+
+			controllers.forEach((controller) => expect('disableSubmit' in (controller.config.settings || {})).toBe(false));
 		});
 	});
 });

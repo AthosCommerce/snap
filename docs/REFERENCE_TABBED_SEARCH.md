@@ -124,6 +124,8 @@ Keep `param` values short and URL safe - they are visible to shoppers and they p
 
 A shopper who searches from the blog tab of a tabbed autocomplete should land on the blog tab of the results page. Submitting writes the autocomplete tab's `param` to the URL, and the results page selects the search tab configured with that same `param`.
 
+Only the active autocomplete tab handles the submission, even though every tab is bound to the same input. The URL carries the active tab's `param` and, when the active tab's catalog returned a spelling correction for the query, that correction as `fallbackQuery`; the other tabs add nothing. Snap Templates manages this through each tab controller's `settings.disableSubmit`, so don't set that setting yourself.
+
 > [!IMPORTANT]
 > A tab for a given catalog **must be configured with the same `siteId` and the same `param` in both `search` and `autocomplete`**. Unlike `id`, which must be unique across the entire configuration, `param` is meant to be shared between the two features. An autocomplete tab whose `param` matches no search tab drops the shopper on the default tab.
 

@@ -703,7 +703,12 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 						plugins: tab.plugins ? createTabPlugins(tab.plugins, templatesStore) : createPlugins(templateConfig, templatesStore, 'autocomplete'),
 						selector: autocompleteSelector,
 						action: templateConfig.autocomplete!.action || '',
-						settings: deepmerge(autocompleteControllerSettings, tab.settings || {}),
+						settings: {
+							...deepmerge(autocompleteControllerSettings, tab.settings || {}),
+							// the TabManagerStore that gates submission per tab is only created on the autocomplete's
+							// first render - until then only the default tab (the starting active tab) may submit
+							...(tab === defaultTab ? {} : { disableSubmit: true }),
+						},
 						globals: deepmerge(autocompleteGlobals, tab.globals || {}),
 					},
 					services: createTabServices(snapConfig, tab.siteId),

@@ -525,6 +525,11 @@ export class AutocompleteController extends AbstractController {
 	handlers = {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
+				// checked on every submit so it can change at runtime - a disabled controller leaves the event alone
+				if (this.config.settings?.disableSubmit) {
+					return;
+				}
+
 				if (e.keyCode == KEY_ENTER) {
 					const input = e.target as HTMLInputElement;
 					let actionUrl = this.store.services.urlManager;
@@ -579,6 +584,11 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
+				// checked on every submit so it can change at runtime - a disabled controller leaves the event alone
+				if (this.config.settings?.disableSubmit) {
+					return;
+				}
+
 				const form = e.target as HTMLFormElement;
 				const input: HTMLInputElement | null = form.querySelector(`input[${INPUT_ATTRIBUTE}]`);
 
@@ -592,6 +602,9 @@ export class AutocompleteController extends AbstractController {
 				// set fallbackQuery to the correctedQuery
 				if (this.store.search.correctedQuery) {
 					addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+				} else {
+					// an earlier submit (cancelled by beforeSubmit, or restored from the back/forward cache) can leave one behind
+					removeHiddenFormInput(form, PARAM_FALLBACK_QUERY);
 				}
 
 				// wait for input delay
@@ -1033,10 +1046,14 @@ function addHiddenFormInput(form: HTMLFormElement, name: string, value: string) 
 	inputElem.value = value;
 
 	// remove existing form element if it exists (prevent duplicates)
-	form.querySelector(`[type="hidden"][name="${name}"]`)?.remove();
+	removeHiddenFormInput(form, name);
 
 	// append form element
 	form.append(inputElem);
+}
+
+function removeHiddenFormInput(form: HTMLFormElement, name: string) {
+	form.querySelector(`[type="hidden"][name="${name}"]`)?.remove();
 }
 
 async function timeout(time: number): Promise<void> {

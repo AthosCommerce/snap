@@ -635,6 +635,64 @@ describe('createSnapConfig with custom plugins', () => {
 		expect(snapConfig.controllers?.autocomplete?.[0]?.url?.settings?.corePrefixParams).toEqual(['filter', 'sort', 'pageSize', 'rq', 'page']);
 	});
 
+	describe('autocomplete tab submission', () => {
+		const createConfig = (autocomplete: SnapTemplatesConfigUnlocked['autocomplete']): SnapTemplatesConfigUnlocked => ({
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete,
+		});
+
+		const target = { inputSelector: '#autocomplete', component: 'AutocompleteFixed' as const };
+
+		it('should only let the default tab submit until the tab manager exists', () => {
+			const config = createConfig({
+				targets: [target],
+				tabs: [
+					{ id: 'acProducts', siteId: 'abc123', param: 'prod' },
+					{ id: 'acBlog', siteId: 'xyz789', param: 'blog', default: true, settings: { disableSubmit: false } },
+					{ id: 'acPages', siteId: 'def456', param: 'pages', settings: { disableSubmit: false } },
+				],
+			});
+
+			const snapConfig = createSnapConfig(config, new TemplatesStore({ config }));
+			const [products, blog, pages] = snapConfig.controllers?.autocomplete || [];
+
+			expect(products?.config.id).toBe('acProducts');
+			expect(products?.config.settings?.disableSubmit).toBe(true);
+			// the default tab keeps whatever its own settings say
+			expect(blog?.config.settings?.disableSubmit).toBe(false);
+			// a tab's own settings cannot remove the starting gate
+			expect(pages?.config.settings?.disableSubmit).toBe(true);
+		});
+
+		it('should not gate submission with a single tab', () => {
+			const config = createConfig({
+				targets: [target],
+				tabs: [{ id: 'acProducts', siteId: 'abc123', param: 'prod' }],
+			});
+
+			const snapConfig = createSnapConfig(config, new TemplatesStore({ config }));
+
+			expect(snapConfig.controllers?.autocomplete).toHaveLength(1);
+			expect(snapConfig.controllers?.autocomplete?.[0]?.config.settings?.disableSubmit).toBeUndefined();
+		});
+
+		it('should not gate submission without tabs', () => {
+			const config = createConfig({ targets: [target] });
+
+			const snapConfig = createSnapConfig(config, new TemplatesStore({ config }));
+
+			expect(snapConfig.controllers?.autocomplete?.[0]?.config.id).toBe('autocomplete');
+			expect(snapConfig.controllers?.autocomplete?.[0]?.config.settings?.disableSubmit).toBeUndefined();
+		});
+	});
+
 	it('should register the tab param as a custom query parameter', () => {
 		const config: SnapTemplatesConfigUnlocked = {
 			unlocked: true,

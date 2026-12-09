@@ -24,6 +24,7 @@ The `AutocompleteController` is used when making queries to the API `autocomplet
 | settings.redirects.singleResult | enable redirect to product detail page if search yields 1 result count | false |   |
 | settings.bind.input | boolean to disable binding of the input element (selector) | true |   | 
 | settings.bind.submit | boolean to disable binding of the submit event (form submission of enter key press) | true |   |
+| settings.disableSubmit | when `true`, the bound submit handlers ignore form submission and the enter key: no `fallbackQuery`, no `beforeSubmit` and no navigation, as if submit were not bound. Unlike `settings.bind.submit` it is read on every submit, so it can change at runtime. Managed by Snap Templates on tabbed autocompletes so that only the active tab submits - do not set it manually | false |   |
 | settings.variants.showDisabledSelectionValues | determines if completely out of stock (disabled) options should appear in variant selections | false |   | 
 | settings.variants.realtime.enabled | enable real time variant updates | ➖ |   | 
 | settings.variants.realtime.filters | specify which filters to use to determine which results are updated | ➖ |   | 

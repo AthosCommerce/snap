@@ -164,6 +164,7 @@ export type AutocompleteStoreConfigSettings = {
 		input?: boolean;
 		submit?: boolean;
 	};
+	disableSubmit?: boolean;
 	quickview?: QuickviewConfig;
 };
 
