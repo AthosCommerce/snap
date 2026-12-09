@@ -31,8 +31,11 @@ row: the controller README plus the tabbed-search reference page.
 ## Execution
 
 **One task, one file, then stop and report** (Constitution §8). Don't start the next task until the
-previous one is confirmed. **No git or GitHub side effects**: the developer asked for local changes
-only, no commits.
+previous one is confirmed. **No git or GitHub side effects** unless the developer asks.
+
+As run: T001–T003 went one task at a time; the developer then said "finish it all", so T004–T020 ran
+straight through with a report at the end. The work stayed local until the developer asked for the
+commit and push (2026-12-09).
 
 ---
 
@@ -46,18 +49,19 @@ The setting and the controller-side gate. Every story depends on these
 ([`extending.yml#controller_config_option`](../../docs/skills/architecture/extending.yml): type → behaviour → tests).
 
 - [X] T001 Add `disableSubmit?: boolean` to `AutocompleteStoreConfigSettings`, next to `redirects` and
-  `bind`, in `packages/snap-store-mobx/src/types.ts`. Field per data-model.md
+  `bind`, in `packages/snap-store-mobx/src/types.ts` (FR-009: a public setting). Field per data-model.md
   `AutocompleteStoreConfigSettings.disableSubmit`. Don't add it to `defaultConfig` (research D1)
 - [X] T002 In `packages/snap-controller/src/Autocomplete/AutocompleteController.ts`, make
   `if (this.config.settings?.disableSubmit) return;` the **first** statement of `handlers.input.enterKey`
   (ahead of the `keyCode` check) and of `handlers.input.formSubmit` (ahead of `e.preventDefault()`).
   Behaviour per contracts/autocomplete-settings.md and data-model.md
-  `AutocompleteStoreConfigSettings.disableSubmit` (read on every submit; research D2)
+  `AutocompleteStoreConfigSettings.disableSubmit` (read on every submit; research D2). Returning before
+  `preventDefault` means a gated tab never blocks or delays the active one (FR-007)
 - [X] T003 Add a `describe('disableSubmit')` block to
   `packages/snap-controller/src/Autocomplete/AutocompleteController.test.ts`, copying the "adds fallback
   query" and "will submit with fallbackQuery query" tests. It covers:
   - **Form path, disabled**: no hidden `fallbackQuery` input, no `beforeSubmit` fire, no `form.submit`, and
-    `event.defaultPrevented === false`.
+    `event.defaultPrevented === false` (FR-007).
   - **Enter-with-action path, disabled**: no `beforeSubmit`, `window.location.href` unchanged, and the
     event isn't prevented.
   - **Runtime toggle**: set `disableSubmit: true` **after** `bind()` and the next submit is ignored; set it
@@ -85,7 +89,7 @@ FR-004, FR-008).
     `TabManagerStore` with the no-correction tab as default.
   - **Act and assert**: type, `search()` both, then dispatch `submit`. Assert no
     `input[name="fallbackQuery"]` in the form, and that the active tab's `beforeSubmit` fired exactly once
-    while the inactive tab's never fired.
+    while the inactive tab's never fired (SC-001, SC-003).
   - **Run it now; it must FAIL** (`npx jest packages/snap-preact/src/Templates/Stores/TabManagerStore.test.ts`).
     Record the failure output for the PR.
 - [X] T005 [US1] Add a private `setSubmit(tab, enabled)` beside `setRedirects()` in
@@ -134,7 +138,7 @@ A leftover `fallbackQuery` from an earlier submit is never resubmitted (FR-002, 
   - **State after `setActive`**: `disableSubmit` values before and after the switch (previous `true`, new
     `false`), mirroring "moves the enabled redirects along with the active tab".
   - **Two controllers, switch to the corrected tab**: submitting gives `fallbackQuery` equal to its
-    correction and a `tab` hidden input equal to its `param`.
+    correction and a `tab` hidden input equal to its `param` (SC-002).
   - **Switch back**: submitting gives no `fallbackQuery`.
 - [X] T011 [US2] In `handlers.input.formSubmit` of
   `packages/snap-controller/src/Autocomplete/AutocompleteController.ts`, when
@@ -192,10 +196,10 @@ removal (FR-006).
 - [X] T015 [P] Docs: in `packages/snap-controller/src/Autocomplete/README.md`, add a
   `settings.disableSubmit` row under `settings.bind.submit`. Content: ignore submit events while `true`,
   checked on every submit; default `false`; **managed by Snap Templates on tabbed autocompletes, don't set
-  manually** (contracts/autocomplete-settings.md → Ownership)
+  manually** (contracts/autocomplete-settings.md → Ownership; FR-009)
 - [X] T016 [P] Docs: in `docs/REFERENCE_TABBED_SEARCH.md`, under *Matching Autocomplete Tabs to Search
   Tabs*, add a note: only the active autocomplete tab submits, so its `param` and its spelling correction
-  (`fallbackQuery`) are the ones written to the URL; inactive tabs never add theirs
+  (`fallbackQuery`) are the ones written to the URL; inactive tabs never add theirs (FR-009)
 - [X] T017 Run `npm run build:sitemap -- --check`. Only if it reports stale, run `npm run build:sitemap`
   and include `docs-sitemap.json`
 - [X] T018 Verify, per [`core/verify.yml`](../../docs/skills/core/verify.yml):
@@ -205,7 +209,7 @@ removal (FR-006).
   - **Regression proof**: with T005, T009 and T011 reverted and the test files kept, the new
     `TabManagerStore` tests fail; restore and confirm green.
   - Record each command's result.
-- [X] T019 **Run 2026-12-09 in headless Chrome (puppeteer-core) against the local demo; 17/17 checks, see Verification.** Manual: `/snap-manual-test` with quickstart.md §2. Two tabs via `window.mergeSnapConfig`
+- [X] T019 **Run 2026-12-09 in headless Chrome (puppeteer-core) against the local demo; 17/17 checks, see Verification.** Planned as `/snap-manual-test` (Playwright), which had no browser tool in this session, so the same steps ran as a puppeteer-core script (not committed). Steps: quickstart.md §2. Two tabs via `window.mergeSnapConfig`
   (siteIds from the ticket), both the form and action paths, the URL checked at each step
 - [X] T020 Self-review: `/snap-self-review` (base `chore/agentic-harness`, or `develop` after the harness
   merges). Then draft the PR description **as text** with:
@@ -215,7 +219,7 @@ removal (FR-006).
   - `## How to test` from T019
   - Pointer to `specs/001-autocomplete-tab-submit/`
 
-  No commit.
+  Committed and pushed (`3c8b07568` on `origin/feat/SE-400`) only once the developer asked for it.
 
 ## Dependencies
 
@@ -240,7 +244,7 @@ a report after each (Execution).
 2. **+ US2 (T009–T012)**: correct behaviour after tab switches, and no stale `fallbackQuery`.
 3. **+ US3 (T013)**: action-path parity proven by tests (the gate already covers it from T002).
 4. **+ US4 (T014)**: the regression check.
-5. **Polish (T015–T020)**: docs, gates, manual check, self-review, PR text. No commit or push.
+5. **Polish (T015–T020)**: docs, gates, manual check, self-review, PR text. Commit and push only when the developer asks.
 
 ## Verification (2026-12-09)
 
@@ -256,3 +260,5 @@ a report after each (Execution).
 | `npm run build:sitemap -- --check` | up to date (no `docs-sitemap.json` change) |
 | `npm run build:prod` | pass |
 | Manual (T019): demo store `https://localhost:2222/templates/`, real Chrome, live suggest API with the ticket's catalogs (Products `at3rsm`: no correction; Blog `atp3nr`: "block beanies") | **17/17 checks passed**. Before the fix (simulated by clearing the gate on every tab, as the original code had none): `?q=black+beanies&fallbackQuery=block+beanies&tab=prod`, `beforeSubmit` from both tabs. After the fix, Products active: `?q=black+beanies&tab=prod`, from Products only. Blog active: `fallbackQuery=block+beanies&tab=blog`, from Blog only. Blog then back to Products: no `fallbackQuery`. Leftover hidden input: removed. Enter with an action: same results for both tabs. Non-tabbed `dresss`: `fallbackQuery=dresses`, unchanged. The Blog tab button is disabled for this query (0 results), so Blog was activated through `tabManager.setActive()`, the call the button makes |
+| `/speckit-analyze` (run after implementation, 2026-12-09) | No CRITICAL or HIGH findings. Fixed here: stale "no commit" wording (T020, Execution, strategy), FR-007 / FR-009 / SC-001–SC-003 not cited by ID, and T019's tool note. Left as is: SC-005 is a post-release outcome (Brixton follow-up), not buildable work |
+| Process notes | `/speckit-clarify` was not run as its own step: the one open question (FR-009, public vs internal) was asked and answered during `/speckit-specify` and is recorded under the spec's Clarifications. Demo Cypress (`npm run test:e2e`) was not run locally: `core/verify.yml` requires it only when rendered output, Cypress commands or the demo change, which this change doesn't. CI runs it on the PR, including `templates/tabbedSearch/tabbedSearch.cy.js` › autocomplete tabs |
