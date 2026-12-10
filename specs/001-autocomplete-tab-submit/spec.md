@@ -12,8 +12,8 @@
 
 ### Session 2026-12-10
 
-- Q: When an autocomplete has no tabs and no correction, should a fallback query left in the form by an earlier submit also be removed? → A: Yes. A stale fallback query is removed on every autocomplete, tabbed or not (recommendation accepted during an uninterrupted run; developer to confirm).
-- Q: Should limiting submits to the active tab be fully automatic, or should integrators also get a public per-tab switch? → A: Automatic only. Any setting the change relies on is documented as managed by Snap Templates, not for integrators to set (recommendation accepted during an uninterrupted run; developer to confirm).
+- Q: When an autocomplete has no tabs and no correction, should a fallback query left in the form by an earlier submit also be removed? → A: Yes. A stale fallback query is removed on every autocomplete, tabbed or not.
+- Q: Should limiting submits to the active tab be fully automatic, or should integrators also get a public per-tab switch? → A: Automatic only. Any setting the change relies on is documented as managed by Snap Templates, not for integrators to set.
 
 ## User Scenarios & Testing *(mandatory)*
 
