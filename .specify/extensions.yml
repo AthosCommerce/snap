@@ -1,0 +1,15 @@
+installed:
+- bug
+- tinyspec
+settings:
+  auto_execute_hooks: true
+hooks:
+  before_specify:
+  - extension: tinyspec
+    command: speckit.tinyspec.classify
+    enabled: false
+    optional: true
+    priority: 10
+    prompt: Check if this task is small enough for the lightweight tinyspec workflow?
+    description: Auto-classify task complexity before starting the full SDD workflow
+    condition: null

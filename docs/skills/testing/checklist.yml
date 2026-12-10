@@ -1,0 +1,74 @@
+# Definition of done for tests, and what review should and should not flag.
+# Rules: /AGENTS.md "Tests" + "Testing" (authoritative). Recipes: recipes.md. Constitution §6, §9, §10.
+
+done_when:
+  - The change has a test of its BEHAVIOUR. For a new prop/option, assert what it does (rendered label/href/class/attribute, callback args, request sent, store value), not just that something rendered or is defined.
+  - A bug fix has a regression test that FAILS without the fix. Check it by reverting the fix locally.
+  - Assertions use exact values when known (toEqual the full payload, toHaveBeenCalledWith exact args), and the "before" state is asserted when testing a change.
+  - The test name and comments describe what the body actually checks.
+  - Sibling paths are covered when the fix applies to them (Search / Autocomplete / Recommendation controllers).
+  - Component files include the blocks the component supports (recipes.md section 1) - renders, per-prop behaviour, disableStyles, theme trio, lang loop, a11y.
+  - New fixtures go under packages/snap-shared/src/MockData/<type>/<siteId>/ instead of inline JSON.
+  - npm run typecheck:tests passes (Jest will not catch type errors).
+  - npx jest <file> passes, and npm run test:core passes before PR.
+  - Nothing left behind - no it.only / describe.only, no rendered.debug(), no console.log, no it.skip, no commented-out code.
+
+valid_findings:
+  - An assertion that never runs - a matcher without parentheses (`.toBeDefined;`, `.not.toHaveBeenCalled;`).
+  - A test that passes when the line under test is deleted (no expect, or only `toBeDefined`/`toBeTruthy` on a value that is always set).
+  - async Cypress test bodies (`it('…', async () => { cy... })`) - silently skip every assertion (AGENTS.md Cypress traps).
+  - `cy.wrap(value).should(...)` on a value that changes - freezes at queue time; wrap the owner and walk with `.its()`.
+  - Fixed waits - `cy.wait(<ms>)` or real-timer `setTimeout` promises in Jest; use fake timers / waitFor / aliases.
+  - Selecting on emotion-generated classnames (`.css-1abc23`) instead of `.ss__…` classnames.
+  - Fake timers without restoring (`jest.useRealTimers()` in finally/afterEach).
+  - A spy on window/console/Storage with no mockRestore / restoreAllMocks.
+  - A new test file that imports another package's `src` relatively, or a package importing its own entry point (AGENTS.md "Dependencies and imports").
+  - Production code changed only so a test can pass.
+  - A controller test that reuses a fixed controller id across tests where storage is involved (use the uuid id pattern).
+
+not_findings:
+  - "`import { h } from 'preact'` is unused" - every component test has it by convention.
+  - In-file `jest.setTimeout(10000)` - deliberate; testTimeout is global-only.
+  - `// @ts-ignore` / `as any` in tests - tolerated (AGENTS.md "Types"); a reason comment is preferred, not required.
+  - `rendered.container.querySelector('.ss__…')` instead of `screen`/`getByRole` - the house style; classnames are public interface.
+  - `userEvent` default import (`await userEvent.click(el)`) instead of `userEvent.setup()` - both are in use.
+  - Repeating the seven-service controller literal per test in snap-controller - precedent (platform tests use createControllerServices(); either is fine).
+  - Missing jest-dom matchers outside snap-preact - only snap-preact loads jest-dom.
+  - Pre-existing anti-patterns listed below, on a PR that did not touch those lines.
+
+anti_patterns_in_tree:
+  # Already in the code. Do NOT copy them. Fix one only in its own PR, or when the diff touches that line.
+  - what: matcher without call (assertion never runs)
+    where:
+      - packages/snap-event-manager/src/EventManager.test.ts (`.not.toHaveBeenCalled;` x10)
+      - packages/snap-store-mobx/src/Search/Stores/SearchPaginationStore.test.ts (`.toBeDefined;` x13)
+  - what: leftover debugging
+    where:
+      - "rendered.debug(): components Atoms/Button/Button.test.tsx, Molecules/Result/Result.test.tsx, Molecules/OverlayResult/OverlayResult.test.tsx"
+      - "console.log: Molecules/Result/Result.test.tsx, Molecules/OverlayResult/OverlayResult.test.tsx, Molecules/Radio/Radio.test.tsx, snap-controller Search/SearchController.test.ts"
+  - what: skipped test
+    where:
+      - packages/snap-store-mobx/src/Search/Stores/SearchFacetStore.test.ts (it.skip 'supports multi select facets')
+  - what: name/comment does not match body
+    where:
+      - packages/snap-toolbox/src/filters/currency.test.ts (describe('formatNumber'))
+      - packages/snap-tracker/src/Tracker.test.ts ("mocks fetch" comment, nothing mocks it)
+      - packages/snap-preact/components/tests/cypress/component/molecules/recommendation.cy.tsx ("called 20 times" then eq 1)
+  - what: fixed waits
+    where:
+      - packages/snap-preact-demo/tests/cypress/e2e/tracking/track.cy.js
+      - packages/snap-preact-demo/tests/cypress/e2e/templates/recommendation/recommendation.cy.js
+  - what: relative imports across compilation roots
+    where:
+      - 12 component tests import ../../../../../src/create (precedent for controller-backed component tests; keep for consistency, do not add new cross-package src imports)
+      - packages/snap-client/src/Client/NetworkCache/NetworkCache.test.ts imports snap-controller/src/types relatively
+  - what: weak assertions where exact values are known
+    where:
+      - widespread `toBeGreaterThan(0)`, `classList.length > 1`, `innerHTML toContain` - write toEqual/toBe in new tests
+
+no_precedent:
+  # Propose a shape and say it is new (Constitution §1) rather than claiming a pattern exists.
+  - renderHook (no file uses it; use a HookProbe component)
+  - snapshot tests (none in the repo)
+  - coverage thresholds (none configured)
+  - Jest tests for webpack configs or docs generators
