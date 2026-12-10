@@ -526,6 +526,11 @@ export class AutocompleteController extends AbstractController {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
 				if (e.keyCode == KEY_ENTER) {
+					// a gated controller (an inactive autocomplete tab) leaves the submit to the active one
+					if (this.config.settings?.disableSubmit) {
+						return;
+					}
+
 					const input = e.target as HTMLInputElement;
 					let actionUrl = this.store.services.urlManager;
 
@@ -579,6 +584,11 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
+				// a gated controller (an inactive autocomplete tab) leaves the submit to the active one
+				if (this.config.settings?.disableSubmit) {
+					return;
+				}
+
 				const form = e.target as HTMLFormElement;
 				const input: HTMLInputElement | null = form.querySelector(`input[${INPUT_ATTRIBUTE}]`);
 
@@ -592,6 +602,9 @@ export class AutocompleteController extends AbstractController {
 				// set fallbackQuery to the correctedQuery
 				if (this.store.search.correctedQuery) {
 					addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+				} else {
+					// a correction from an earlier submit must not carry over to a query that has none
+					form.querySelector(`[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
 				}
 
 				// wait for input delay
