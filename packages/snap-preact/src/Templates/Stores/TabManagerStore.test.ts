@@ -326,6 +326,46 @@ describe('TabManagerStore', () => {
 		});
 	});
 
+	describe('submit', () => {
+		const acTabs: AutocompleteTabConfig[] = [
+			{ id: 'ACProducts', siteId: 'abc123', param: 'prod' },
+			{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
+		];
+
+		it('leaves submit enabled on the active autocomplete tab and disables it everywhere else', () => {
+			const controllers = setupAutocomplete(acTabs);
+
+			expect(controllers.map((controller) => controller.config.settings?.disableSubmit)).toEqual([undefined, undefined]);
+
+			const tabManager = new TabManagerStore(acTabs, controllers);
+
+			expect(tabManager.active?.id).toBe('ACProducts');
+			expect(controllers.map((controller) => controller.config.settings?.disableSubmit)).toEqual([false, true]);
+		});
+
+		it('moves the enabled submit along with the active tab', () => {
+			const controllers = setupAutocomplete(acTabs);
+			const tabManager = new TabManagerStore(acTabs, controllers);
+
+			tabManager.setActive('ACBlog');
+
+			expect(controllers.map((controller) => controller.config.settings?.disableSubmit)).toEqual([true, false]);
+
+			tabManager.setActive('ACProducts');
+
+			expect(controllers.map((controller) => controller.config.settings?.disableSubmit)).toEqual([false, true]);
+		});
+
+		it('does not write submit settings on search tabs', () => {
+			const { controllers } = setup(tabs);
+			const tabManager = new TabManagerStore(tabs, controllers);
+
+			tabManager.setActive('Blog');
+
+			controllers.forEach((controller) => expect(controller.config.settings).not.toHaveProperty('disableSubmit'));
+		});
+	});
+
 	describe('autocomplete tabs', () => {
 		const acTabs: AutocompleteTabConfig[] = [
 			{ id: 'ACProducts', siteId: 'abc123', param: 'prod' },
@@ -513,6 +553,30 @@ describe('TabManagerStore', () => {
 
 			expect(navigations).toHaveLength(1);
 			expect(navigations[0]).toContain('fallbackQuery=dress');
+		});
+
+		it('does not carry a correction over when switching back to a tab without one', async () => {
+			const { tabManager, form } = await setupBoundTabs('');
+			const hiddenInputs = () =>
+				Array.from(form.querySelectorAll('input[type="hidden"]')).map((input) => [
+					(input as HTMLInputElement).name,
+					(input as HTMLInputElement).value,
+				]);
+
+			tabManager.setActive('ACBlog');
+			await submit(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+
+			expect(formSubmitSpy).toHaveBeenCalledTimes(1);
+			expect(hiddenInputs()).toEqual([
+				['fallbackQuery', 'dress'],
+				[TAB_PARAM, 'blog'],
+			]);
+
+			tabManager.setActive('ACProducts');
+			await submit(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+
+			expect(formSubmitSpy).toHaveBeenCalledTimes(2);
+			expect(hiddenInputs()).toEqual([[TAB_PARAM, 'prod']]);
 		});
 	});
 });

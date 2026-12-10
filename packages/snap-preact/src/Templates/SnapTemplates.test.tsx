@@ -737,6 +737,60 @@ describe('createSnapConfig with custom plugins', () => {
 		expect(tabControllerConfig?.config?.settings?.trending?.limit).toBe(7);
 	});
 
+	it('should start every non-default autocomplete tab with submit disabled', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				tabs: [
+					{ id: 'acBlog', siteId: 'xyz789', param: 'blog', settings: { disableSubmit: false } },
+					{ id: 'acProducts', siteId: 'abc123', param: 'prod', default: true },
+					{ id: 'acPages', siteId: 'def456', param: 'pages' },
+				],
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+		const settings = snapConfig.controllers?.autocomplete?.map((controller) => [controller.config.id, controller.config.settings?.disableSubmit]);
+
+		// a tab's own settings cannot reopen submit before the tab manager takes over
+		expect(settings).toEqual([
+			['acBlog', true],
+			['acProducts', undefined],
+			['acPages', true],
+		]);
+	});
+
+	it('should not disable submit on an autocomplete without tabs', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		expect(snapConfig.controllers?.autocomplete).toHaveLength(1);
+		expect(snapConfig.controllers?.autocomplete?.[0].config.settings).not.toHaveProperty('disableSubmit');
+	});
+
 	it('should only use tab plugins when a search tab specifies its own plugins', () => {
 		const globalPluginFn: PluginFunction = jest.fn();
 		const tabPluginFn: PluginFunction = jest.fn();

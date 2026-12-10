@@ -151,6 +151,8 @@ new SnapTemplates(validateTemplatesConfig({
 
 Submitting from the `ACBlog` tab writes `tab=blog` and the results page opens on the `Blog` tab.
 
+Every autocomplete tab is bound to the same search input, but only the active tab handles a submit (form submission or the Enter key). Its spelling correction, if it has one, is the only one sent as `fallbackQuery`; a correction from a tab the shopper is not viewing is never submitted. Snap Templates manages this through the controller's `settings.disableSubmit`, so do not set it yourself.
+
 ## Deferring Requests with prefetch
 
 By default every search tab issues its request as soon as the tabbed search renders, so that each tab can display a result count immediately. On sites with many tabs this can be more requests than you want.

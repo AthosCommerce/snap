@@ -1055,6 +1055,154 @@ describe('Autocomplete Controller', () => {
 		beforeSubmitfn.mockClear();
 	});
 
+	describe('submitting (settings.disableSubmit, fallbackQuery)', () => {
+		let formSubmitSpy: jest.SpyInstance;
+		let navigations: string[];
+		const originalLocation = window.location;
+
+		beforeEach(() => {
+			// jsdom implements neither form submission nor navigation - record both instead
+			formSubmitSpy = jest.spyOn(HTMLFormElement.prototype, 'submit').mockImplementation(() => undefined);
+			navigations = [];
+			Object.defineProperty(window, 'location', {
+				configurable: true,
+				value: {
+					get href() {
+						return navigations[navigations.length - 1] ?? originalLocation.href;
+					},
+					set href(value: string) {
+						navigations.push(value);
+					},
+				},
+			});
+		});
+
+		afterEach(() => {
+			formSubmitSpy.mockRestore();
+			Object.defineProperty(window, 'location', { configurable: true, value: originalLocation });
+		});
+
+		// a controller with a corrected query, so a handled submit would always add a fallbackQuery
+		const createCorrectedController = async (config: AutocompleteStoreConfig) => {
+			const controller = new AutocompleteController(config, {
+				client: new MockClient(globals, {}),
+				store: new AutocompleteStore(config, services),
+				urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+			(controller.client as MockClient).mockData.updateConfig({ autocomplete: 'corrected', siteId: '8uyt2m' });
+
+			await controller.bind();
+
+			const inputEl: HTMLInputElement = document.querySelector(controller.config.selector)!;
+			inputEl.value = 'dresss';
+			controller.urlManager = controller.urlManager.set('query', 'dresss');
+			await controller.search();
+
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+
+			return { controller, inputEl };
+		};
+
+		// runs the submit handler to completion on the fake clock
+		const runSubmit = async (trigger: () => void) => {
+			jest.useFakeTimers({ doNotFake: ['performance'] });
+			try {
+				trigger();
+				await jest.advanceTimersByTimeAsync(INPUT_DELAY * 3);
+			} finally {
+				jest.runOnlyPendingTimers();
+				jest.useRealTimers();
+			}
+		};
+
+		it('leaves a form submit untouched', async () => {
+			document.body.innerHTML = '<div><form action="/search.html"><input type="text" id="search_query"></form></div>';
+			const { controller, inputEl } = await createCorrectedController(deepmerge(acConfig, { settings: { disableSubmit: true } }));
+			const form = inputEl.form!;
+			const firefn = jest.spyOn(controller.eventManager, 'fire');
+			const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
+
+			await runSubmit(() => form.dispatchEvent(submitEvent));
+
+			expect(submitEvent.defaultPrevented).toBe(false);
+			expect(form.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
+			expect(firefn).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(formSubmitSpy.mock.contexts).not.toContain(form);
+		});
+
+		it('leaves the Enter key untouched when an action is configured', async () => {
+			const { controller, inputEl } = await createCorrectedController(deepmerge(acConfig, { action: '/search', settings: { disableSubmit: true } }));
+			const firefn = jest.spyOn(controller.eventManager, 'fire');
+			const keyEvent = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: KEY_ENTER });
+
+			await runSubmit(() => inputEl.dispatchEvent(keyEvent));
+
+			expect(keyEvent.defaultPrevented).toBe(false);
+			expect(firefn).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(navigations).toEqual([]);
+		});
+
+		it('is read on every submit rather than when binding', async () => {
+			const { controller, inputEl } = await createCorrectedController({ ...acConfig, action: '/search' });
+			const pressEnter = () => inputEl.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: KEY_ENTER }));
+
+			controller.config.settings!.disableSubmit = true;
+			await runSubmit(pressEnter);
+
+			expect(navigations).toEqual([]);
+
+			controller.config.settings!.disableSubmit = false;
+			await runSubmit(pressEnter);
+
+			expect(navigations).toHaveLength(1);
+			expect(navigations[0]).toContain('fallbackQuery=dress');
+		});
+
+		it('keeps searching while submit is disabled', async () => {
+			const { controller } = await createCorrectedController(deepmerge(acConfig, { settings: { disableSubmit: true } }));
+
+			expect(controller.store.loaded).toBe(true);
+			expect(controller.store.results).toHaveLength(29);
+		});
+
+		it('removes a fallbackQuery left by an earlier submit when the query has no correction', async () => {
+			document.body.innerHTML =
+				'<div><form action="/search.html"><input type="text" id="search_query"><input type="hidden" name="fallbackQuery" value="dress"></form></div>';
+			const controller = new AutocompleteController(acConfig, {
+				client: new MockClient(globals, {}),
+				store: new AutocompleteStore(acConfig, services),
+				urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+			(controller.client as MockClient).mockData.updateConfig({ autocomplete: 'ac.query.dress', siteId: '8uyt2m' });
+
+			await controller.bind();
+
+			const inputEl: HTMLInputElement = document.querySelector(controller.config.selector)!;
+			const form = inputEl.form!;
+			inputEl.value = 'dress';
+			controller.urlManager = controller.urlManager.set('query', 'dress');
+			await controller.search();
+
+			expect(controller.store.loaded).toBe(true);
+			expect(controller.store.search.correctedQuery).toBeUndefined();
+			expect(form.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(1);
+
+			await runSubmit(() => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+
+			// earlier tests in this file can still be finishing a real-timer submit, so count this form only
+			expect(formSubmitSpy.mock.contexts.filter((context) => context === form)).toHaveLength(1);
+			expect(form.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
+		});
+	});
+
 	it('logs a warning when input is outside a form and no action is configured', async () => {
 		document.body.innerHTML = '<div><input type="text" id="search_query"></div>';
 
