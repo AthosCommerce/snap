@@ -24,6 +24,13 @@ The required `result` prop specifies a reference to a product object from the `r
 <Result result={controller.store.results[0]} />
 ```
 
+### controller
+The `controller` prop specifies a reference to the Search, Autocomplete or Recommendation controller. It is used by the add to cart button (`controller.addToCart`), the quickview button (`controller.quickview`) and the badges.
+
+```tsx
+<Result result={controller.store.results[0]} controller={controller} />
+```
+
 ### hideBadge
 The `hideBadge` prop will prevent the `<OverlayBadge />` and `<CalloutBadge />` components from rendering.
 
@@ -167,6 +174,7 @@ The `truncateTitle` prop utililizes the truncate filter from the snap-toolbox to
 ```tsx
 <Result result={controller.store.results[0]} truncateTitle={{ limit: 5, append: '...' }} />
 ```
+
 ### discussProductIcon
 The `discussProductIcon` prop renders a "discuss this product" button over the result image using the provided icon props. Clicking the button fires the `controller/chat/productQuery` event on the global `athos` event bus by default (opening the product discussion in an integrated Chat), or invokes `onDiscussClick` when provided.
 
@@ -181,6 +189,12 @@ The `onDiscussClick` prop is a function called when the discuss product button i
 <Result result={controller.store.results[0]} discussProductIcon={{ icon: 'chat' }} onDiscussClick={(e, result) => console.log(result)} />
 ```
 
+### onClick
+The `onClick` prop is a function to be called when the result image or title link is clicked.
+
+```tsx
+<Result result={controller.store.results[0]} onClick={(e) => console.log(e)} />
+```
 
 ## Lang
 
@@ -190,6 +204,7 @@ The `lang` prop allows you to override translatable text strings used by the Res
 |---|---|---|
 | `addToCartButtonText` | Add to cart button text | `result` (Product), `controller` (SearchController \| AutocompleteController \| RecommendationController) |
 | `addToCartButtonSuccessText` | Text shown after item is added to cart | `result` (Product), `controller` (SearchController \| AutocompleteController \| RecommendationController) |
+| `quickviewButtonText` | Quickview button text/attributes (default `aria-label`: "Quick View") | `result` (Product), `controller` (SearchController \| AutocompleteController \| RecommendationController) |
 
 ### Example
 

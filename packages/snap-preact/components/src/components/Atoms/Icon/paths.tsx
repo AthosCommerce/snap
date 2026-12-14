@@ -52,7 +52,7 @@ export const iconPaths = {
 	'filter-funnel': 'M8 8h40l-14 20v12l-12 8v-20z',
 	filters: [
 		{
-			type: 'path',
+			type: 'line',
 			attributes: {
 				x1: '1',
 				y1: '17',

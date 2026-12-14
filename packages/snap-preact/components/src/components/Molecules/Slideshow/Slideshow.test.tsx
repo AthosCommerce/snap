@@ -228,6 +228,100 @@ describe('Slideshow Component', () => {
 			// Should have triggered navigation (test that click works)
 			expect(nextButton).toBeInTheDocument();
 		});
+		it('shows a not-allowed cursor on a disabled navigation button', () => {
+			const args: SlideshowProps = {
+				...defaultProps,
+				slides: mockImages,
+				slidesToShow: 2,
+				showNavigation: true,
+			};
+
+			const rendered = render(<Slideshow {...args} />);
+
+			// Button renders a div, so the disabled state is a class rather than `:disabled`
+			const prevButton = rendered.container.querySelector('.ss__slideshow__navigation--prev .ss__button')!;
+			const nextButton = rendered.container.querySelector('.ss__slideshow__navigation--next .ss__button')!;
+			expect(prevButton).toHaveClass('ss__button--disabled');
+			expect(prevButton).toHaveStyle({ cursor: 'not-allowed' });
+			expect(nextButton).not.toHaveClass('ss__button--disabled');
+			expect(nextButton).toHaveStyle({ cursor: 'pointer' });
+		});
+	});
+
+	describe('Fixed Slide Width', () => {
+		// jsdom reports offsetWidth as 0 - stub the measured container width
+		let containerWidth = 0;
+		let offsetWidthDescriptor: PropertyDescriptor | undefined;
+
+		beforeEach(() => {
+			offsetWidthDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+			Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+				configurable: true,
+				get() {
+					return containerWidth;
+				},
+			});
+		});
+
+		afterEach(() => {
+			if (offsetWidthDescriptor) {
+				Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidthDescriptor);
+			}
+		});
+
+		// each slide takes 28 + 5 = 33px (a 2.5px margin on each side), so 5 slides make a 165px track
+		const args: SlideshowProps = {
+			...defaultProps,
+			slides: mockImages.slice(0, 5),
+			slideWidth: 28,
+			gap: 5,
+			slidesToMove: 1,
+			loop: false,
+			showNavigation: true,
+		};
+
+		it('ends flush with the last slide instead of scrolling past it into empty space', async () => {
+			// 95.5px shows three slides with the third cut off by 1px
+			containerWidth = 95.5;
+			const rendered = render(<Slideshow {...args} />);
+			const track = rendered.container.querySelector('.ss__slideshow__track') as HTMLElement;
+			const nextButton = rendered.container.querySelector('.ss__slideshow__navigation--next .ss__button')!;
+
+			expect(track.style.transform).toBe('translateX(0px)');
+
+			await user.click(nextButton);
+			expect(track.style.transform).toBe('translateX(-33px)');
+
+			// the last step is 34px - a full step plus the 1px still cut off - so it ends on the last slide
+			await user.click(nextButton);
+			expect(track.style.transform).toBe('translateX(-67px)');
+			expect(nextButton).toHaveClass('ss__button--disabled');
+		});
+
+		it('counts a slide whose trailing margin is cut off as visible', async () => {
+			// 130.5px fits four whole slides (the fourth ends at 129.5px) but not the fourth's trailing margin
+			containerWidth = 130.5;
+			const rendered = render(<Slideshow {...args} />);
+			const track = rendered.container.querySelector('.ss__slideshow__track') as HTMLElement;
+			const nextButton = rendered.container.querySelector('.ss__slideshow__navigation--next .ss__button')!;
+
+			expect(track.style.transform).toBe('translateX(0px)');
+			expect(nextButton).not.toHaveClass('ss__button--disabled');
+
+			// one click reaches the end, with no trailing few-pixel step
+			await user.click(nextButton);
+			expect(track.style.transform).toBe('translateX(-32px)');
+			expect(nextButton).toHaveClass('ss__button--disabled');
+		});
+
+		it('does not offset the track or show navigation when every slide fits', () => {
+			containerWidth = 200;
+			const rendered = render(<Slideshow {...args} />);
+			const track = rendered.container.querySelector('.ss__slideshow__track') as HTMLElement;
+
+			expect(track.style.transform).toBe('translateX(0px)');
+			expect(rendered.container.querySelector('.ss__slideshow__navigation')).not.toBeInTheDocument();
+		});
 	});
 
 	describe('Pagination', () => {

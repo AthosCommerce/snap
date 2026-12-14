@@ -54,6 +54,14 @@ Steps stop at the first failure, so a lint or unit-test failure costs ~1 minute 
 
 CI calls `test:core` / `test:e2e` directly rather than `npm test`, which is the full-suite entry point and would build and run Cypress twice.
 
+### Demo deploys
+
+Every demo deploy goes through `.github/workflows/scripts/deployDemo.sh <name>`, which syncs the built demo to `/snap/<name>`, `/templates/<name>` and `/hybrid/<name>` on the CDN and invalidates those paths.
+
+- PRs: the `Tests` job deploys a preview named after the head branch. Manual runs, fork PRs (no secrets) and head branches named `beta` or `production` skip it.
+- `beta` and `main`: the `Publish` workflow deploys after publishing packages - `beta` to `beta`, `main` to `production` and the released version. It rebuilds the demo first, because the version is baked into the bundle and only exists once the publish step has run.
+- A failed demo deploy fails `Publish`, which skips the Docs, Merge and Patch Generate workflows. On `main`, recover with a manual `Publish` run with `resume` - it publishes nothing new and redeploys. Don't re-run the failed job; that runs the release again. `beta` has no redeploy path - the next push to `beta` deploys.
+
 ## Architecture
 
 ```
@@ -78,7 +86,7 @@ snapps/              ← gitignored; local co-development area
 
 - SDK orchestrator: `packages/snap-preact/src/Snap.tsx`
 - Components: `packages/snap-preact/components/src/` (Atomic Design: Atoms → Molecules → Organisms → Templates)
-- 5 themes in `packages/snap-preact/components/src/themes/` (`base`, `bocachica`, `pike`, `snapnco`, `snappy`); the sibling `themeComponents/` directory is shared pieces, not a theme
+- 5 themes in `packages/snap-preact/components/src/themes/` (`base`, `bocachica`, `denali`, `pike`, `snapnco`); the sibling `themeComponents/` directory is shared pieces, not a theme. Snap Templates only offers `base`, `pike` and `denali` for `theme.extends` — the others are commented out of `LibraryImports.theme` in `packages/snap-preact/src/Templates/Stores/LibraryStore.ts`, and `themes/index.ts` only exports those three
 - How Snap Templates theme overrides resolve (layers, breakpoints, treePaths, selector priority, default layouts): `packages/snap-preact/AGENTS.md`
 - Platform integrations use conditional `exports` in `snap-platforms/package.json`
 

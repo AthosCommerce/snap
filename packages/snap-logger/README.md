@@ -25,8 +25,8 @@ controller.log.dev(`%c ${controller.log.emoji.vortex} %c${controller.log.prefix}
 `color: ${controller.log.colors.bluegreen}; font-weight: bold;`);
 ```
 
-## `setMode` method
-The default logging mode is `production`. (Set by Snap config)
+## Logging mode
+The default logging mode is `production`. It is set from the Snap config `mode` and can't be changed after the logger is created.
 
 When set to production, logs using `dev` will not be visible. This also includes `image`, `imageText`, `debug`, and `profile`.
 
@@ -48,20 +48,20 @@ controller.log.warn('warning', warningObject, 'more text');
 ```
 
 ## `dev` method
-This method takes any number of parameters and logs them to the console. If mode is set to `LogMode.PRODUCTION`, the `dev` logs will not be displayed.
+This method takes any number of parameters and logs them to the console. If mode is set to `production`, the `dev` logs will not be displayed.
 
 ```js
 controller.log.dev('dev')
 ```
 
 ## `debug` method
-This method takes any number of parameters and logs them to the console. If mode is set to `LogMode.PRODUCTION`, `debug` logs will not be displayed.
+This method takes any number of parameters and logs them to the console. If mode is set to `production`, `debug` logs will not be displayed.
 
 ```js
 controller.log.debug('debug');
 ```
 ## `image` method
-This method takes any number of parameters and logs them to the console. The first parameter is special and takes properties that specify the image details. If mode is set to `LogMode.PRODUCTION`, `image` logs will not be displayed.
+This method takes any number of parameters and logs them to the console. The first parameter is special and takes properties that specify the image details. If mode is set to `production`, `image` logs will not be displayed.
 
 ```js
 controller.log.image({ 
@@ -72,7 +72,7 @@ controller.log.image({
 ```
 
 ## `imageText` method
-This method takes any number of parameters and logs them to the console. The first parameter is special and takes properties that specify the image details. If mode is set to `LogMode.PRODUCTION`, `imageText` logs will not be displayed.
+This method takes any number of parameters and logs them to the console. The first parameter is special and takes properties that specify the image details. If mode is set to `production`, `imageText` logs will not be displayed.
 
 ```js
 controller.log.imageText({
@@ -84,7 +84,7 @@ controller.log.imageText({
 
 ## `profile` method
 
-This method takes any number of parameters and logs them to the console. The first parameter is special and takes a [Snap profile](https://athoscommerce.github.io/snap/reference-profiler). If mode is set to `LogMode.PRODUCTION`, `profile` logs will not be displayed.
+This method takes any number of parameters and logs them to the console. The first parameter is special and takes a [Snap profile](https://github.com/athoscommerce/snap/blob/main/packages/snap-profiler/README.md). If mode is set to `production`, `profile` logs will not be displayed.
 ```js
 const searchProfile = controller.profiler.create({ 
 	type: 'event', 

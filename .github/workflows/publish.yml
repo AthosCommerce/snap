@@ -5,6 +5,9 @@ on:
     branches:
       - 'main'
       - 'beta'
+    # workflow-only changes don't need a release
+    paths-ignore:
+      - '.github/**'
   workflow_dispatch:
     inputs:
       resume:
@@ -19,6 +22,9 @@ permissions:
 jobs:
   Publish:
     runs-on: ubuntu-latest
+    env:
+      # where the demo deploys once packages are published - empty when this run publishes nothing
+      DEMO_DEPLOY: ${{ github.ref_name == 'beta' && github.event_name == 'push' && 'beta' || github.ref_name == 'main' && (github.event_name == 'push' || github.event.inputs.resume == 'true') && 'production' || '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -53,6 +59,14 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      # lerna gives Rekor 5s then retries - the retry 409s on the entry the first attempt created
+      # fetch that entry instead of failing (npm/cli#10078) - the grep fails the job if sigstore changes this line
+      - name: Recover from duplicate Rekor entries
+        run: |
+          f=node_modules/sigstore/dist/config.js
+          grep -q 'fetchOnConflict: false' "$f"
+          sed -i 's/fetchOnConflict: false/fetchOnConflict: true/' "$f"
+
       - name: Build
         run: |
           npm run build:prod
@@ -73,13 +87,40 @@ jobs:
         if: github.event_name == 'push' && github.ref_name == 'beta'
         run: npm run release:beta
 
+      # the build above ran before the publish step set the released version - rebuild so the demo reports it
+      - name: Rebuild demo with published version
+        if: env.DEMO_DEPLOY != ''
+        run: npm run build:prod --workspace=@athoscommerce/snap-preact-demo
+
       - name: Configure AWS credentials
-        if: github.event_name == 'push' && github.ref_name == 'main'
+        if: env.DEMO_DEPLOY != ''
         uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-access-key-id: ${{ secrets.SNAPFU_AWS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.SNAPFU_AWS_SECRET_ACCESS_KEY }}
           aws-region: us-east-1
+
+      - name: Deploy demo
+        if: env.DEMO_DEPLOY != ''
+        env:
+          AWS_BUCKET: ${{ secrets.SNAPFU_AWS_BUCKET }}
+          AWS_DISTRIBUTION_ID: ${{ secrets.SNAPFU_AWS_DISTRIBUTION_ID }}
+        run: |
+          if [ "$DEMO_DEPLOY" = "production" ]; then
+            version="$(node -p "require('./lerna.json').version")"
+
+            # only deploy the release commit, which lerna tags v<version>
+            # without that tag the release never happened (a resume after a run that failed before versioning)
+            # deploying then would overwrite the last release's demo with unreleased code
+            if ! git tag --points-at HEAD | grep -qxF "v$version"; then
+              echo "HEAD is not the v$version release - not deploying the demo" >&2
+              exit 1
+            fi
+
+            .github/workflows/scripts/deployDemo.sh production "$version"
+          else
+            .github/workflows/scripts/deployDemo.sh "$DEMO_DEPLOY"
+          fi
 
       # - name: Generate Metrics Files
       #   run: npm run build:metrics

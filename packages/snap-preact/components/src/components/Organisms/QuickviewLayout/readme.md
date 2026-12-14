@@ -4,14 +4,14 @@
 
 It is composed inside a presentation container that owns the open/close shell:
 
-- **`QuickviewModal`** (`Templates/QuickviewModal`) — renders `QuickviewLayout` inside a centered `Modal`. This is the default variant injected by Snap templates.
+- **`QuickviewModal`** (`Templates/QuickviewModal`) — renders `QuickviewLayout` inside a centered `Modal`.
 - **`QuickviewSlideout`** (`Templates/QuickviewSlideout`) — renders `QuickviewLayout` inside a side-panel `Slideout`.
 
-The state half of the feature lives on `QuickviewManager` (`@athoscommerce/snap-controller`) and its `QuickviewStore` (`@athoscommerce/snap-store-mobx`). A quickview is opened by calling `quickview(result)` on a source controller (`SearchController`, `AutocompleteController`, or `RecommendationController`) — the `Result` molecule's quickview button does this — which forwards to the shared `QuickviewManager` the controller received as its `quickview` service.
+The state half of the feature lives on `QuickviewManager` (`@athoscommerce/snap-controller`) and its `QuickviewStore` (`@athoscommerce/snap-store-mobx`). A quickview is opened by calling `quickview(result)` on a source controller (`SearchController`, `AutocompleteController`, or `RecommendationController`) — the `Result` molecule's quickview button does this — which forwards to the shared `QuickviewManager` the controller received as its `quickviewManager` service.
 
 ## Usage
 
-When using Snap templates a quickview controller is always created and a single container is injected into `<body>` (in a `#athos-quickview` element). `QuickviewModal` is the default; supply a `quickview` controller definition that resolves `QuickviewSlideout` from the library to use the slide-out instead.
+When using Snap templates, a `QuickviewManager` is only created when the config has a `quickview` section. Its `targets[].component` is required and picks the container - `'QuickviewModal'` or `'QuickviewSlideout'` - which is injected into a `#athos-quickview` element appended to `targets[].selector` (default `body`). With more than one target, the later ones get `#athos-quickview-<index>` (`#athos-quickview-1`, `#athos-quickview-2`, ...).
 
 ```tsx
 // Default (centered modal)
@@ -37,17 +37,17 @@ Each module name maps to a library component (so theme selectors and `customComp
 - `variantSelections` — one `VariantSelection` per variant selection, each under its selection label. Non-swatch selections render with `variantDropdownType` when set.
 - `variantSelection.<field>` — a single `VariantSelection` for the matching selection field (e.g. `variantSelection.color`). The field also matches its component-name form (`color_family` → `color-family`), so `variantSelection.<field>` theme selectors can target it. A bare `variantSelection` module is not supported.
 - `productDetail.<path>` — a single product field via the `ProductDetail` atom, resolved from an explicit dot-path (e.g. `productDetail.mappings.core.name` or `productDetail.attributes.brand`). `productDetail.mappings.core.name` is the title; `productDetail.mappings.core.description` renders as rich HTML. Any product path is valid. The path's final segment names the component, so `productDetail.<name>` theme selectors can target it (e.g. `productDetail.description`).
-- `button.add-to-cart` / `button.more-info` — the action `Button`s (More info only renders when the product has a `url`). Clicking More info tracks a clickThrough for the product (`controller.track.product.clickThrough`, delegated with `quickView: true`) before navigating to the product page.
+- `button.add-to-cart` / `button.more-info` — the action `Button`s (More info only renders when the product has a `url`). Clicking More info tracks a clickThrough for the product (`quickviewManager.track.product.clickThrough`, delegated to the controller that opened the quickview with `quickView: true`) before navigating to the product page.
 - `button.similar` / `button.discuss` — chat-only action `Button`s, rendered only when the quickview was opened by a `ChatController` (they forward to `controller.productSimilar(product)` / `controller.productQuery(product)`). `button.similar` additionally requires the chat `similarProducts` feature. For any other source controller both render nothing, so a layout carrying them stays safe to share across surfaces. Like the other buttons they render without icons; theme the named selectors (e.g. `'button.discuss': { icon: 'chat' }`) to add them.
-- `quantityPicker` — the `QuantityPicker` molecule bound to the observable `product.quantity`, so `button.add-to-cart` adds the selected quantity to the cart. Part of both default layouts, between `variantSelections` and the action buttons.
+- `quantityPicker` — the `QuantityPicker` molecule bound to the observable `product.quantity`, so `button.add-to-cart` adds the selected quantity to the cart. Part of both default layouts, in the same row as `button.add-to-cart`.
 - `productDetailTable` — the `ProductDetailTable` molecule (opt-in via the `displayFields` config).
 - `recommendation.<profile>` — a recommendation carousel for the named profile. `<profile>` becomes the `RecommendationController` **tag**; the controller is seeded with the currently-viewed product (`mappings.core.parentId || product.id`) and rendered through the theme's `Recommendation` component (configurable via the `recommendation` prop). The profile also names the component, so `recommendation.<profile>` theme selectors can target it. Renders `null` until the controller's store is loaded.
 - `_` — a flexible separator.
 
 Columns `c1`–`c4` recurse into their own `column1`–`column4` layouts.
 
-- **`QuickviewModal` default** — a two-column row: `layout: [['c1', 'c2']]` with `column1 = { layout: ['slideshow'], width: '45%' }` and `column2 = { layout: [['productDetail.mappings.core.name'],['calloutBadge'],['variantSelections'],['quantityPicker'],['button.add-to-cart','button.more-info'],['productDetail.mappings.core.description'],['productDetailTable']], width: 'auto' }`. Columns stack into a single column below the `768px` breakpoint; configured column widths apply from `768px` up. (`QuickviewModal` sets no layout of its own, so it inherits these `QuickviewLayout` defaults.)
-- **`QuickviewSlideout` default** — a single stacked column: `layout: [['slideshow'], ['productDetail.mappings.core.name'], ['calloutBadge'], ['variantSelections'], ['quantityPicker'], ['button.add-to-cart', 'button.more-info'], ['productDetail.mappings.core.description'], ['productDetailTable']]`.
+- **`QuickviewModal` default** — a two-column row: `layout: [['c1', 'c2']]` with `column1 = { layout: ['slideshow'], width: '45%' }` and `column2 = { layout: [['productDetail.mappings.core.name'], ['productDetail.mappings.core.price'], ['calloutBadge'], ['variantSelections'], ['quantityPicker', 'button.add-to-cart'], ['productDetail.mappings.core.description'], ['productDetailTable'], ['button.more-info']], width: 'auto' }`. Columns stack into a single column below the `768px` breakpoint; configured column widths apply from `768px` up. `QuickviewLayout` itself has no default layout; the templates supply these.
+- **`QuickviewSlideout` default** — a single stacked column: `layout: [['slideshow'], ['productDetail.mappings.core.name'], ['productDetail.mappings.core.price'], ['calloutBadge'], ['variantSelections'], ['quantityPicker', 'button.add-to-cart'], ['productDetail.mappings.core.description'], ['productDetailTable'], ['button.more-info']]`.
 
 Each module returns `null` when it has nothing to show (no description, no displayed attributes, no variant selections, no slideshow), so empty columns and rows collapse.
 
@@ -58,7 +58,7 @@ Each module returns `null` when it has nothing to show (no description, no displ
 | `quickviewManager` | `QuickviewManager` | ✔️ | The component subscribes to `quickviewManager.store`. Renders `null` (with a console warning) when missing. |
 | `onClose` | `() => void` | | Hook into the quickview close. Will always call `quickviewManager.close()` in addition. |
 | `inline` | `boolean` | | Embedded in another panel (e.g. the chat secondary window via `ChatQuickview`): no `role="dialog"`/`aria-modal` focus trap, no window-Escape close, and no built-in close button — the host panel owns dismissal. Module presentation is unchanged. |
-| `layout` | `ModuleNamesWithColumns[]` | | The module/column arrangement (see Layout). |
+| `layout` | `ModuleNamesWithColumns[]` | ✔️ | The module/column arrangement (see Layout). |
 | `hideBadge` | `boolean` | | Defaults to `false`. When `true`, the `slideshow` module renders without the `OverlayBadge` wrapper. |
 | `variantDropdownType` | `'dropdown' \| 'list'` | | Component type for variant selections that aren't swatches (by default they render as a dropdown). `ChatQuickview` sets `'list'`. |
 | `column1`–`column4` | `Column` | | `{ layout, width, alignContent }` configs for the `c1`–`c4` columns. |
@@ -116,24 +116,24 @@ Recommendations require a Snap templates context (`useSnap().templates`); render
 
 ## Tracking
 
-Both containers wrap the layout in the exported `QuickviewTracker` component whenever a product is displayed. It uses the `useTracking` hook (`track: { click: false }`) to observe the quickview content and calls `quickviewManager.track.product.impression(product)` once the content has actually been viewed (the standard impression thresholds apply: ≥70% visible for at least 1s). The `QuickviewManager` delegates the call to the controller that opened the quickview with `{ quickView: true }`, and quickview impressions dedup separately from grid impressions there — one of each kind per product per response.
+Both containers wrap the layout in the exported `QuickviewTracker` component whenever a product is displayed. It uses the `useTracking` hook (`track: { click: false }`) to observe the quickview content and calls `quickviewManager.track.product.impression(product)` once the content has been in view for at least 1s. The visibility threshold is `0` rather than the standard 70%, so any visible part of the quickview counts. The `QuickviewManager` delegates the call to the controller that opened the quickview with `{ quickView: true }`, and quickview impressions dedup separately from grid impressions there — one of each kind per product per response.
 
 The tracker is keyed by `responseId`-`product.id`, so displaying a different product (or the same product from a new search response) remounts it and the new product view is observed and tracked. Because the impression fires from the containers, a standalone `QuickviewLayout` does not track impressions on its own.
 
-Generic click tracking is disabled inside the quickview (`track: { click: false }` — clicks on the content do not send click/clickThrough events). The only click-type event is the **More info** button, which tracks a clickThrough for the product before navigating to the product page. Add-to-cart tracking runs through `controller.addToCart`, which delegates to the originating controller's cart integration (also flagged `quickView: true`).
+Generic click tracking is disabled inside the quickview (`track: { click: false }` — clicks on the content do not send click/clickThrough events). The only click-type event is the **More info** button, which tracks a clickThrough for the product before navigating to the product page. Add-to-cart tracking runs through `quickviewManager.addToCart`, which delegates to the originating controller's cart integration (also flagged `quickView: true`).
 
 ## Styling & containers
 
-`QuickviewModal` positions the `Modal` content `fixed` and centered (`translate(-50%, -50%)`, with `!important` so theme overrides cannot re-anchor it to the source `Result` tile). The z-index hierarchy is: autocomplete (`10002`) < overlay (`10005`) < content (`10006`) < dropdown portals (`10007`), so the quickview paints above an open autocomplete while variant `<select>` lists still paint above it. The container wrapper is taken out of flow (`position: absolute`, zero size) so mounting inside a CSS grid doesn't shift layout, and scroll lock is disabled so opening doesn't reflow the page.
+`QuickviewModal` positions the `Modal` content `fixed` and centered (`translate(-50%, -50%)`, with `!important` so theme overrides cannot re-anchor it to the source `Result` tile). The z-index hierarchy is: autocomplete (`10002`) < overlay (`10005`) < content (`10006`) < dropdown portals (`10007`), so the quickview paints above an open autocomplete while variant `<select>` lists still paint above it. The container wrapper is taken out of flow (`position: absolute`, zero size) so mounting inside a CSS grid doesn't shift layout, and the `Modal`'s scroll lock applies (`lockScroll` defaults to `true`), so the page behind it does not scroll while the quickview is open.
 
-`QuickviewSlideout` keeps the same z-index ladder and syncs an overlay dismiss back to `store.close()` via the `Slideout`'s `onToggle` callback, so `store.isOpen` stays the single source of truth.
+`QuickviewSlideout` keeps the same z-index ladder and syncs an overlay dismiss back to `quickviewManager.close()` via the `Slideout`'s `onChange` callback, so `store.isOpen` stays the single source of truth.
 
 ## Accessibility
 
 - The content is a dialog (`role="dialog"`, `aria-modal="true"`, `aria-label` via `lang.quickview`) with a `useA11y` focus trap (same pattern as `AutocompleteModal`/`AutocompleteSlideout`): `Tab`/`Shift+Tab` cycle within the content, and `Escape` fires the trap's callback.
 - Error branch has `role="alert"`.
 - Close button is a `Button` (keyboard focusable, `Space`/`Enter` activation via `useA11y`) with `aria-label="Close quickview"` via `lang.closeButton`.
-- Clicking the overlay invokes `store.close()`.
+- Clicking the overlay invokes `quickviewManager.close()`.
 - `Escape` closes the quickview — unless the fullscreen gallery is open, in which case it closes the gallery first. Handled by the `useA11y` escape callback when focus is inside the content, with a window `keydown` fallback when it is not.
 - Focus management lives in the container (always mounted): on open, focus moves to the close button; on close, focus is restored to the previously focused element.
 

@@ -48,7 +48,7 @@ type RequesterConfig<RequestType, PathConfigurationType> = {
 	cache?: {
 		enabled?: boolean; // default: true - enables caching
 		ttl?: number; // default: 300000 (5 minutes) - time in milliseconds to store a response in the cache
-		maxSize?: number; // default: 200 - maximum size in KB to store in sessionStorage
+		maxSize?: number; // default: 1000 - maximum size in KB to store in sessionStorage
 		purgeable?: boolean; // default: true - allows the cache to be purged from sessionStorage when maxSize is reached (with exception when used for meta)
 		entries?: { [key: string]: Response }; // default: undefined - allows for pre-populating the cache with entries, primarily used for email recommendations
 	};
@@ -66,12 +66,12 @@ const client = new Client({
 	siteId: '1234567890',
 }, {
 	mode: 'development',
-	fetchApi: window.fetch,
+	fetchApi: window.fetch.bind(window),
 	search: {
 		cache: {
 			enabled: true,
 			ttl: 300000,
-			maxSize: 100,
+			maxSize: 1000,
 			purgeable: true,
 		},
 	},
@@ -82,9 +82,33 @@ const client = new Client({
 
 If the Client is running in a browser environment, the client will cache responses for 5 minutes in sessionStorage if available. This prevents unnecessary network requests and improves performance for previously made requests.
 
-Also, for unexpected API response status codes, the client will retry failed requests by default up to 8 times with starting with a 1 second delay with fibonacci backoff for each subsequent retry.
+Also, when the API responds with a `429` (rate limited) status, the client will retry the request up to 8 times, starting with a 1 second delay with fibonacci backoff for each subsequent retry. Other error statuses are not retried.
 
-Both caching and retries can be disabled or configured for each endpoint in the `ClientConfig` object.
+Caching can be disabled or configured for each endpoint with the `cache` option in the `ClientConfig` object (`enabled`, `ttl`, `maxSize`, `type`). Retries can't be configured.
+
+
+## Opting out of API tracking
+
+Requests made by the `search`, `category`, `finder`, `autocomplete` and `recommend` methods are tracked by the API by default. To opt a `search`, `category`, `finder` or `autocomplete` request out of API tracking, set `tracking.beacon` to `false` in its parameters; the request is then sent with `beacon=false`. For `autocomplete`, this applies to the autocomplete request, not the suggest request made before it.
+
+To opt a `recommend` request out, set `beacon` to `false` in its parameters; the request is then sent with `beacon: false`.
+
+Responses to requests that opt out are cached separately from tracked responses. Recommendation requests with `beacon: false` are batched separately from tracked requests, since the opt-out applies to the whole batch.
+
+Controllers opt their requests out when their `beacon.enabled` config is not `true`, so a controller with `beacon: { enabled: false }` makes untracked requests.
+
+```js
+const { meta, search }: { meta: MetaResponseModel; search: SearchResponseModel } = await client.search({
+	search: {
+		query: {
+			string: 'search query',
+		},
+	},
+	tracking: {
+		beacon: false,
+	},
+});
+```
 
 
 ## API Types
