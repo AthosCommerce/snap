@@ -387,4 +387,142 @@ describe('TabManagerStore', () => {
 			expect(document.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
 		});
 	});
+
+	// every autocomplete tab binds to the same input, so a submit must be handled by the active tab only -
+	// a spelling correction from a tab the shopper is not viewing must never reach the search url
+	describe('submitting autocomplete tabs', () => {
+		const query = 'dresss';
+		const submitTabs: AutocompleteTabConfig[] = [
+			{ id: 'ACProducts', siteId: 'abc123', param: 'prod', default: true },
+			{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
+		];
+		// the Products catalog has no correction for the query, the Blog catalog corrects it to 'dress'
+		const fixtures: { [id: string]: string } = { ACProducts: 'ac.query.dress', ACBlog: 'corrected' };
+
+		const originalLocation = window.location;
+		let navigations: string[];
+
+		const createSubmitController = (id: string, action: string) => {
+			const config = { id, selector: '#search', action, globals: {}, settings: {} };
+			const urlManager = createUrlManager();
+			const client = new MockClient(globals, {});
+			client.mockData.updateConfig({ siteId: '8uyt2m', autocomplete: fixtures[id] });
+
+			return new AutocompleteController(config, {
+				client,
+				store: new AutocompleteStore(config, { urlManager }),
+				urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+		};
+
+		// binds both tab controllers to one input and searches each tab's catalog for the query
+		const setupSubmit = async ({ action = '', form = true } = {}) => {
+			document.body.innerHTML = form
+				? '<form action="/search.html"><input type="text" id="search" name="q"></form>'
+				: '<div><input type="text" id="search" name="q"></div>';
+
+			const controllers = submitTabs.map((tab) => createSubmitController(tab.id, action));
+			await Promise.all(controllers.map((controller) => controller.bind()));
+
+			const input = document.querySelector('#search') as HTMLInputElement;
+			input.value = query;
+			controllers.forEach((controller) => {
+				controller.urlManager = controller.urlManager.set('query', query);
+			});
+			await Promise.all(controllers.map((controller) => controller.search()));
+
+			// before: only the Blog tab has a correction
+			expect(controllers[0].store.search.correctedQuery).toBeUndefined();
+			expect(controllers[1].store.search.correctedQuery?.string).toBe('dress');
+
+			const tabManager = new TabManagerStore(submitTabs, controllers);
+
+			return { controllers, tabManager, input, form: input.form };
+		};
+
+		// lets every bound submit handler run to completion
+		const settle = async () => {
+			await jest.advanceTimersByTimeAsync(1000);
+		};
+
+		beforeEach(() => {
+			navigations = [];
+			// @ts-ignore - jsdom does not support navigation, so record it instead
+			delete window.location;
+			window.location = {
+				...originalLocation,
+				get href() {
+					return navigations[navigations.length - 1] || '';
+				},
+				set href(url: string) {
+					navigations.push(url);
+				},
+			} as unknown as string & Location;
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+			window.location = originalLocation as unknown as string & Location;
+			document.body.innerHTML = '';
+		});
+
+		it('submits the form once, without the correction from the inactive tab', async () => {
+			const { form } = await setupSubmit();
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			await settle();
+
+			expect(submitSpy).toHaveBeenCalledTimes(1);
+			expect(form!.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
+		});
+
+		it('navigates once on Enter with an action, without the correction from the inactive tab', async () => {
+			const { input } = await setupSubmit({ action: '/search', form: false });
+
+			jest.useFakeTimers();
+			input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, keyCode: 13 }));
+			await settle();
+
+			expect(navigations).toHaveLength(1);
+			expect(navigations[0]).not.toContain('fallbackQuery');
+		});
+
+		it('submits the correction of the tab that became active', async () => {
+			const { tabManager, input } = await setupSubmit({ action: '/search', form: false });
+			tabManager.setActive('ACBlog');
+
+			jest.useFakeTimers();
+			input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, keyCode: 13 }));
+			await settle();
+
+			expect(navigations).toHaveLength(1);
+			expect(navigations[0]).toContain('fallbackQuery=dress');
+		});
+
+		it('does not carry a correction over when switching back to a tab without one', async () => {
+			const { tabManager, form } = await setupSubmit();
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			tabManager.setActive('ACBlog');
+			form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			await settle();
+
+			expect(submitSpy).toHaveBeenCalledTimes(1);
+			expect((form!.querySelector('input[name="fallbackQuery"]') as HTMLInputElement).value).toBe('dress');
+
+			tabManager.setActive('ACProducts');
+			form!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+			await settle();
+
+			expect(submitSpy).toHaveBeenCalledTimes(2);
+			expect(form!.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
+		});
+	});
 });
