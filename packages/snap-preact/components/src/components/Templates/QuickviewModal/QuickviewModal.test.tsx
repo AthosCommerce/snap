@@ -1,5 +1,6 @@
 import { h } from 'preact';
 import { render, fireEvent, act } from '@testing-library/preact';
+import { observable, runInAction } from 'mobx';
 
 // QuickviewLayout (rendered inside the Modal) pulls in Carousel/VariantSelection/badges; mock the
 // heavy molecules so these container tests stay focused on open/close + focus behavior.
@@ -29,6 +30,7 @@ jest.mock('../../Molecules/CalloutBadge', () => {
 	};
 });
 
+import { ThemeProvider } from '../../../providers';
 import { QuickviewModal } from './QuickviewModal';
 
 function makeQuickviewManager(overrides: any = {}) {
@@ -256,6 +258,104 @@ describe('QuickviewModal', () => {
 
 			expect(quickviewManager.track.product.click).not.toHaveBeenCalled();
 			expect(quickviewManager.track.product.clickThrough).not.toHaveBeenCalled();
+		});
+	});
+
+	describe('ssQuickviewOpen body class', () => {
+		// an observable store whose close() really closes it, as QuickviewManager's does
+		const makeLiveQuickviewManager = () => {
+			const { quickviewManager } = makeQuickviewManager();
+			quickviewManager.store = observable({ isOpen: false, product: storeProduct, loading: false });
+			quickviewManager.close = jest.fn(() => runInAction(() => (quickviewManager.store.isOpen = false)));
+			return quickviewManager;
+		};
+		const setOpen = async (quickviewManager: any, isOpen: boolean) => {
+			await act(async () => {
+				runInAction(() => (quickviewManager.store.isOpen = isOpen));
+			});
+		};
+
+		afterEach(() => {
+			document.body.className = '';
+		});
+
+		it('adds the class while open and removes it when the overlay is clicked', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewModal quickviewManager={quickviewManager} />);
+			expect(document.body.className).toBe('siteClass');
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.click(rendered.container.querySelector('.ss__modal__overlay')!);
+			});
+			expect(quickviewManager.close).toHaveBeenCalledTimes(1);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class when Escape closes it and on unmount', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewModal quickviewManager={quickviewManager} />);
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.body.className).toBe('siteClass');
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('a theme override of the modal bodyClassName replaces ssQuickviewOpen', async () => {
+			document.body.className = 'siteClass';
+			const theme: any = { type: 'templates', components: { 'quickviewModal modal': { bodyClassName: 'customOpen' } } };
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(
+				<ThemeProvider theme={theme}>
+					<QuickviewModal quickviewManager={quickviewManager} />
+				</ThemeProvider>
+			);
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass customOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('closing the gallery inside the quickview leaves ssQuickviewOpen in place', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewModal quickviewManager={quickviewManager} />);
+			await setOpen(quickviewManager, true);
+
+			await act(async () => {
+				fireEvent.click(document.querySelector('.ss__quickview__slideshow .ss__slideshow__slide')!);
+			});
+			expect(document.querySelector('.ss__gallery')).not.toBeNull();
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen ssGalleryOpen');
+
+			// Escape closes only the gallery, which is layered on top
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.querySelector('.ss__gallery')).toBeNull();
+			expect(quickviewManager.close).not.toHaveBeenCalled();
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.body.className).toBe('siteClass');
 		});
 	});
 });

@@ -7,6 +7,7 @@ import { MockClient } from '@athoscommerce/snap-shared';
 import { AutocompleteControllerConfig } from '@athoscommerce/snap-controller';
 import { createAutocompleteController } from '../../../../../src/create';
 import { waitFor } from '@testing-library/preact';
+import userEvent from '@testing-library/user-event';
 
 describe('AutocompleteSlideout Component', () => {
 	jest.setTimeout(10000);
@@ -371,5 +372,38 @@ describe('AutocompleteSlideout Component', () => {
 			expect(rendered.container.querySelector('.ss__search-input')).not.toBeInTheDocument();
 			expect(rendered.container.querySelector('.ss__autocomplete__search-input-wrapper')).not.toBeInTheDocument();
 		});
+	});
+
+	it('adds ssAutocompleteOpen to body while open and removes it on overlay click and unmount', async () => {
+		// jsdom has no matchMedia; without it the Slideout is never visible
+		Object.defineProperty(window, 'matchMedia', {
+			writable: true,
+			value: jest.fn().mockImplementation((query) => ({ matches: true, media: query, addListener: jest.fn(), removeListener: jest.fn() })),
+		});
+		document.body.className = 'siteClass';
+		const controller = createAutocompleteController({ client: clientConfig, controller: acConfig }, { client: mockClient });
+		await controller.bind();
+
+		const input = document.querySelector('.athos-ac') as HTMLInputElement;
+		const rendered = render(<AutocompleteSlideout controller={controller} input={controller.config.selector} />, { container });
+		expect(document.body.className).toBe('siteClass');
+
+		await userEvent.click(input);
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__slideout--active')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass ssAutocompleteOpen');
+		});
+
+		// the template's own `active` stays true here; only the Slideout knows it closed
+		await userEvent.click(rendered.container.querySelector('.ss__slideout__overlay')!);
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__slideout--active')).not.toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		rendered.unmount();
+		expect(document.body.className).toBe('siteClass');
+		document.body.className = '';
+		delete (window as any).matchMedia;
 	});
 });

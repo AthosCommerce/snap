@@ -73,6 +73,13 @@ The `lockScroll` prop will lock the scroll on the body of the page while the mod
 <Modal lockScroll={false}>Hello World!</Modal>
 ```
 
+### bodyClassName
+The `bodyClassName` prop specifies a class to add to the page's `body` element while the modal is open. It takes a single class name, without spaces. It is removed when the modal closes or unmounts, and other classes on `body` are left alone. If several open components use the same class, it stays until the last one closes. See [Body Classes](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_BODY_CLASSES.md) for the classes Snap sets.
+
+```tsx
+<Modal bodyClassName={'myModalOpen'}>Hello World!</Modal>
+```
+
 ### disabled
 The `disabled` prop will disable the button from toggling the visibility of the modal content, as well as preventing the `onClick` callback from being invoked.
 

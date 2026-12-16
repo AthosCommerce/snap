@@ -93,6 +93,16 @@ export default {
 			},
 			control: { type: 'boolean' },
 		},
+		bodyClassName: {
+			description: 'Single class name added to the body element while the modal is open',
+			table: {
+				category: 'Templates Legal',
+				type: {
+					summary: 'string',
+				},
+			},
+			control: { type: 'text' },
+		},
 		lockScroll: {
 			description: 'Lock the Scroll on the body when the modal is open',
 			table: {

@@ -197,6 +197,13 @@ var documents = [
 						],
 					},
 					{
+						label: 'Body Classes',
+						route: '/reference-body-classes',
+						type: 'markdown',
+						url: './docs/REFERENCE_BODY_CLASSES.md',
+						searchable: true,
+					},
+					{
 						label: 'Custom Recommendation Templates',
 						route: '/reference-custom-recommendation-templates',
 						type: 'markdown',

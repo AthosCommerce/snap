@@ -8,7 +8,7 @@ import classnames from 'classnames';
 import { defined, cloneWithProps, mergeProps, mergeStyles } from '../../../utilities';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
 import { ComponentProps, StyleScript } from '../../../types';
-import { useMediaQuery, useCustomComponentOverride } from '../../../hooks';
+import { useBodyClass, useMediaQuery, useCustomComponentOverride } from '../../../hooks';
 import { Overlay, OverlayProps } from '../../Atoms/Overlay';
 
 const defaultStyles: StyleScript<SlideoutProps> = ({ slideDirection, transitionSpeed, width }) => {
@@ -69,6 +69,7 @@ export const Slideout = observer((properties: SlideoutProps) => {
 		disableStyles,
 		className,
 		internalClassName,
+		bodyClassName,
 		treePath,
 	} = props;
 
@@ -131,6 +132,9 @@ export const Slideout = observer((properties: SlideoutProps) => {
 
 	document.body.style.overflow = isVisible && isActive ? 'hidden' : '';
 
+	// only while the slideout is shown at the current width, so one hidden by `displayAt` doesn't keep the class
+	useBodyClass(bodyClassName, isVisible && isActive);
+
 	const styling = mergeStyles<SlideoutProps>(props, defaultStyles);
 
 	useEffect(() => {
@@ -184,6 +188,7 @@ export type SlideoutTemplatesLegalProps = {
 	rerender?: boolean;
 	buttonSelector?: string | Element;
 	onChange?: (active: boolean) => void;
+	bodyClassName?: string;
 };
 
 export type SlideDirectionType = 'top' | 'right' | 'bottom' | 'left';

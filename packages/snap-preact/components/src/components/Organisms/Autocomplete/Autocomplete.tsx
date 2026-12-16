@@ -19,7 +19,7 @@ import { createHoverProps } from '../../../toolbox';
 import { Theme, useTheme, CacheProvider, useTreePath, ThemeComplete } from '../../../providers';
 import { ComponentProps, FacetDisplay, BreakpointsProps, StyleScript, JSXComponent } from '../../../types';
 import { useDisplaySettings } from '../../../hooks/useDisplaySettings';
-import { Lang, useA11y, useLang, useCustomComponentOverride } from '../../../hooks';
+import { Lang, useA11y, useBodyClass, useLang, useCustomComponentOverride } from '../../../hooks';
 import { IconType } from '../../Atoms/Icon';
 
 const defaultStyles: StyleScript<AutocompleteProps> = ({
@@ -434,6 +434,8 @@ export const Autocomplete = observer((properties: AutocompleteProps) => {
 	const visible =
 		Boolean(input === state.focusedInput) &&
 		(terms.length > 0 || trending?.length > 0 || history?.length > 0 || (state.input && controller.store.loaded));
+
+	useBodyClass('ssAutocompleteOpen', Boolean(visible));
 
 	const trendingActive = trending?.filter((term) => term.active).pop();
 	const historyActive = history?.filter((term) => term.active).pop();

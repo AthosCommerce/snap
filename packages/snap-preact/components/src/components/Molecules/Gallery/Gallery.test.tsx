@@ -1,8 +1,10 @@
 import { h } from 'preact';
+import { useState } from 'preact/hooks';
 import { render, fireEvent, waitFor } from '@testing-library/preact';
 
 import { ThemeProvider, SnapProvider } from '../../../providers';
 import { Gallery } from './Gallery';
+import { Modal } from '../Modal';
 
 const IMAGES = ['http://example.com/a.jpg', 'http://example.com/b.jpg', 'http://example.com/c.jpg'];
 
@@ -401,6 +403,84 @@ describe('Gallery', () => {
 				</ThemeProvider>
 			);
 			expect(getComputedStyle(document.querySelector('.ss__gallery__zoom-in .ss__icon')!).fill).toBe('red');
+		});
+	});
+
+	describe('ssGalleryOpen body class', () => {
+		// closes itself through onClose, as the gallery's consumers do
+		const StatefulGallery = ({ startOpen = true }: { startOpen?: boolean }) => {
+			const [open, setOpen] = useState(startOpen);
+			return (
+				<div>
+					<button className="open-gallery" onClick={() => setOpen(true)}>
+						open
+					</button>
+					<Gallery images={IMAGES} open={open} onClose={() => setOpen(false)} />
+				</div>
+			);
+		};
+
+		beforeEach(() => {
+			document.body.className = 'siteClass';
+		});
+
+		afterEach(() => {
+			document.body.className = '';
+		});
+
+		it('adds the class while open and removes it when the close button is clicked', () => {
+			render(<StatefulGallery />);
+			expect(document.body.className).toBe('siteClass ssGalleryOpen');
+
+			fireEvent.click(document.querySelector('.ss__gallery__close')!);
+			expect(document.querySelector('.ss__gallery')).toBeNull();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class when Escape closes the gallery', () => {
+			render(<StatefulGallery />);
+			expect(document.body.className).toBe('siteClass ssGalleryOpen');
+
+			fireEvent.keyDown(window, { key: 'Escape' });
+			expect(document.body.className).toBe('siteClass');
+
+			fireEvent.click(document.querySelector('.open-gallery')!);
+			expect(document.body.className).toBe('siteClass ssGalleryOpen');
+		});
+
+		it('does not add the class while closed or without images', () => {
+			const rendered = render(<Gallery images={IMAGES} open={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Gallery images={[]} open={true} />);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class on unmount', () => {
+			const rendered = render(<Gallery images={IMAGES} open={true} />);
+			expect(document.body.className).toBe('siteClass ssGalleryOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('closing the gallery inside an open modal leaves the modal class in place', () => {
+			const rendered = render(
+				<Modal open={true} bodyClassName="ssQuickviewOpen">
+					<StatefulGallery />
+				</Modal>
+			);
+			expect(document.body.className).toBe('siteClass ssGalleryOpen ssQuickviewOpen');
+
+			fireEvent.keyDown(window, { key: 'Escape' });
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			rendered.rerender(
+				<Modal open={false} bodyClassName="ssQuickviewOpen">
+					<StatefulGallery />
+				</Modal>
+			);
+			expect(document.body.className).toBe('siteClass');
 		});
 	});
 });

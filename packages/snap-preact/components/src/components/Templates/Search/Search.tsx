@@ -271,6 +271,7 @@ export const Search = observer((properties: SearchProps) => {
 			// default props
 			width: props.sidebarWidth,
 			internalClassName: `${classNamePrefix}__slideout`,
+			bodyClassName: 'ssSidebarOpen',
 			onChange: (active: boolean) => setSidebarOpenState(active),
 			// inherited props
 			...defined({
