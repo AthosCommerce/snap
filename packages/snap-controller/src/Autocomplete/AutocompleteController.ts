@@ -526,6 +526,11 @@ export class AutocompleteController extends AbstractController {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
 				if (e.keyCode == KEY_ENTER) {
+					// read on every submit - Snap Templates moves it between autocomplete tabs at runtime
+					if (this.config.settings?.disableSubmit) {
+						return;
+					}
+
 					const input = e.target as HTMLInputElement;
 					let actionUrl = this.store.services.urlManager;
 
@@ -579,6 +584,11 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
+				// read on every submit - Snap Templates moves it between autocomplete tabs at runtime
+				if (this.config.settings?.disableSubmit) {
+					return;
+				}
+
 				const form = e.target as HTMLFormElement;
 				const input: HTMLInputElement | null = form.querySelector(`input[${INPUT_ATTRIBUTE}]`);
 
@@ -589,9 +599,11 @@ export class AutocompleteController extends AbstractController {
 					await timeout(INPUT_DELAY);
 				}
 
-				// set fallbackQuery to the correctedQuery
+				// set fallbackQuery to the correctedQuery, and never send one left by an earlier submit
 				if (this.store.search.correctedQuery) {
 					addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+				} else {
+					form.querySelector(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
 				}
 
 				// wait for input delay

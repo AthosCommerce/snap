@@ -535,6 +535,60 @@ describe('createSnapConfig with custom plugins', () => {
 		expect(snapConfig.controllers?.autocomplete?.[1]?.targeters?.length).toBe(1);
 	});
 
+	it('should let only the default autocomplete tab submit, whatever the tab settings say', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
+				settings: { disableSubmit: true },
+				tabs: [
+					// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
+					{ id: 'acFirst', siteId: 'abc123', param: 'first', settings: { disableSubmit: false } },
+					{ id: 'acSecond', siteId: 'xyz789', param: 'second', default: true },
+					{ id: 'acThird', siteId: 'def456', param: 'third' },
+				],
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		// controllers bind to the input before the tab manager exists, so only the default tab starts able to submit
+		expect(snapConfig.controllers?.autocomplete?.map((controller) => controller.config?.settings?.disableSubmit)).toEqual([true, false, true]);
+	});
+
+	it('should let an autocomplete without tabs submit, whatever its settings say', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
+				settings: { disableSubmit: true },
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		expect(snapConfig.controllers?.autocomplete).toHaveLength(1);
+		expect(snapConfig.controllers?.autocomplete?.[0]?.config?.settings?.disableSubmit).toBe(false);
+	});
+
 	it('should attach the search targeters to the tab the url marks as active', () => {
 		const originalLocation = window.location.href;
 		window.history.replaceState(null, '', `/?${TAB_ID_DEFAULT_PARAM}=blog`);

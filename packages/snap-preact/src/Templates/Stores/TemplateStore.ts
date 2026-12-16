@@ -191,8 +191,11 @@ export type PluginsConfigsUnlocked = PluginsConfigsLocked & {
 
 export type TemplatesSearchTabConfigLocked = SearchTabConfig & { plugins?: PluginsConfigsLocked };
 export type TemplatesSearchTabConfigUnlocked = SearchTabConfig & { plugins?: PluginsConfigsUnlocked };
-export type TemplatesAutocompleteTabConfigLocked = AutocompleteTabConfig & { plugins?: PluginsConfigsLocked };
-export type TemplatesAutocompleteTabConfigUnlocked = AutocompleteTabConfig & { plugins?: PluginsConfigsUnlocked };
+// Snap Templates decides which autocomplete controller may submit (only the active tab), so it is not configurable
+type TemplatesAutocompleteSettings = Omit<AutocompleteStoreConfigSettings, 'disableSubmit'>;
+type TemplatesAutocompleteTabConfig = Omit<AutocompleteTabConfig, 'settings'> & { settings?: TemplatesAutocompleteSettings };
+export type TemplatesAutocompleteTabConfigLocked = TemplatesAutocompleteTabConfig & { plugins?: PluginsConfigsLocked };
+export type TemplatesAutocompleteTabConfigUnlocked = TemplatesAutocompleteTabConfig & { plugins?: PluginsConfigsUnlocked };
 
 export type TemplatesStoreConfig = TemplatesStoreConfigLocked | TemplatesStoreConfigUnlocked;
 
@@ -221,7 +224,7 @@ export type TemplatesStoreConfigLocked = {
 		targets: AutocompleteTargetConfig[];
 		action?: string;
 		globals?: AutocompleteStoreConfig['globals'];
-		settings?: AutocompleteStoreConfigSettings;
+		settings?: TemplatesAutocompleteSettings;
 		plugins?: PluginsConfigsLocked;
 	};
 	quickview?: {

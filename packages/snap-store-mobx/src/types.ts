@@ -164,6 +164,8 @@ export type AutocompleteStoreConfigSettings = {
 		input?: boolean;
 		submit?: boolean;
 	};
+	// ignores submits while true - managed by Snap Templates so that only the active autocomplete tab submits
+	disableSubmit?: boolean;
 	quickview?: QuickviewConfig;
 };
 

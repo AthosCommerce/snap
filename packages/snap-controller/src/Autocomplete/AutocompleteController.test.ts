@@ -2066,6 +2066,160 @@ describe('Autocomplete Controller', () => {
 			expect(controller.urlManager.state.query).toBe('dress');
 		});
 	});
+
+	describe('submitting (settings.disableSubmit, fallbackQuery)', () => {
+		const originalLocation = window.location;
+		let navigations: string[];
+
+		// one controller bound to its own form (or bare input with an action); `fixture` picks the response
+		const setup = async ({
+			action = '',
+			form = true,
+			fixture = 'corrected',
+			settings = {},
+		}: {
+			action?: string;
+			form?: boolean;
+			fixture?: string;
+			settings?: AutocompleteStoreConfig['settings'];
+		} = {}) => {
+			document.body.innerHTML = form
+				? '<form action="/search.html"><input type="text" id="gated" name="q"></form>'
+				: '<div><input type="text" id="gated" name="q"></div>';
+
+			const submitConfig = { id: 'gated', selector: '#gated', action, globals: {}, settings: { ...settings } };
+			const submitServices = { urlManager: urlManager.detach(true) };
+			const controller = new AutocompleteController(submitConfig, {
+				client: new MockClient(globals, {}),
+				store: new AutocompleteStore(submitConfig, submitServices),
+				urlManager: submitServices.urlManager,
+				eventManager: new EventManager(),
+				profiler: new Profiler(),
+				logger: new Logger(),
+				tracker: new Tracker(globals),
+			});
+			(controller.client as MockClient).mockData.updateConfig({ autocomplete: fixture, siteId: '8uyt2m' });
+
+			await controller.bind();
+
+			const input = document.querySelector('#gated') as HTMLInputElement;
+			input.value = 'dresss';
+			controller.urlManager = controller.urlManager.set('query', 'dresss');
+			await controller.search();
+
+			const fireSpy = jest.spyOn(controller.eventManager, 'fire');
+
+			return { controller, input, form: input.form, fireSpy };
+		};
+
+		// lets the submit handler (and its input delays) run to completion
+		const settle = async () => {
+			await jest.advanceTimersByTimeAsync(1000);
+		};
+
+		const submitForm = (form: HTMLFormElement) => {
+			const event = new Event('submit', { bubbles: true, cancelable: true });
+			form.dispatchEvent(event);
+			return event;
+		};
+
+		const pressEnter = (input: HTMLInputElement) => {
+			const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: KEY_ENTER });
+			input.dispatchEvent(event);
+			return event;
+		};
+
+		beforeEach(() => {
+			navigations = [];
+			// @ts-ignore - jsdom does not support navigation, so record it instead
+			delete window.location;
+			window.location = {
+				...originalLocation,
+				get href() {
+					return navigations[navigations.length - 1] || '';
+				},
+				set href(url: string) {
+					navigations.push(url);
+				},
+			} as unknown as string & Location;
+		});
+
+		afterEach(() => {
+			jest.useRealTimers();
+			window.location = originalLocation as unknown as string & Location;
+			document.body.innerHTML = '';
+		});
+
+		it('leaves a form submit untouched while submit is disabled', async () => {
+			const { controller, form, fireSpy } = await setup({ settings: { disableSubmit: true } });
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			const event = submitForm(form!);
+			await settle();
+
+			expect(event.defaultPrevented).toBe(false);
+			expect(form!.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
+			expect(fireSpy).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(submitSpy).not.toHaveBeenCalled();
+		});
+
+		it('leaves Enter with an action untouched while submit is disabled', async () => {
+			const { input, fireSpy } = await setup({ action: '/search', form: false, settings: { disableSubmit: true } });
+
+			jest.useFakeTimers();
+			const event = pressEnter(input);
+			await settle();
+
+			expect(event.defaultPrevented).toBe(false);
+			expect(fireSpy).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(navigations).toEqual([]);
+		});
+
+		it('reads the setting on every submit rather than when binding', async () => {
+			const { controller, input } = await setup({ action: '/search', form: false });
+
+			jest.useFakeTimers();
+			controller.config.settings!.disableSubmit = true;
+			pressEnter(input);
+			await settle();
+			expect(navigations).toEqual([]);
+
+			controller.config.settings!.disableSubmit = false;
+			pressEnter(input);
+			await settle();
+			expect(navigations).toHaveLength(1);
+			expect(navigations[0]).toContain('fallbackQuery=dress');
+		});
+
+		it('keeps searching while submit is disabled', async () => {
+			const { controller } = await setup({ settings: { disableSubmit: true } });
+
+			expect(controller.store.loaded).toBe(true);
+			expect(controller.store.results.length).toBeGreaterThan(0);
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+		});
+
+		it('removes a fallbackQuery left by an earlier submit when the query has no correction', async () => {
+			const { controller, form } = await setup({ fixture: 'ac.query.dress' });
+			expect(controller.store.search.correctedQuery).toBeUndefined();
+
+			const stale = document.createElement('input');
+			stale.type = 'hidden';
+			stale.name = 'fallbackQuery';
+			stale.value = 'dress';
+			form!.append(stale);
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			submitForm(form!);
+			await settle();
+
+			expect(submitSpy).toHaveBeenCalledTimes(1);
+			expect(form!.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
+		});
+	});
 });
 
 describe('Autocomplete Controller quickview', () => {
