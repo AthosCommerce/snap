@@ -411,6 +411,54 @@ describe('search response transformer result', () => {
 		expect(typeof result.attributes?.uid).toEqual('undefined');
 	});
 
+	it('maps groupId to core and keeps it in attributes', () => {
+		const groupId = `${mockSingleResult.parentId}::Black`;
+		const result = transformSearchResponse.result({ ...mockSingleResult, groupId }, mockResponse);
+
+		expect(result.mappings?.core).toHaveProperty('groupId', groupId);
+		expect(result.attributes?.groupId).toEqual(groupId);
+		// parentId is not derived from or replaced by groupId
+		expect(result.mappings?.core?.parentId).toEqual(mockSingleResult.parentId);
+	});
+
+	it('leaves groupId out of core and attributes when the response has none', () => {
+		const result = transformSearchResponse.result(mockSingleResult, mockResponse);
+
+		expect(result.mappings?.core).not.toHaveProperty('groupId');
+		expect(result.attributes).not.toHaveProperty('groupId');
+		expect(result.mappings?.core?.parentId).toEqual(mockSingleResult.parentId);
+	});
+
+	it('maps matchedImageUrl to core and keeps it in attributes', () => {
+		const matchedImageUrl = 'https://example.com/matched.jpg';
+		const result = transformSearchResponse.result({ ...mockSingleResult, matchedImageUrl }, mockResponse);
+
+		expect(result.mappings?.core).toHaveProperty('matchedImageUrl', matchedImageUrl);
+		expect(result.attributes?.matchedImageUrl).toEqual(matchedImageUrl);
+		// the other image fields are untouched
+		expect(result.mappings?.core?.imageUrl).toEqual(mockSingleResult.imageUrl);
+		expect(result.mappings?.core?.parentImageUrl).toEqual(mockSingleResult.parentImageUrl);
+	});
+
+	it('leaves matchedImageUrl out of core and attributes when the response has none', () => {
+		const result = transformSearchResponse.result(mockSingleResult, mockResponse);
+
+		expect(result.mappings?.core).not.toHaveProperty('matchedImageUrl');
+		expect(result.attributes).not.toHaveProperty('matchedImageUrl');
+		expect(result.mappings?.core?.imageUrl).toEqual(mockSingleResult.imageUrl);
+		expect(result.mappings?.core?.parentImageUrl).toEqual(mockSingleResult.parentImageUrl);
+	});
+
+	it('keeps only groupId and matchedImageUrl in both core and attributes', () => {
+		const result = transformSearchResponse.result(
+			{ ...mockSingleResult, groupId: '12345::Black', matchedImageUrl: 'https://example.com/matched.jpg' },
+			mockResponse
+		);
+
+		const inBoth = Object.keys(result.mappings?.core || {}).filter((key) => key in (result.attributes || {}));
+		expect(inBoth.sort()).toEqual(['groupId', 'matchedImageUrl']);
+	});
+
 	it('builds attributes', () => {
 		const result = transformSearchResponse.result(mockSingleResult, mockResponse);
 
