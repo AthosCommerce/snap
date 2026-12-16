@@ -91,6 +91,56 @@ describe('useBodyClass', () => {
 		expect(document.body.className).toBe('siteClass');
 	});
 
+	it('adds and removes each class when className holds several separated by whitespace', () => {
+		const rendered = render(<Consumer className="  ssFirstOpen   ssSecondOpen " isOpen={true} />);
+		expect(document.body.className).toBe('siteClass ssFirstOpen ssSecondOpen');
+
+		rendered.unmount();
+		expect(document.body.className).toBe('siteClass');
+	});
+
+	it('counts each class separately when one is shared with another user', () => {
+		const both = render(<Consumer className="ssFirstOpen ssSecondOpen" isOpen={true} />);
+		const second = render(<Consumer className="ssSecondOpen" isOpen={true} />);
+		expect(document.body.className).toBe('siteClass ssFirstOpen ssSecondOpen');
+
+		both.unmount();
+		expect(document.body.className).toBe('siteClass ssSecondOpen');
+
+		second.unmount();
+		expect(document.body.className).toBe('siteClass');
+	});
+
+	it('does nothing when className is only whitespace', () => {
+		render(<Consumer className="  " isOpen={true} />);
+		expect(document.body.className).toBe('siteClass');
+	});
+
+	it('leaves a class that was already on body in place after the last user closes', () => {
+		const first = render(<Consumer className="siteClass" isOpen={true} />);
+		const second = render(<Consumer className="siteClass" isOpen={true} />);
+		expect(document.body.className).toBe('siteClass');
+
+		first.unmount();
+		expect(document.body.className).toBe('siteClass');
+
+		second.unmount();
+		expect(document.body.className).toBe('siteClass');
+	});
+
+	it('checks body again on each open, so a class the site has since removed is cleaned up', () => {
+		const rendered = render(<Consumer className="siteClass" isOpen={true} />);
+		rendered.rerender(<Consumer className="siteClass" isOpen={false} />);
+		expect(document.body.className).toBe('siteClass');
+
+		document.body.classList.remove('siteClass');
+		rendered.rerender(<Consumer className="siteClass" isOpen={true} />);
+		expect(document.body.className).toBe('siteClass');
+
+		rendered.rerender(<Consumer className="siteClass" isOpen={false} />);
+		expect(document.body.className).toBe('');
+	});
+
 	it('has added the class by the time layout effects run, before paint', () => {
 		// a parent's layout effect runs after its children's layout effects and before any passive effect
 		let classNameInLayoutEffect: string | undefined;
