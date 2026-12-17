@@ -13,7 +13,7 @@ type RedirectSettings = {
 
 type RedirectableConfig = { settings?: { redirects?: RedirectSettings } };
 
-type SubmittableConfig = { settings?: { disableSubmit?: boolean } };
+type SubmittableConfig = { settings?: { bind?: { submit?: boolean } } };
 
 export type Tab = {
 	id: string;
@@ -155,10 +155,11 @@ export class TabManagerStore {
 		}
 	};
 
-	// every tab shares the url and the autocomplete input, so an inactive tab landing on a single
-	// result or a merchandising redirect would navigate away from the tab the shopper is viewing
+	// a shared url means an inactive search tab landing on a single result or a merchandising redirect would
+	// navigate away from the tab the shopper is viewing; autocomplete redirects only run in beforeSubmit,
+	// which an inactive tab never reaches, so the submit gate is the single gate there
 	private setRedirects = (tab: Tab | undefined, enabled: boolean) => {
-		if (!tab) {
+		if (!tab || tab.controller.type == ControllerTypes.autocomplete) {
 			return;
 		}
 
@@ -176,7 +177,8 @@ export class TabManagerStore {
 
 		const config = tab.controller.config as SubmittableConfig;
 		config.settings = config.settings || {};
-		config.settings.disableSubmit = !enabled;
+		config.settings.bind = config.settings.bind || {};
+		config.settings.bind.submit = enabled;
 	};
 
 	private searchTab = (tab: Tab) => {

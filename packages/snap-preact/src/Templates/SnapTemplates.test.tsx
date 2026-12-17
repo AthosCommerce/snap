@@ -547,11 +547,10 @@ describe('createSnapConfig with custom plugins', () => {
 			},
 			autocomplete: {
 				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
-				// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
-				settings: { disableSubmit: true },
+				// bind.submit is a normal public setting, but Snap Templates forces it per tab so only the active tab submits
+				settings: { bind: { submit: true } },
 				tabs: [
-					// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
-					{ id: 'acFirst', siteId: 'abc123', param: 'first', settings: { disableSubmit: false } },
+					{ id: 'acFirst', siteId: 'abc123', param: 'first', settings: { bind: { submit: true } } },
 					{ id: 'acSecond', siteId: 'xyz789', param: 'second', default: true },
 					{ id: 'acThird', siteId: 'def456', param: 'third' },
 				],
@@ -562,7 +561,7 @@ describe('createSnapConfig with custom plugins', () => {
 		const snapConfig = createSnapConfig(config, templatesStore);
 
 		// controllers bind to the input before the tab manager exists, so only the default tab starts able to submit
-		expect(snapConfig.controllers?.autocomplete?.map((controller) => controller.config?.settings?.disableSubmit)).toEqual([true, false, true]);
+		expect(snapConfig.controllers?.autocomplete?.map((controller) => controller.config?.settings?.bind?.submit)).toEqual([false, true, false]);
 	});
 
 	it('should let an autocomplete without tabs submit, whatever its settings say', () => {
@@ -577,8 +576,8 @@ describe('createSnapConfig with custom plugins', () => {
 			},
 			autocomplete: {
 				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
-				// @ts-expect-error - submit limiting is managed by Snap Templates, not configured
-				settings: { disableSubmit: true },
+				// Snap Templates forces submit on for a single autocomplete, overriding this
+				settings: { bind: { submit: false } },
 			},
 		};
 
@@ -586,7 +585,7 @@ describe('createSnapConfig with custom plugins', () => {
 		const snapConfig = createSnapConfig(config, templatesStore);
 
 		expect(snapConfig.controllers?.autocomplete).toHaveLength(1);
-		expect(snapConfig.controllers?.autocomplete?.[0]?.config?.settings?.disableSubmit).toBe(false);
+		expect(snapConfig.controllers?.autocomplete?.[0]?.config?.settings?.bind?.submit).toBe(true);
 	});
 
 	it('should attach the search targeters to the tab the url marks as active', () => {

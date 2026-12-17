@@ -306,7 +306,7 @@ describe('TabManagerStore', () => {
 			expect(controllers[1].config.settings?.redirects).toEqual({ merchandising: true, singleResult: false });
 		});
 
-		it('disables redirects on inactive autocomplete tabs', () => {
+		it('leaves autocomplete tab redirects untouched - the submit gate is the only gate', () => {
 			const acTabs: AutocompleteTabConfig[] = [
 				{ id: 'ACProducts', siteId: 'abc123', param: 'prod' },
 				{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
@@ -316,12 +316,13 @@ describe('TabManagerStore', () => {
 
 			const tabManager = new TabManagerStore(acTabs, controllers);
 
+			// setRedirects skips autocomplete, so both keep their configured redirects; only the active tab reaches beforeSubmit
 			expect(controllers[0].config.settings?.redirects).toEqual({ merchandising: true, singleResult: true });
-			expect(controllers[1].config.settings?.redirects).toEqual({ merchandising: false, singleResult: false });
+			expect(controllers[1].config.settings?.redirects).toEqual({ merchandising: true, singleResult: true });
 
 			tabManager.setActive('ACBlog');
 
-			expect(controllers[0].config.settings?.redirects).toEqual({ merchandising: false, singleResult: false });
+			expect(controllers[0].config.settings?.redirects).toEqual({ merchandising: true, singleResult: true });
 			expect(controllers[1].config.settings?.redirects).toEqual({ merchandising: true, singleResult: true });
 		});
 	});
@@ -334,13 +335,13 @@ describe('TabManagerStore', () => {
 
 		it('leaves submit enabled on the active autocomplete tab and disables it everywhere else', () => {
 			const controllers = setupAutocomplete(acTabs);
-			controllers.forEach((controller) => expect(controller.config.settings?.disableSubmit).toBeUndefined());
+			controllers.forEach((controller) => expect(controller.config.settings?.bind?.submit).toBe(true));
 
 			const tabManager = new TabManagerStore(acTabs, controllers);
 
 			expect(tabManager.active?.id).toBe('ACProducts');
-			expect(controllers[0].config.settings?.disableSubmit).toBe(false);
-			expect(controllers[1].config.settings?.disableSubmit).toBe(true);
+			expect(controllers[0].config.settings?.bind?.submit).toBe(true);
+			expect(controllers[1].config.settings?.bind?.submit).toBe(false);
 		});
 
 		it('moves the enabled submit along with the active autocomplete tab', () => {
@@ -349,13 +350,13 @@ describe('TabManagerStore', () => {
 
 			tabManager.setActive('ACBlog');
 
-			expect(controllers[0].config.settings?.disableSubmit).toBe(true);
-			expect(controllers[1].config.settings?.disableSubmit).toBe(false);
+			expect(controllers[0].config.settings?.bind?.submit).toBe(false);
+			expect(controllers[1].config.settings?.bind?.submit).toBe(true);
 
 			tabManager.setActive('ACProducts');
 
-			expect(controllers[0].config.settings?.disableSubmit).toBe(false);
-			expect(controllers[1].config.settings?.disableSubmit).toBe(true);
+			expect(controllers[0].config.settings?.bind?.submit).toBe(true);
+			expect(controllers[1].config.settings?.bind?.submit).toBe(false);
 		});
 
 		it('does not write submit settings on search tabs', () => {
@@ -364,7 +365,7 @@ describe('TabManagerStore', () => {
 
 			tabManager.setActive('Blog');
 
-			controllers.forEach((controller) => expect(controller.config.settings).not.toHaveProperty('disableSubmit'));
+			controllers.forEach((controller) => expect((controller.config.settings as { bind?: { submit?: boolean } })?.bind?.submit).toBeUndefined());
 		});
 	});
 

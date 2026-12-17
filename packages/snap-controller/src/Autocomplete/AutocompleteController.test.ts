@@ -2067,7 +2067,7 @@ describe('Autocomplete Controller', () => {
 		});
 	});
 
-	describe('submitting (settings.disableSubmit, fallbackQuery)', () => {
+	describe('submitting (settings.bind.submit, fallbackQuery)', () => {
 		const originalLocation = window.location;
 		let navigations: string[];
 
@@ -2151,7 +2151,7 @@ describe('Autocomplete Controller', () => {
 		});
 
 		it('leaves a form submit untouched while submit is disabled', async () => {
-			const { controller, form, fireSpy } = await setup({ settings: { disableSubmit: true } });
+			const { controller, form, fireSpy } = await setup({ settings: { bind: { submit: false } } });
 			expect(controller.store.search.correctedQuery?.string).toBe('dress');
 			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
 
@@ -2166,7 +2166,7 @@ describe('Autocomplete Controller', () => {
 		});
 
 		it('leaves Enter with an action untouched while submit is disabled', async () => {
-			const { input, fireSpy } = await setup({ action: '/search', form: false, settings: { disableSubmit: true } });
+			const { input, fireSpy } = await setup({ action: '/search', form: false, settings: { bind: { submit: false } } });
 
 			jest.useFakeTimers();
 			const event = pressEnter(input);
@@ -2181,20 +2181,37 @@ describe('Autocomplete Controller', () => {
 			const { controller, input } = await setup({ action: '/search', form: false });
 
 			jest.useFakeTimers();
-			controller.config.settings!.disableSubmit = true;
+			controller.config.settings!.bind!.submit = false;
 			pressEnter(input);
 			await settle();
 			expect(navigations).toEqual([]);
 
-			controller.config.settings!.disableSubmit = false;
+			controller.config.settings!.bind!.submit = true;
 			pressEnter(input);
 			await settle();
 			expect(navigations).toHaveLength(1);
 			expect(navigations[0]).toContain('fallbackQuery=dress');
 		});
 
+		it('re-reads the setting after the wait and aborts if the tab was switched away mid-submit', async () => {
+			const { controller, form, fireSpy } = await setup();
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			submitForm(form!);
+			// shopper switches tabs while the submit waits - Snap Templates turns submit off on this tab
+			controller.config.settings!.bind!.submit = false;
+			await settle();
+
+			expect(fireSpy).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(submitSpy).not.toHaveBeenCalled();
+			// the fallbackQuery staged for the abandoned submit is dropped
+			expect(form!.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
+		});
+
 		it('keeps searching while submit is disabled', async () => {
-			const { controller } = await setup({ settings: { disableSubmit: true } });
+			const { controller } = await setup({ settings: { bind: { submit: false } } });
 
 			expect(controller.store.loaded).toBe(true);
 			expect(controller.store.results.length).toBeGreaterThan(0);

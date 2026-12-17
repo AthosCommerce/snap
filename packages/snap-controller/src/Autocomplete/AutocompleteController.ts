@@ -526,8 +526,8 @@ export class AutocompleteController extends AbstractController {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
 				if (e.keyCode == KEY_ENTER) {
-					// read on every submit - Snap Templates moves it between autocomplete tabs at runtime
-					if (this.config.settings?.disableSubmit) {
+					// bind.submit is read on every submit, not just at bind() - Snap Templates moves submit to the active autocomplete tab at runtime
+					if (!this.config.settings?.bind?.submit) {
 						return;
 					}
 
@@ -550,6 +550,11 @@ export class AutocompleteController extends AbstractController {
 
 					// wait for input delay
 					await timeout(INPUT_DELAY + 1);
+
+					// re-read after the waits - a tab switch during them may have moved submit to another tab
+					if (!this.config.settings?.bind?.submit) {
+						return;
+					}
 
 					try {
 						await this.eventManager.fire('beforeSubmit', {
@@ -584,8 +589,8 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
-				// read on every submit - Snap Templates moves it between autocomplete tabs at runtime
-				if (this.config.settings?.disableSubmit) {
+				// bind.submit is read on every submit, not just at bind() - Snap Templates moves submit to the active autocomplete tab at runtime
+				if (!this.config.settings?.bind?.submit) {
 					return;
 				}
 
@@ -608,6 +613,13 @@ export class AutocompleteController extends AbstractController {
 
 				// wait for input delay
 				await timeout(INPUT_DELAY + 1);
+
+				// re-read after the waits - a tab switch during them may have moved submit to another tab
+				if (!this.config.settings?.bind?.submit) {
+					// drop the fallbackQuery staged for a submit that is no longer ours
+					form.querySelector(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
+					return;
+				}
 
 				try {
 					await this.eventManager.fire('beforeSubmit', {
@@ -767,10 +779,12 @@ export class AutocompleteController extends AbstractController {
 			let formActionUrl: string | undefined;
 
 			if (this.config.action) {
-				this.config.settings?.bind?.submit && input.addEventListener('keydown', this.handlers.input.enterKey);
+				// listener is always attached; bind.submit is read inside the handler so Snap Templates can toggle submit per active tab at runtime
+				input.addEventListener('keydown', this.handlers.input.enterKey);
 				formActionUrl = this.config.action;
 			} else if (form) {
-				this.config.settings?.bind?.submit && form.addEventListener('submit', this.handlers.input.formSubmit as unknown as EventListener);
+				// listener is always attached; bind.submit is read inside the handler so Snap Templates can toggle submit per active tab at runtime
+				form.addEventListener('submit', this.handlers.input.formSubmit as unknown as EventListener);
 				formActionUrl = form.action || '';
 
 				// serializeForm will include additional form element in our urlManager as globals

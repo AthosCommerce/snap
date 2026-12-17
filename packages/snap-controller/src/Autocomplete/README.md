@@ -23,8 +23,7 @@ The `AutocompleteController` is used when making queries to the API `autocomplet
 | settings.redirects.merchandising | boolean to disable merchandising redirects when ac form is submitted | true |   | 
 | settings.redirects.singleResult | enable redirect to product detail page if search yields 1 result count | false |   |
 | settings.bind.input | boolean to disable binding of the input element (selector) | true |   | 
-| settings.bind.submit | boolean to disable binding of the submit event (form submission of enter key press) | true |   |
-| settings.disableSubmit | boolean to ignore submits (form submission or enter key press) while the submit event stays bound; read on every submit. Snap Templates manages it so that only the active autocomplete tab submits - not meant to be set by hand | false |   |
+| settings.bind.submit | boolean controlling whether Snap handles the submit (form submission or enter key press); read on every submit, so it can be toggled at runtime. Snap Templates manages it so that only the active autocomplete tab submits | true |   |
 | settings.variants.showDisabledSelectionValues | determines if completely out of stock (disabled) options should appear in variant selections | false |   | 
 | settings.variants.realtime.enabled | enable real time variant updates | ➖ |   | 
 | settings.variants.realtime.filters | specify which filters to use to determine which results are updated | ➖ |   | 
@@ -125,7 +124,7 @@ Call the QuickviewManager close method `controller.quickviewManager.close()` to 
 ### beforeSubmit
 - Called with `eventData` = { controller, input }
 - Invoked prior to submission of autocomplete search
-- Not invoked while `settings.disableSubmit` is true
+- Not invoked while `settings.bind.submit` is false
 
 ### track.banner.impression
 - Called with `eventData` = { controller, product, trackEvent } 
