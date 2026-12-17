@@ -464,6 +464,32 @@ describe('Gallery', () => {
 			expect(document.body.className).toBe('siteClass');
 		});
 
+		it('a bodyClassName prop replaces ssGalleryOpen', () => {
+			const rendered = render(<Gallery images={IMAGES} open={true} bodyClassName="customGalleryOpen" />);
+			expect(document.body.className).toBe('siteClass customGalleryOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('a theme override of bodyClassName replaces ssGalleryOpen', () => {
+			const theme: any = { type: 'templates', components: { gallery: { bodyClassName: 'customGalleryOpen' } } };
+			const rendered = render(
+				<ThemeProvider theme={theme}>
+					<Gallery images={IMAGES} open={true} />
+				</ThemeProvider>
+			);
+			expect(document.body.className).toBe('siteClass customGalleryOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds no class when bodyClassName is an empty string', () => {
+			render(<Gallery images={IMAGES} open={true} bodyClassName="" />);
+			expect(document.body.className).toBe('siteClass');
+		});
+
 		it('closing the gallery inside an open modal leaves the modal class in place', () => {
 			const rendered = render(
 				<Modal open={true} bodyClassName="ssQuickviewOpen">

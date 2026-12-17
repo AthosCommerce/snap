@@ -49,6 +49,7 @@ export const Slideout = observer((properties: SlideoutProps) => {
 		width: '300px',
 		overlayColor: 'rgba(0,0,0,0.8)',
 		transitionSpeed: '0.25s',
+		bodyClassName: 'ssSlideoutOpen',
 		treePath: globalTreePath,
 		rerender: true,
 	};

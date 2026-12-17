@@ -443,5 +443,29 @@ describe('Slideout Component', () => {
 			rendered.unmount();
 			expect(document.body.className).toBe('siteClass');
 		});
+
+		it('adds the default ssSlideoutOpen class without the prop', () => {
+			const rendered = render(<Slideout active={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Slideout active={true} />);
+			expect(document.body.className).toBe('siteClass ssSlideoutOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds every class when the prop holds several', () => {
+			const rendered = render(<Slideout active={true} bodyClassName="ssTestOpen ssOtherOpen" />);
+			expect(document.body.className).toBe('siteClass ssTestOpen ssOtherOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds no class when the prop is an empty string', () => {
+			render(<Slideout active={true} bodyClassName="" />);
+			expect(document.body.className).toBe('siteClass');
+		});
 	});
 });

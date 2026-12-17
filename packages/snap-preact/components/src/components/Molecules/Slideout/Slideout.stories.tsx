@@ -134,12 +134,13 @@ export default {
 			control: { type: 'text' },
 		},
 		bodyClassName: {
-			description: 'Single class name added to the body element while the slideout is open and shown at the current width',
+			description: 'Class name(s) added to the body element while the slideout is open and shown at the current width',
 			table: {
 				category: 'Templates Legal',
 				type: {
 					summary: 'string',
 				},
+				defaultValue: { summary: 'ssSlideoutOpen' },
 			},
 			control: { type: 'text' },
 		},

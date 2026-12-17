@@ -114,10 +114,11 @@ export const Gallery = observer((properties: GalleryProps) => {
 		zoomMax: 4,
 		zoomStep: 0.5,
 		swipeThreshold: 40,
+		bodyClassName: 'ssGalleryOpen',
 	};
 
 	const props = mergeProps('gallery', globalTheme, defaultProps, properties);
-	const { images, open, startIndex, onClose, alt, className, internalClassName } = props;
+	const { images, open, startIndex, onClose, alt, bodyClassName, className, internalClassName } = props;
 	const zoomMin = props.zoomMin!;
 	const zoomMax = props.zoomMax!;
 	const zoomStep = props.zoomStep!;
@@ -245,7 +246,7 @@ export const Gallery = observer((properties: GalleryProps) => {
 		wasOpenRef.current = isOpenNow;
 	});
 
-	useBodyClass('ssGalleryOpen', Boolean(open && count > 0));
+	useBodyClass(bodyClassName, Boolean(open && count > 0));
 
 	const { overrideElement, shouldRenderDefault } = useCustomComponentOverride('gallery', props);
 
@@ -438,6 +439,7 @@ export type GalleryTemplatesLegalProps = {
 	zoomMax?: number;
 	zoomStep?: number;
 	swipeThreshold?: number;
+	bodyClassName?: string;
 };
 
 export interface GalleryLang {

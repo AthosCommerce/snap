@@ -140,12 +140,19 @@ The `buttonSelector` prop specifies a selector of an element to query for, to li
 ```
 
 ### bodyClassName
-The `bodyClassName` prop specifies a class to add to the page's `body` element while the slideout is open and shown at the current screen width (see `displayAt`). It takes a single class name, without spaces. It is removed when the slideout closes, is hidden by `displayAt`, or unmounts, and other classes on `body` are left alone. If several open components use the same class, it stays until the last one closes. See [Body Classes](https://github.com/athoscommerce/snap/blob/main/docs/REFERENCE_BODY_CLASSES.md) for the classes Snap sets.
+The `bodyClassName` prop specifies the class added to the page's `body` element while the slideout is open and shown at the current screen width (see `displayAt`). It is removed when the slideout closes, is hidden by `displayAt`, or unmounts. Site CSS can use it to react to the open slideout. Defaults to `ssSlideoutOpen`. Like `className`, it can hold several class names separated by spaces. Other classes on `body` are left alone, and a class that was already on `body` stays there. If several open components use the same class, it stays until the last one closes. Pass an empty string to add no class.
 
 ```tsx
 <Slideout buttonContent={'click me'} bodyClassName={'mySlideoutOpen'}>
 	<div>slideout content</div>
 </Slideout>
+```
+
+```css
+/* keep the site's sticky header below the open slideout */
+body.mySlideoutOpen .site-header {
+	z-index: 1;
+}
 ```
 
 ### Events

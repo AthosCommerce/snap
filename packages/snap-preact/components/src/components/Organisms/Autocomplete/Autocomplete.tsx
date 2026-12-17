@@ -210,6 +210,7 @@ export const Autocomplete = observer((properties: AutocompleteProps) => {
 		contentTitle: '',
 		width: '100%',
 		seeMoreButtonIcon: 'angle-right',
+		bodyClassName: 'ssAutocompleteOpen',
 		treePath: globalTreePath,
 	};
 
@@ -364,6 +365,7 @@ export const Autocomplete = observer((properties: AutocompleteProps) => {
 		disableStyles,
 		className,
 		internalClassName,
+		bodyClassName,
 		controller,
 		treePath,
 	} = props;
@@ -435,7 +437,7 @@ export const Autocomplete = observer((properties: AutocompleteProps) => {
 		Boolean(input === state.focusedInput) &&
 		(terms.length > 0 || trending?.length > 0 || history?.length > 0 || (state.input && controller.store.loaded));
 
-	useBodyClass('ssAutocompleteOpen', Boolean(visible));
+	useBodyClass(bodyClassName, Boolean(visible));
 
 	const trendingActive = trending?.filter((term) => term.active).pop();
 	const historyActive = history?.filter((term) => term.active).pop();
@@ -910,6 +912,7 @@ export type AutocompleteTemplatesLegalProps = {
 	noResultsSlot?: JSX.Element | JSX.Element[];
 	linkSlot?: JSX.Element | JSX.Element[];
 	width?: string;
+	bodyClassName?: string;
 	onFacetOptionClick?: (e: React.MouseEvent<Element, MouseEvent>) => void;
 	onTermClick?: (e: React.MouseEvent<Element, MouseEvent>) => void;
 	templates?: {

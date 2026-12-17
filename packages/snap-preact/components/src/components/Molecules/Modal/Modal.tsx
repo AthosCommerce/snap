@@ -53,6 +53,7 @@ export const Modal = observer((properties: ModalProps) => {
 		disableA11y: false,
 		lockScroll: true,
 		overlayColor: 'rgba(0,0,0,0.8)',
+		bodyClassName: 'ssModalOpen',
 		treePath: globalTreePath,
 	};
 

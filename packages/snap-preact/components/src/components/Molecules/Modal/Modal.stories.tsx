@@ -94,12 +94,13 @@ export default {
 			control: { type: 'boolean' },
 		},
 		bodyClassName: {
-			description: 'Single class name added to the body element while the modal is open',
+			description: 'Class name(s) added to the body element while the modal is open',
 			table: {
 				category: 'Templates Legal',
 				type: {
 					summary: 'string',
 				},
+				defaultValue: { summary: 'ssModalOpen' },
 			},
 			control: { type: 'text' },
 		},

@@ -227,6 +227,12 @@ The `templates` prop configures recommendations that render in the content area 
 <AutocompleteModal controller={controller} input={'#searchInput'} templates={{ recommendation: { enabled: true, component: 'Recommendation', config: { tag: 'no-results' } } }} />
 ```
 
+## Body Class
+
+While it is open, `AutocompleteModal` adds the `ssAutocompleteOpen` class to the page's `body` element, and removes it on close. Site CSS can use it to react, for example `body.ssAutocompleteOpen .site-header { z-index: 1; }`.
+
+The class is the `bodyClassName` of the `Modal` this component renders. See the [Modal readme](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Modal/readme.md) for how the class behaves and how to change it.
+
 ## Lang
 
 The `lang` prop is forwarded to `AutocompleteLayout` and allows you to override its translatable text strings. All lang entries support a `value` (static string or function) and `attributes` (e.g. `aria-label`).
