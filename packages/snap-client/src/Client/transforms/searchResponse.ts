@@ -30,7 +30,9 @@ const CORE_FIELDS = [
 	'url',
 	'addToCartUrl',
 	'parentId',
+	'groupId',
 	'parentImageUrl',
+	'matchedImageUrl',
 	'price',
 	'msrp',
 	'imageUrl',
@@ -45,6 +47,9 @@ const CORE_FIELDS = [
 	'popularity',
 	'caption',
 ];
+
+// core fields that are also kept in attributes, for integrations that read them from there
+const CORE_FIELDS_KEPT_IN_ATTRIBUTES = ['groupId', 'matchedImageUrl'];
 
 type SortingOption = {
 	field: string;
@@ -68,7 +73,9 @@ type RawResult = {
 	msrp?: string;
 	name: string;
 	parentId: string;
+	groupId?: string;
 	parentImageUrl: string;
+	matchedImageUrl?: string;
 	price: string;
 	product_type?: string[];
 	product_type_unigram?: string;
@@ -236,7 +243,7 @@ transformSearchResponse.result = (rawResult: RawResult, response: SearchResponse
 		coreFieldValues.available = false;
 	}
 	const attributes = Object.keys(rawResult)
-		.filter((k) => CORE_FIELDS.indexOf(k) == -1)
+		.filter((k) => CORE_FIELDS.indexOf(k) == -1 || CORE_FIELDS_KEPT_IN_ATTRIBUTES.indexOf(k) != -1)
 		// remove 'badges' from attributes - but only if it is an object
 		.filter((k) => !(k == 'badges' && Array.isArray(rawResult[k]) && typeof rawResult[k]?.[0] == 'object'))
 		.filter((k) => !(k == 'variants'))

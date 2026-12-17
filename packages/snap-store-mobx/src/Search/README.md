@@ -397,6 +397,8 @@ Product attributes object. Will contain all attributes that have been indexed an
 }
 ```
 
+`groupId` and `matchedImageUrl` are core fields (see `mappings.core` below). They are also still present in `attributes` with the same values, so existing code that reads them from there keeps working. Reading them from `attributes` is deprecated; use `mappings.core.groupId` and `mappings.core.matchedImageUrl` instead.
+
 ### `mappings.core` property
 Only applicable to results with `type` of `product`
 
@@ -417,6 +419,15 @@ Core product attributes object
 	}
 },
 ```
+
+Other core fields are included when the API response has them. Among them:
+
+| Field | Description |
+|---|---|
+| `parentId` | Parent product ID of the result. |
+| `groupId` | Opaque group identifier. Results that share it belong to the same group, as determined by the site's grouping configuration. Don't parse it. |
+| `matchedImageUrl` | The image matched for the request: the matched variant's image, otherwise the parent product image, otherwise the result's image. |
+| `parentImageUrl` | Parent product image URL. |
 
 `result.mask` provides a way to temporarily modify result data without changing the underlying store data. This can be used in combination with the `result.display` for simple UI effects like showing alternate product images on hover, or more complex interactions like updating displayed prices when selecting different product variants.
 
