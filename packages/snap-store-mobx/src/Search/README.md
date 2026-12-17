@@ -425,9 +425,9 @@ Other core fields are included when the API response has them. Among them:
 | Field | Description |
 |---|---|
 | `parentId` | Parent product ID of the result. |
-| `groupId` | The identifier results are grouped by. Equal to `parentId`, or `<parentId>::<option value>` when results are grouped by a variant option. |
+| `groupId` | Opaque group identifier. Results that share it belong to the same group, as determined by the site's grouping configuration. Don't parse it. |
 | `matchedImageUrl` | The image matched for the request: the matched variant's image, otherwise the parent product image, otherwise the result's image. |
-| `parentImageUrl` | Parent product image URL. Deprecated, use `matchedImageUrl`. |
+| `parentImageUrl` | Parent product image URL. |
 
 `result.mask` provides a way to temporarily modify result data without changing the underlying store data. This can be used in combination with the `result.display` for simple UI effects like showing alternate product images on hover, or more complex interactions like updating displayed prices when selecting different product variants.
 
