@@ -128,6 +128,94 @@ describe('OverlayResult Component', () => {
 		expect(imageElement).toHaveAttribute('src', FALLBACK_IMAGE_URL);
 	});
 
+	it('renders the matched image when the result has no image of its own', () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		delete core.imageUrl;
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+
+		const rendered = render(<OverlayResult result={results[0] as Product} />);
+		const imageElement = rendered.container.querySelector('.ss__overlay-result .ss__overlay-result__image-wrapper .ss__image img');
+		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
+	});
+
+	it('renders the matched image when the result also has its own image', () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		core.imageUrl = 'https://example.com/own.jpg';
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+
+		const rendered = render(<OverlayResult result={results[0] as Product} />);
+		const imageElement = rendered.container.querySelector('.ss__overlay-result .ss__overlay-result__image-wrapper .ss__image img');
+		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
+	});
+
+	it("renders the active variant's image instead of the matched image", async () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const result = response.search.results[0];
+		result.mappings.core.imageUrl = 'https://example.com/own.jpg';
+		result.mappings.core.matchedImageUrl = 'https://example.com/matched.jpg';
+		result.variants = {
+			data: [
+				{
+					mappings: { core: { uid: 'variant-1', available: true, imageUrl: 'https://example.com/variant.jpg' } },
+					badges: [],
+					options: { color: { value: 'blue' } },
+				},
+			],
+			optionConfig: { color: { id: 123 } },
+		};
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+		const product = results[0] as Product;
+
+		const rendered = render(<OverlayResult result={product} />);
+		const imageSelector = '.ss__overlay-result .ss__overlay-result__image-wrapper .ss__image img';
+		expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/matched.jpg');
+
+		product.variants!.setActive(product.variants!.data[0]);
+
+		await waitFor(() => {
+			expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/variant.jpg');
+		});
+	});
+
+	it('renders an image set through the result mask instead of the matched image', async () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		core.imageUrl = 'https://example.com/own.jpg';
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+		const product = results[0] as Product;
+
+		const rendered = render(<OverlayResult result={product} />);
+		const imageSelector = '.ss__overlay-result .ss__overlay-result__image-wrapper .ss__image img';
+		expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/matched.jpg');
+
+		product.mask.merge({ mappings: { core: { imageUrl: 'https://example.com/mask.jpg' } } });
+
+		await waitFor(() => {
+			expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/mask.jpg');
+		});
+	});
+
 	it('can truncate the title', () => {
 		const args = {
 			result: mockResults[1] as Product,
