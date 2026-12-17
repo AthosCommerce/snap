@@ -181,6 +181,9 @@ export const OverlayResult = observer((properties: OverlayResultProps) => {
 	}
 
 	const core = result?.display?.mappings.core || result?.mappings?.core;
+	// the image matched for the request comes first, unless a variant is active or a mask has replaced the image
+	const showsOwnImage = !result?.variants?.active && core?.imageUrl === result?.mappings?.core?.imageUrl;
+	const matchedImageUrl = showsOwnImage && core && 'matchedImageUrl' in core && typeof core.matchedImageUrl == 'string' ? core.matchedImageUrl : '';
 
 	const [addedToCart, setAddedToCart] = useState(false);
 
@@ -234,7 +237,7 @@ export const OverlayResult = observer((properties: OverlayResultProps) => {
 			// default props
 			internalClassName: 'ss__overlay-result__image',
 			alt: core?.name || '',
-			src: core?.imageUrl || '',
+			src: matchedImageUrl || core?.imageUrl || '',
 			// inherited props
 			...defined({
 				disableStyles,

@@ -158,6 +158,8 @@ The `fallback` prop will be passed to the `<Image />` sub-component. If the prim
 <OverlayResult result={controller.store.results[0]} fallback={'https://www.example.com/imgs/placeholder.jpg'} />
 ```
 
+The image is `result.mappings.core.matchedImageUrl` when the API returns one, otherwise `result.mappings.core.imageUrl`. An active variant's image, or an image set through `result.mask`, is shown instead of the matched image. The `fallback` image is shown when none is set.
+
 ### truncateTitle
 The `truncateTitle` prop utililizes the truncate filter from the snap-toolbox to allow you truncate the product title at a certain character length, and optionally append an additional string such as "..."
 
