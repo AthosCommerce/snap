@@ -2,7 +2,7 @@
 
 Applies to `src/components/**` and `src/themes/**`. The root `AGENTS.md` standards apply as well.
 
-This file lives outside `src/` on purpose: `docs/generateFeed.js` publishes every `.md` file under `src/` to the public docs feed. Don't add markdown under `src/` other than component `readme.md` files.
+This file lives outside `src/` on purpose: `docs/generateFeed.js` publishes every `.md` file under `src/` that sits next to a story (`*.stories.*`) or `.mdx` file to the public docs feed. Don't add markdown under `src/` other than component `readme.md` files.
 
 ## Anatomy
 
@@ -11,7 +11,13 @@ Model a new component on an existing one of the same kind (e.g. `src/components/
 - **Props:** `mergeProps('name', globalTheme, defaultProps, properties)`. Defaults go in `defaultProps`, not in scattered `||` fallbacks.
 - **Styles:** `const styling = mergeStyles(props, defaultStyles)`, spread as `{...styling}` on the root element. `styling` already carries the consumer's `style`, `styleScript` and theme styles, plus `ss-name` and `ss-path`. Never set `style` or `css` on the root element after the spread (it overrides consumer styles), and don't pass non-prop values into `mergeStyles`.
 - **Sub-components:** build a `subProps` object with an `internalClassName`, inherited values wrapped in `defined({ ... })`, `theme: props.theme` and `treePath`. Children add themselves to the tree path; don't append to it manually.
-- **Registration:** register prop types (`XProps`, `XTemplatesLegalProps`) in `src/providers/themeComponents.ts`. Components usable in Snap Templates are also registered in `packages/snap-preact/src/Templates/Stores/LibraryStore.ts`. Don't register twice, or re-export something already exported elsewhere.
+- **Registration:** don't register twice, or re-export something already exported elsewhere. A new component touches:
+  - `src/index.ts`: the export.
+  - `src/providers/themeComponents.ts`: prop types (`XProps`, `XTemplatesLegalProps`) in the four mapped-type blocks (`ThemeComponents`, `ThemeComponentsRestrictedNamedProps`, `ThemeComponentsRestrictedWithCustomComponentNamed`, `ThemeComponentTemplateOverrides`), plus `ALL_CUSTOM_COMPONENT_TYPES` and `ComponentTypePropsMap`.
+  - `src/providers/langComponents.ts`, if it has a `lang` prop, and the translations in `packages/snap-preact/src/Templates/Stores/library/languages/*.ts`.
+  - Each theme that styles it: `src/themes/<theme>/components/<tier>/x.ts` and that tier's `index.ts`.
+  - If usable in Snap Templates, `packages/snap-preact/src/Templates/Stores/LibraryStore.ts` (the `LibraryImports.component` type, the `components` field type, and both initializers; a top-level Templates component such as `OverlayResult` gets an async importer there and a re-export in `library/components/`) and the default components map in `LibraryStore.test.ts`.
+  - `docs-sitemap.json`, regenerated with `npm run build:sitemap`.
 
 ## Default styles are minimal
 

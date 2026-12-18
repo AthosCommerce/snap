@@ -15,7 +15,7 @@ TypeScript 7.0 native compiler (strict), Preact 10, MobX 6, Emotion CSS-in-JS, L
 | Install         | `npm ci`                   | Always use `ci`, not `install` — lockfile is source of truth                                            |
 | Build for dev   | `npm run build`            | Fast ESM-only library build for local development; skips CJS and demo production bundles                |
 | Build all       | `npm run build:prod`       | Full ESM+CJS package and demo production build used by CI and releases                                  |
-| Test all        | `npm run test`             | Full suite: Jest, then `npm run build`, then both Cypress suites. Stops at the first failure             |
+| Test all        | `npm run test`             | Full suite: test typecheck, Jest, `npm run build`, then both Cypress suites. Stops at the first failure  |
 | Test (Jest)     | `npm run test:core`        | Jest only (`bail: true`); needs no build. Coverage is opt-in via `npm run test:coverage`                 |
 | Typecheck tests | `npm run typecheck:tests`  | Only type gate for `*.test.ts(x)` — Jest is transpile-only and build/lint both exclude test files        |
 | E2E all         | `npm run test:e2e`         | Component Cypress then demo Cypress (in that order); needs `npm run build` first                         |
@@ -67,8 +67,8 @@ Every demo deploy goes through `.github/workflows/scripts/deployDemo.sh <name>`,
 ```
 snap-preact          ← top-level SDK, Preact components, themes, Storybook
 ├── snap-controller  ← Search, Autocomplete, Finder, Recommendation controllers
-├── snap-client      ← API client (Search, Meta, Recommend, Suggest endpoints)
-├── snap-store-mobx  ← MobX stores for all controller types + Cart, Storage
+├── snap-client      ← API client (Search, Meta, Recommend, Suggest, Products endpoints)
+├── snap-store-mobx  ← MobX stores for all controller types + Cart; re-exports snap-toolbox's StorageStore
 ├── snap-tracker     ← Analytics via @athoscommerce/beacon
 ├── snap-url-manager ← URL state with Translators + Linkers
 ├── snap-event-manager
@@ -102,7 +102,7 @@ snapps/              ← gitignored; local co-development area
 - **`@ts-ignore` requires a description** (`ban-ts-comment` with `allow-with-description`).
 - **Unused vars**: Error, but `h`, `jsx`, and names made only of underscores (`_`, `__`) are allowed (`varsIgnorePattern: "^(h|jsx|_+)$"`). Use those to discard destructured props, as components do with `style: _`.
 - **No debugger statements** (`no-debugger: error`).
-- **Preact, not React**: JSX pragma is `h`. React is aliased to Preact in bundler configs. Do not import from `react` — hooks come from `preact/hooks`.
+- **Preact, not React**: TSX (snap-preact and snap-preact-demo) compiles with the automatic runtime — `"jsx": "react-jsx"` with `"jsxImportSource": "@emotion/react"` — so the `h` that components still import is unused. `react` resolves to `preact/compat` through the webpack and Jest aliases, and in Storybook through the preact-vite preset. Do not import from `react` — hooks come from `preact/hooks`.
 - **Test files are excluded from lint and build** (see `tsconfig.json` excludes and `eslint.config.cjs` `ignores`), so `npm run typecheck:tests` is the only thing that type-checks them.
 
 ## Standards
@@ -171,10 +171,10 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 
 ## Testing
 
-- Jest 29 with ts-jest (transpile-only via `isolatedModules`), jsdom environment except `snap-event-manager`, which uses `node`. Config at `jest.config.json` + `jest.base.config.json`.
+- Jest 29 with ts-jest (transpile-only via `isolatedModules`), jsdom environment by default. `node` is used by `snap-event-manager` and the `snap-preact/eslint` tests (project-level `testEnvironment`), and by `snap-client`'s `integration.node.test.ts` (per-file `@jest-environment` docblock). Config at `jest.config.json` + `jest.base.config.json`.
 - Tests live in `src/` alongside source as `*.test.ts` / `*.test.tsx`.
 - Root Jest uses `bail: true` to stop on the first failure and `silent: true` to reduce test output verbosity.
-- `npm run test` is the humans' full-suite entry point: Jest, then `npm run build`, then both Cypress suites, `&&`-chained so it stops at the first failure. **CI does not use it** — the workflow calls `test:core` and `test:e2e` as separate steps so it can interleave lint and typecheck between them and run its own `build:prod` (needed for the S3 deploy).
+- `npm run test` is the humans' full-suite entry point: `typecheck:tests`, Jest, `npm run build`, then both Cypress suites, `&&`-chained so it stops at the first failure. **CI does not use it** — the workflow calls `test:core` and `test:e2e` as separate steps so it can interleave lint and typecheck between them and run its own `build:prod` (needed for the S3 deploy).
 - The e2e step only needs `npm run build` (fast, ESM-only), not `build:prod`. Verified: component Cypress passes against an ESM-only `dist`, and the demo E2E runs off the webpack dev server rather than the demo's production bundles. `build:prod` is only required for publishing and the CI preview deploy.
 - **Both Cypress suites need `packages/*/dist`** (component specs import `@athoscommerce/*`, and the component webpack config has no source aliases, unlike Jest). They deliberately share one CI job so a single build serves both; splitting them would mean either building twice or plumbing artifacts. The cheaper component suite runs first, so a failure there skips the demo suite and its dev-server boot.
 - Demo Cypress needs the dev server running (`start-server-and-test` handles this automatically). To iterate quickly, start it once (`npm run dev` in `snap-preact-demo`, wait for `https://localhost:2222`) and then run `npx cypress run --project tests` directly.
@@ -190,12 +190,12 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 
 ## Gotchas
 
-- **Jest needs no build; Cypress does.** `jest.base.config.json` maps `@athoscommerce/*` to each package's `src/`, so `npm run test:core` and `npm run typecheck:tests` run from a clean tree. Only the Cypress suites (`npm run test:e2e`) need a build, and `npm run build` is enough — see the note above. If you add a new workspace package or sub-export, add it to that `moduleNameMapper` *and* to `paths` in `tsconfig.test.json`, or its imports will fall back to `dist/` and reintroduce the stale-build hazard.
+- **Jest needs no build; Cypress does.** `jest.base.config.json` maps `@athoscommerce/*` to each package's `src/`, so `npm run test:core` and `npm run typecheck:tests` run from a clean tree. Only the Cypress suites (`npm run test:e2e`) need a build, and `npm run build` is enough — see the note above. A new workspace package or sub-export imported by tests always needs a `paths` entry in `tsconfig.test.json`. It also needs a `moduleNameMapper` entry when its `package.json` points at `dist/` (every published package), or Jest loads the build output and reintroduces the stale-build hazard. `snap-shared` is only in `paths`: it has no `main` and an `index.ts` at its root, so Jest reaches source through the workspace symlink.
 - **Jest is transpile-only** (`isolatedModules`), so it will not fail on type errors. `npm run typecheck:tests` is the only type gate for test files — the build's `tsconfig.json` `exclude` and `eslint.config.cjs` `ignores` both skip `*.test.ts(x)`. `tsconfig.test.json` must also include the ambient `*.d.ts` shims (`is-plain-object`, `css.escape`), which package builds get free via `include: ["src"]`; omitting them yields spurious `TS7016`.
 - **`testTimeout` is a global-only Jest option** — setting it in a project config (`packages/*/jest.config.js`) is silently ignored and emits an "Unknown option" warning. Suites needing more than the 5s default call `jest.setTimeout()` in-file; do not "clean those up" as redundant.
 - **A fresh git worktree has no `node_modules` and no `dist`** — run `npm ci` (and `npm run build` before Cypress) before anything else. Until you do, `npx tsc` falls through to whatever compiler is installed globally and reports confusing, unrelated config errors. The toolchain is two aliased packages — `@typescript/native` (`typescript@7.0.2`, the compiler `tsc` resolves to) and `typescript` (`@typescript/typescript6@6.0.2`, the compatibility API for ESLint/Jest/TypeDoc) — so only the local install matches `tsconfig.json`.
 - `git stash` is repository-global, not per-worktree — `git stash list` and `git stash pop` operate on shared refs across every worktree. With several worktrees checked out, prefer committing over stashing.
 - Lerna `packages` config only includes `packages/*`, but npm `workspaces` also includes `packages/snapps/*`.
-- `snap-preact` has sub-exports (`/components`, `/toolbox`) defined in its `exports` field — these are separate TypeScript compilation roots under `components/` and `toolbox/`.
+- `snap-preact` has sub-exports defined in its `exports` field. `/components` and `/toolbox` are separate TypeScript compilation roots under `components/` and `toolbox/`; `/webpack` (`webpack/index.js`) and `/eslintplugin` (`eslint/src/index.cjs`) are plain JS served as-is.
 - Preact is pinned to `10.28.4` via root `overrides` in `package.json`.
 - Legacy SearchSpring references remain in some configs (prettier package, browserslist config, stale bot). The brand is now Athos Commerce.

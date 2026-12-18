@@ -778,7 +778,7 @@ export class Snap {
 								}
 							};
 
-							// keep in sync with SearchController.ts:156 (page may be a string, e.g. page = "404")
+							// keep in sync with the `context.page` check in the SearchController constructor (page may be a string, e.g. page = "404")
 							const pageContext = this.context.page;
 							const contextPageType = typeof pageContext === 'object' ? pageContext?.type : '';
 							const isPlp = ['search', 'category'].includes(contextPageType);
