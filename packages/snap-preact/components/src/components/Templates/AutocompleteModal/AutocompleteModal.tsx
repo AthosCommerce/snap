@@ -154,6 +154,7 @@ export const AutocompleteModal = observer((properties: AutocompleteModalProps) =
 		modal: {
 			// default props
 			internalClassName: 'ss__autocomplete-modal__modal',
+			bodyClassName: 'ssAutocompleteOpen',
 			buttonSelector: buttonSelector,
 			onOverlayClick: reset,
 			overlayColor: overlayColor,

@@ -261,4 +261,94 @@ describe('QuickviewSlideout', () => {
 			expect(quickviewManager.track.product.clickThrough).not.toHaveBeenCalled();
 		});
 	});
+
+	describe('ssQuickviewOpen body class', () => {
+		beforeEach(() => {
+			// jsdom has no matchMedia; without it the Slideout is never visible
+			Object.defineProperty(window, 'matchMedia', {
+				writable: true,
+				value: jest.fn().mockImplementation((query) => ({ matches: true, media: query, addListener: jest.fn(), removeListener: jest.fn() })),
+			});
+		});
+
+		// an observable store whose close() really closes it, as QuickviewManager's does
+		const makeLiveQuickviewManager = () => {
+			const { quickviewManager } = makeQuickviewManager();
+			quickviewManager.store = observable({ isOpen: false, product: storeProduct, loading: false });
+			quickviewManager.close = jest.fn(() => runInAction(() => (quickviewManager.store.isOpen = false)));
+			return quickviewManager;
+		};
+		const setOpen = async (quickviewManager: any, isOpen: boolean) => {
+			await act(async () => {
+				runInAction(() => (quickviewManager.store.isOpen = isOpen));
+			});
+		};
+
+		afterEach(() => {
+			document.body.className = '';
+			delete (window as any).matchMedia;
+		});
+
+		it('adds the class while open and removes it when the overlay is clicked', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewSlideout quickviewManager={quickviewManager} />);
+			expect(document.body.className).toBe('siteClass');
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.click(rendered.container.querySelector('.ss__slideout__overlay')!);
+			});
+			expect(quickviewManager.close).toHaveBeenCalledTimes(1);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class when Escape closes it and on unmount', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewSlideout quickviewManager={quickviewManager} />);
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.body.className).toBe('siteClass');
+
+			await setOpen(quickviewManager, true);
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('closing the gallery inside the quickview leaves ssQuickviewOpen in place', async () => {
+			document.body.className = 'siteClass';
+			const quickviewManager = makeLiveQuickviewManager();
+			const rendered = render(<QuickviewSlideout quickviewManager={quickviewManager} />);
+			await setOpen(quickviewManager, true);
+
+			await act(async () => {
+				fireEvent.click(document.querySelector('.ss__quickview__slideshow .ss__slideshow__slide')!);
+			});
+			expect(document.querySelector('.ss__gallery')).not.toBeNull();
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen ssGalleryOpen');
+
+			// Escape closes only the gallery, which is layered on top
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.querySelector('.ss__gallery')).toBeNull();
+			expect(quickviewManager.close).not.toHaveBeenCalled();
+			expect(document.body.className).toBe('siteClass ssQuickviewOpen');
+
+			await act(async () => {
+				fireEvent.keyDown(window, { key: 'Escape' });
+			});
+			expect(document.body.className).toBe('siteClass');
+		});
+	});
 });

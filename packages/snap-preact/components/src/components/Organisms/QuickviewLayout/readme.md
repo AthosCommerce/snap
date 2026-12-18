@@ -125,6 +125,8 @@ Generic click tracking is disabled inside the quickview (`track: { click: false 
 
 `QuickviewSlideout` keeps the same z-index ladder and syncs an overlay dismiss back to `quickviewManager.close()` via the `Slideout`'s `onChange` callback, so `store.isOpen` stays the single source of truth.
 
+While the quickview is open, `QuickviewModal` and `QuickviewSlideout` add the `ssQuickviewOpen` class to the page's `body` element, and remove it on close. Site CSS can use it to react, for example `body.ssQuickviewOpen .site-header { z-index: 1; }`. The class is the `bodyClassName` of the [Modal](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Modal/readme.md) or [Slideout](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Slideout/readme.md) the container renders. The fullscreen gallery adds `ssGalleryOpen` as well while it is open, through the [Gallery](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Gallery/readme.md) `bodyClassName` prop.
+
 ## Accessibility
 
 - The content is a dialog (`role="dialog"`, `aria-modal="true"`, `aria-label` via `lang.quickview`) with a `useA11y` focus trap (same pattern as `AutocompleteModal`/`AutocompleteSlideout`): `Tab`/`Shift+Tab` cycle within the content, and `Escape` fires the trap's callback.

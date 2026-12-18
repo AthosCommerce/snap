@@ -9,7 +9,7 @@ import deepmerge from 'deepmerge';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
 import { ComponentProps, StyleScript } from '../../../types';
 import { mergeProps, mergeStyles, defined } from '../../../utilities';
-import { Lang, useA11y, useLang, useCustomComponentOverride } from '../../../hooks';
+import { Lang, useA11y, useBodyClass, useLang, useCustomComponentOverride } from '../../../hooks';
 import { Button } from '../../Atoms/Button';
 import { Image } from '../../Atoms/Image';
 
@@ -114,10 +114,11 @@ export const Gallery = observer((properties: GalleryProps) => {
 		zoomMax: 4,
 		zoomStep: 0.5,
 		swipeThreshold: 40,
+		bodyClassName: 'ssGalleryOpen',
 	};
 
 	const props = mergeProps('gallery', globalTheme, defaultProps, properties);
-	const { images, open, startIndex, onClose, alt, className, internalClassName } = props;
+	const { images, open, startIndex, onClose, alt, bodyClassName, className, internalClassName } = props;
 	const zoomMin = props.zoomMin!;
 	const zoomMax = props.zoomMax!;
 	const zoomStep = props.zoomStep!;
@@ -250,6 +251,9 @@ export const Gallery = observer((properties: GalleryProps) => {
 	if (!shouldRenderDefault) {
 		return overrideElement;
 	}
+
+	// after the override return, like Modal, Slideout and Autocomplete: a replaced gallery adds no class
+	useBodyClass(bodyClassName, Boolean(open && count > 0));
 
 	const styling = mergeStyles<GalleryProps>(props, defaultStyles);
 
@@ -436,6 +440,7 @@ export type GalleryTemplatesLegalProps = {
 	zoomMax?: number;
 	zoomStep?: number;
 	swipeThreshold?: number;
+	bodyClassName?: string;
 };
 
 export interface GalleryLang {

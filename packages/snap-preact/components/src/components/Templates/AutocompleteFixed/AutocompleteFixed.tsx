@@ -159,6 +159,7 @@ export const AutocompleteFixed = observer((properties: AutocompleteFixedProps) =
 		modal: {
 			// default props
 			internalClassName: 'ss__autocomplete-fixed__modal',
+			bodyClassName: 'ssAutocompleteOpen',
 			buttonSelector: buttonSelector,
 			lockScroll: false,
 			onOverlayClick: reset,

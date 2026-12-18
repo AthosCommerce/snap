@@ -1335,4 +1335,65 @@ describe('Autocomplete Component', () => {
 			});
 		});
 	});
+
+	it('adds ssAutocompleteOpen to body while visible and removes it when Escape closes it or on unmount', async () => {
+		document.body.className = 'siteClass';
+		const controller = createAutocompleteController({ client: clientConfig, controller: acConfig }, { client: mockClient });
+		await controller.bind();
+
+		const rendered = render(<Autocomplete controller={controller} input={controller.config.selector} />, { container });
+		expect(document.body.className).toBe('siteClass');
+
+		const input = document.querySelector('.athos-ac') as HTMLInputElement;
+		input.focus();
+
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__autocomplete')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass ssAutocompleteOpen');
+		});
+
+		input.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 27, bubbles: true }));
+
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__autocomplete')).not.toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		input.focus();
+		await waitFor(() => expect(document.body.className).toBe('siteClass ssAutocompleteOpen'));
+
+		rendered.unmount();
+		expect(document.body.className).toBe('siteClass');
+		document.body.className = '';
+	});
+
+	it('a bodyClassName prop replaces ssAutocompleteOpen, and an empty string adds no class', async () => {
+		document.body.className = 'siteClass';
+		try {
+			const controller = createAutocompleteController({ client: clientConfig, controller: acConfig }, { client: mockClient });
+			await controller.bind();
+
+			const rendered = render(<Autocomplete controller={controller} input={controller.config.selector} bodyClassName="customAcOpen" />, {
+				container,
+			});
+			expect(document.body.className).toBe('siteClass');
+
+			const input = document.querySelector('.athos-ac') as HTMLInputElement;
+			input.focus();
+
+			await waitFor(() => {
+				expect(rendered.container.querySelector('.ss__autocomplete')).toBeInTheDocument();
+				expect(document.body.className).toBe('siteClass customAcOpen');
+			});
+
+			rendered.rerender(<Autocomplete controller={controller} input={controller.config.selector} bodyClassName="" />);
+			expect(rendered.container.querySelector('.ss__autocomplete')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		} finally {
+			document.body.className = '';
+		}
+	});
 });

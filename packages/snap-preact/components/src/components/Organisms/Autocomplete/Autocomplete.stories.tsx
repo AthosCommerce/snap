@@ -364,6 +364,16 @@ export default {
 			},
 			control: false,
 		},
+		bodyClassName: {
+			description: 'Class name(s) added to the body element while the autocomplete is visible',
+			table: {
+				type: {
+					summary: 'string',
+				},
+				defaultValue: { summary: 'ssAutocompleteOpen' },
+			},
+			control: { type: 'text' },
+		},
 		onFacetOptionClick: {
 			description: 'Custom onClick event handler for facet options.',
 			table: {

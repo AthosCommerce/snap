@@ -113,6 +113,17 @@ export default {
 			},
 			control: { type: 'number', min: 0 },
 		},
+		bodyClassName: {
+			description: 'Class name(s) added to the body element while the gallery is open',
+			table: {
+				category: 'Templates Legal',
+				type: {
+					summary: 'string',
+				},
+				defaultValue: { summary: 'ssGalleryOpen' },
+			},
+			control: { type: 'text' },
+		},
 		lang: {
 			description:
 				'Custom language keys for the accessible labels (`gallery`, `zoomOutButton`, `zoomInButton`, `closeButton`, `prevButton`, `nextButton`)',

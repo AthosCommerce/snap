@@ -1,5 +1,5 @@
 import { h } from 'preact';
-import { render, waitFor } from '@testing-library/preact';
+import { act, render, waitFor } from '@testing-library/preact';
 import { ThemeProvider } from '../../../providers';
 import { v4 as uuidv4 } from 'uuid';
 import { SearchStore, SearchStoreConfig } from '@athoscommerce/snap-store-mobx';
@@ -487,5 +487,84 @@ describe('Search Template Component', () => {
 		const element = rendered.container.querySelector('.ss__search')!;
 		expect(element).toHaveClass(componentTheme.components.search.className);
 		expect(element).not.toHaveClass(theme.components.search.className);
+	});
+
+	describe('ssSidebarOpen body class', () => {
+		let matches = true;
+		let mediaListeners: Array<() => void> = [];
+		const theme = {
+			components: {
+				toolbar: {
+					layout: [['button.sidebar-toggle']],
+				},
+			},
+		};
+		const toggleButton = (container: Element) => container.querySelector('.ss__button[ss-name="sidebar-toggle"]') as HTMLElement;
+
+		beforeEach(() => {
+			matches = true;
+			mediaListeners = [];
+			// `matches` drives both the Search mobile query and the Slideout's displayAt query
+			Object.defineProperty(window, 'matchMedia', {
+				writable: true,
+				value: jest.fn().mockImplementation((query) => ({
+					get matches() {
+						return matches;
+					},
+					media: query,
+					addListener: (listener: () => void) => mediaListeners.push(listener),
+					removeListener: (listener: () => void) => (mediaListeners = mediaListeners.filter((l) => l !== listener)),
+				})),
+			});
+			document.body.className = 'siteClass';
+		});
+
+		afterEach(() => {
+			document.body.className = '';
+		});
+
+		it('adds the class while the mobile filters slideout is open and removes it on overlay click', async () => {
+			const rendered = render(<Search controller={controller} theme={theme as any} />);
+			expect(rendered.container.querySelector('.ss__search__slideout')).not.toHaveClass('ss__slideout--active');
+			expect(document.body.className).toBe('siteClass');
+
+			await userEvent.click(toggleButton(rendered.container));
+			await waitFor(() => expect(rendered.container.querySelector('.ss__search__slideout')).toHaveClass('ss__slideout--active'));
+			expect(document.body.className).toBe('siteClass ssSidebarOpen');
+
+			await userEvent.click(rendered.container.querySelector('.ss__slideout__overlay')!);
+			await waitFor(() => expect(rendered.container.querySelector('.ss__search__slideout')).not.toHaveClass('ss__slideout--active'));
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class when a breakpoint change leaves mobile', async () => {
+			const rendered = render(<Search controller={controller} theme={theme as any} />);
+			await userEvent.click(toggleButton(rendered.container));
+			await waitFor(() => expect(document.body.className).toBe('siteClass ssSidebarOpen'));
+
+			matches = false;
+			act(() => mediaListeners.forEach((listener) => listener()));
+
+			await waitFor(() => expect(rendered.container.querySelector('.ss__search__slideout')).not.toBeInTheDocument());
+			// the desktop sidebar is open inline, which is not an overlay
+			expect(rendered.container.querySelector('.ss__search__sidebar .ss__sidebar')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class on unmount', async () => {
+			const rendered = render(<Search controller={controller} theme={theme as any} />);
+			await userEvent.click(toggleButton(rendered.container));
+			await waitFor(() => expect(document.body.className).toBe('siteClass ssSidebarOpen'));
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('does not add the class for the open desktop sidebar', () => {
+			matches = false;
+			const rendered = render(<Search controller={controller} />);
+			expect(rendered.container.querySelector('.ss__sidebar')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+		});
 	});
 });

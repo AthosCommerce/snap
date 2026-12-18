@@ -79,6 +79,13 @@ The `swipeThreshold` prop sets the number of pixels of horizontal touch travel r
 <Gallery images={imageUrls} open={true} swipeThreshold={60} />
 ```
 
+### bodyClassName
+The `bodyClassName` prop specifies the class added to the page's `body` element while the gallery is open, and removed when it closes or unmounts. Site CSS can use it to react to the open gallery. Defaults to `ssGalleryOpen`. Like `className`, it can hold several class names separated by spaces. Other classes on `body` are left alone, and a class that was already on `body` stays there. If several open components use the same class, it stays until the last one closes. Pass an empty string to add no class.
+
+```tsx
+<Gallery images={imageUrls} open={true} bodyClassName={'myGalleryOpen'} />
+```
+
 ### lang
 The `lang` prop customizes the accessible labels following the standard component lang pattern:
 

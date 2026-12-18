@@ -403,4 +403,34 @@ describe('AutocompleteFixed Component', () => {
 			expect(rendered.container.querySelector('.ss__autocomplete__search-input-wrapper')).not.toBeInTheDocument();
 		});
 	});
+
+	it('adds ssAutocompleteOpen to body while open and removes it on outside click and unmount', async () => {
+		document.body.className = 'siteClass';
+		const controller = createAutocompleteController({ client: clientConfig, controller: acConfig }, { client: mockClient });
+		await controller.bind();
+
+		const input = document.querySelector('.athos-ac') as HTMLInputElement;
+		const rendered = render(<AutocompleteFixed controller={controller} input={controller.config.selector} />, { container });
+		expect(document.body.className).toBe('siteClass');
+
+		await userEvent.click(input);
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__autocomplete-fixed')).toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass ssAutocompleteOpen');
+		});
+
+		// the fixed modal's overlay lets clicks through to the page; the controller's document click closes it
+		await userEvent.click(document.body);
+		await waitFor(() => {
+			expect(rendered.container.querySelector('.ss__autocomplete-fixed')).not.toBeInTheDocument();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		await userEvent.click(input);
+		await waitFor(() => expect(document.body.className).toBe('siteClass ssAutocompleteOpen'));
+
+		rendered.unmount();
+		expect(document.body.className).toBe('siteClass');
+		document.body.className = '';
+	});
 });

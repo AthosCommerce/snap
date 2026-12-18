@@ -139,6 +139,24 @@ The `buttonSelector` prop specifies a selector of an element to query for, to li
 </Slideout>
 ```
 
+### bodyClassName
+The `bodyClassName` prop specifies the class added to the page's `body` element while the slideout is open and shown at the current screen width (see `displayAt`). It is removed when the slideout closes, is hidden by `displayAt`, or unmounts. Site CSS can use it to react to the open slideout. Defaults to `ssSlideoutOpen`. Like `className`, it can hold several class names separated by spaces. Other classes on `body` are left alone, and a class that was already on `body` stays there. If several open components use the same class, it stays until the last one closes. Pass an empty string to add no class.
+
+Snap's own components pass their own class in place of the default: `AutocompleteSlideout` passes `ssAutocompleteOpen`, `QuickviewSlideout` passes `ssQuickviewOpen`, and the filters slideouts in `Search` and `FacetsHorizontal` pass `ssSidebarOpen`.
+
+```tsx
+<Slideout buttonContent={'click me'} bodyClassName={'mySlideoutOpen'}>
+	<div>slideout content</div>
+</Slideout>
+```
+
+```css
+/* keep the site's sticky header below the open slideout */
+body.mySlideoutOpen .site-header {
+	z-index: 1;
+}
+```
+
 ### Events
 
 #### onChange
