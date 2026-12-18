@@ -10,7 +10,7 @@ import { Logger } from '@athoscommerce/snap-logger';
 import { Tracker } from '@athoscommerce/snap-tracker';
 import { MockClient } from '@athoscommerce/snap-shared';
 
-import { TabManagerStore, TAB_ID_DEFAULT_PARAM } from './TabManagerStore';
+import { TabManagerStore, TAB_ID_DEFAULT_PARAM, type TabManagerTabConfig } from './TabManagerStore';
 
 const globals = { siteId: 'ga9kq2' };
 const TAB_PARAM = TAB_ID_DEFAULT_PARAM;
@@ -360,7 +360,7 @@ describe('TabManagerStore', () => {
 		});
 
 		it('keeps submit off on a tab that configured bind.submit:false, even when it is active', () => {
-			const configuredOff: (AutocompleteTabConfig & { submit?: boolean })[] = [
+			const configuredOff: TabManagerTabConfig[] = [
 				{ id: 'ACProducts', siteId: 'abc123', param: 'prod', submit: false },
 				{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
 			];

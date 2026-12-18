@@ -11,10 +11,10 @@ import {
 import { StorageStore, StorageType } from '@athoscommerce/snap-toolbox';
 import { ThemeStore, ThemeStoreThemeConfig } from './ThemeStore';
 import { TargetStore } from './TargetStore';
-import { TabManagerStore } from './TabManagerStore';
+import { TabManagerStore, isAutocompleteTabSubmitEnabled, type TabManagerTabConfig } from './TabManagerStore';
 import { CodeKeyed, CurrencyCodes, CurrencyCodeInput, LanguageCodes, LanguageCodeInput, LibraryImports, LibraryStore } from './LibraryStore';
 import { debounce } from '@athoscommerce/snap-toolbox';
-import type { PluginFunction, SearchTabConfig, AutocompleteTabConfig, AbstractController, TabConfig } from '@athoscommerce/snap-controller';
+import type { PluginFunction, SearchTabConfig, AutocompleteTabConfig, AbstractController } from '@athoscommerce/snap-controller';
 import type {
 	PluginAddToCartConfig as PluginShopifyAddToCartConfig,
 	PluginBackgroundFiltersConfig as PluginShopifyBackgroundFiltersConfig,
@@ -463,11 +463,10 @@ export class TemplatesStore {
 		if (!tabs || tabs.length < 2) {
 			return undefined;
 		}
-		// createSnapConfig starts every non-active autocomplete tab with submit off so the shared input is safe
-		// before this store exists; that discards each tab's configured value, so resolve it here (per-tab over the
-		// shared setting) for the tab manager to restore - exactly as it restores redirects. Search tabs never submit.
-		const sharedAutocompleteSubmit = this.config.autocomplete?.settings?.bind?.submit;
-		const mappedTabs: (TabConfig & { submit?: boolean })[] = tabs.map((tab) => ({
+		// createSnapConfig starts every non-default autocomplete tab with submit off, so the shared input is safe
+		// before this store exists; that discards each tab's configured value, so resolve it the same way here (via
+		// the shared helper) for the tab manager to restore when a tab becomes active. Search tabs never submit.
+		const mappedTabs: TabManagerTabConfig[] = tabs.map((tab) => ({
 			id: tab.id,
 			param: tab.param,
 			siteId: tab.siteId,
@@ -476,7 +475,7 @@ export class TemplatesStore {
 			prefetch: (tab as TemplatesSearchTabConfigUnlocked).prefetch,
 			submit:
 				type === 'autocomplete'
-					? ((tab as TemplatesAutocompleteTabConfigUnlocked).settings?.bind?.submit ?? sharedAutocompleteSubmit) !== false
+					? isAutocompleteTabSubmitEnabled((tab as TemplatesAutocompleteTabConfigUnlocked).settings, this.config.autocomplete?.settings)
 					: undefined,
 		}));
 

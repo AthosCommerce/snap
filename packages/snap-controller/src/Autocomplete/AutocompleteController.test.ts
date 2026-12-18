@@ -2123,6 +2123,17 @@ describe('Autocomplete Controller', () => {
 			return event;
 		};
 
+		// models a newly-active tab staging its own correction - addHiddenFormInput replaces the input, so the
+		// element the aborting tab staged is detached and a fresh one carries the active tab's value
+		const restageFallbackFromActiveTab = (form: HTMLFormElement, value: string) => {
+			form.querySelector('input[name="fallbackQuery"]')?.remove();
+			const input = document.createElement('input');
+			input.type = 'hidden';
+			input.name = 'fallbackQuery';
+			input.value = value;
+			form.append(input);
+		};
+
 		const pressEnter = (input: HTMLInputElement) => {
 			const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, keyCode: KEY_ENTER });
 			input.dispatchEvent(event);
@@ -2221,7 +2232,7 @@ describe('Autocomplete Controller', () => {
 			controller.config.settings!.bind!.submit = false;
 			const staged = form!.querySelector('input[name="fallbackQuery"]') as HTMLInputElement;
 			expect(staged.value).toBe('dress');
-			staged.value = 'shoes';
+			restageFallbackFromActiveTab(form!, 'shoes');
 			await settle();
 
 			expect(submitSpy).not.toHaveBeenCalled();
@@ -2229,6 +2240,25 @@ describe('Autocomplete Controller', () => {
 			const remaining = form!.querySelectorAll('input[name="fallbackQuery"]');
 			expect(remaining).toHaveLength(1);
 			expect((remaining[0] as HTMLInputElement).value).toBe('shoes');
+		});
+
+		it('leaves the newly-active tab’s fallbackQuery in place even when both tabs corrected to the same string', async () => {
+			const { controller, form } = await setup();
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			submitForm(form!);
+			// mid-submit the shopper switches tabs; the now-active tab corrects to the SAME string, so a value match
+			// would wrongly delete its input - removing only the element this tab staged keeps the active tab's intact
+			controller.config.settings!.bind!.submit = false;
+			restageFallbackFromActiveTab(form!, 'dress');
+			await settle();
+
+			expect(submitSpy).not.toHaveBeenCalled();
+			const remaining = form!.querySelectorAll('input[name="fallbackQuery"]');
+			expect(remaining).toHaveLength(1);
+			expect((remaining[0] as HTMLInputElement).value).toBe('dress');
 		});
 
 		it('keeps searching while submit is disabled', async () => {

@@ -605,8 +605,9 @@ export class AutocompleteController extends AbstractController {
 				}
 
 				// set fallbackQuery to the correctedQuery, and never send one left by an earlier submit
+				let stagedFallback: HTMLInputElement | undefined;
 				if (this.store.search.correctedQuery) {
-					addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+					stagedFallback = addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
 				} else {
 					form.querySelector(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
 				}
@@ -616,11 +617,9 @@ export class AutocompleteController extends AbstractController {
 
 				// re-read after the waits - a tab switch during them may have moved submit to another tab
 				if (!this.config.settings?.bind?.submit) {
-					// drop the fallbackQuery only if it is the one we staged - a newly-active tab may have staged its own correction during the wait
-					const staged = form.querySelector<HTMLInputElement>(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`);
-					if (staged && staged.value === this.store.search.correctedQuery?.string) {
-						staged.remove();
-					}
+					// remove only the fallbackQuery we staged - if a newly-active tab replaced it with its own, ours is
+					// already detached and this does nothing, so that tab's correction is left in place
+					stagedFallback?.remove();
 					return;
 				}
 
@@ -1055,7 +1054,7 @@ export class AutocompleteController extends AbstractController {
 	};
 }
 
-function addHiddenFormInput(form: HTMLFormElement, name: string, value: string) {
+function addHiddenFormInput(form: HTMLFormElement, name: string, value: string): HTMLInputElement {
 	const inputElem = document.createElement('input');
 	inputElem.type = 'hidden';
 	inputElem.name = name;
@@ -1066,6 +1065,10 @@ function addHiddenFormInput(form: HTMLFormElement, name: string, value: string) 
 
 	// append form element
 	form.append(inputElem);
+
+	// return the appended element so a caller can later remove exactly the one it staged, even after another
+	// submit handler has replaced it with its own input for the same name
+	return inputElem;
 }
 
 async function timeout(time: number): Promise<void> {

@@ -15,6 +15,18 @@ type RedirectableConfig = { settings?: { redirects?: RedirectSettings } };
 
 type SubmittableConfig = { settings?: { bind?: { submit?: boolean } } };
 
+// a tab config carrying the configured submit resolved upstream (createSnapConfig munges the live value off
+// on non-default tabs, so the configured value is passed in separately for the store to restore)
+export type TabManagerTabConfig = TabConfig & { submit?: boolean };
+
+// an autocomplete tab submits unless it - or the shared autocomplete settings it inherits from - set
+// bind.submit to false. Shared by the Snap Templates config and this store so the two never disagree on
+// what "configured to submit" means for a tab.
+export const isAutocompleteTabSubmitEnabled = (
+	tabSettings?: { bind?: { submit?: boolean } },
+	sharedSettings?: { bind?: { submit?: boolean } }
+): boolean => (tabSettings?.bind?.submit ?? sharedSettings?.bind?.submit) !== false;
+
 export type Tab = {
 	id: string;
 	param: string;
@@ -47,7 +59,7 @@ export class TabManagerStore {
 	public active: Tab | undefined;
 	public param: string;
 
-	constructor(tabConfigs: (TabConfig & { submit?: boolean })[], controllers: AbstractController[]) {
+	constructor(tabConfigs: TabManagerTabConfig[], controllers: AbstractController[]) {
 		this.param = TAB_ID_DEFAULT_PARAM;
 
 		const startingTabConfig = tabConfigs.filter((tab) => tab.default)[0] || tabConfigs[0];
