@@ -191,11 +191,8 @@ export type PluginsConfigsUnlocked = PluginsConfigsLocked & {
 
 export type TemplatesSearchTabConfigLocked = SearchTabConfig & { plugins?: PluginsConfigsLocked };
 export type TemplatesSearchTabConfigUnlocked = SearchTabConfig & { plugins?: PluginsConfigsUnlocked };
-// Snap Templates manages submit routing at runtime (settings.bind.submit) so that only the active autocomplete tab submits
-type TemplatesAutocompleteSettings = AutocompleteStoreConfigSettings;
-type TemplatesAutocompleteTabConfig = Omit<AutocompleteTabConfig, 'settings'> & { settings?: TemplatesAutocompleteSettings };
-export type TemplatesAutocompleteTabConfigLocked = TemplatesAutocompleteTabConfig & { plugins?: PluginsConfigsLocked };
-export type TemplatesAutocompleteTabConfigUnlocked = TemplatesAutocompleteTabConfig & { plugins?: PluginsConfigsUnlocked };
+export type TemplatesAutocompleteTabConfigLocked = AutocompleteTabConfig & { plugins?: PluginsConfigsLocked };
+export type TemplatesAutocompleteTabConfigUnlocked = AutocompleteTabConfig & { plugins?: PluginsConfigsUnlocked };
 
 export type TemplatesStoreConfig = TemplatesStoreConfigLocked | TemplatesStoreConfigUnlocked;
 
@@ -224,7 +221,7 @@ export type TemplatesStoreConfigLocked = {
 		targets: AutocompleteTargetConfig[];
 		action?: string;
 		globals?: AutocompleteStoreConfig['globals'];
-		settings?: TemplatesAutocompleteSettings;
+		settings?: AutocompleteStoreConfigSettings;
 		plugins?: PluginsConfigsLocked;
 	};
 	quickview?: {
@@ -466,13 +463,20 @@ export class TemplatesStore {
 		if (!tabs || tabs.length < 2) {
 			return undefined;
 		}
-		const mappedTabs: TabConfig[] = tabs.map((tab) => ({
+		const mappedTabs: (TabConfig & { submit?: boolean })[] = tabs.map((tab) => ({
 			id: tab.id,
 			param: tab.param,
 			siteId: tab.siteId,
 			label: tab.label,
 			default: tab.default,
 			prefetch: (tab as TemplatesSearchTabConfigUnlocked).prefetch,
+			// only the active autocomplete tab submits - resolve the configured value (per-tab over top-level) so an explicit false is kept
+			...(type === 'autocomplete'
+				? {
+						submit:
+							((tab as TemplatesAutocompleteTabConfigUnlocked).settings?.bind?.submit ?? this.config.autocomplete?.settings?.bind?.submit) !== false,
+				  }
+				: {}),
 		}));
 
 		if (!this.tabManagers[type]) {

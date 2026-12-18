@@ -359,6 +359,26 @@ describe('TabManagerStore', () => {
 			expect(controllers[1].config.settings?.bind?.submit).toBe(false);
 		});
 
+		it('keeps submit off on a tab that configured bind.submit:false, even when it is active', () => {
+			const configuredOff: (AutocompleteTabConfig & { submit?: boolean })[] = [
+				{ id: 'ACProducts', siteId: 'abc123', param: 'prod', submit: false },
+				{ id: 'ACBlog', siteId: 'xyz789', param: 'blog' },
+			];
+			const controllers = setupAutocomplete(configuredOff);
+			const tabManager = new TabManagerStore(configuredOff, controllers);
+
+			// ACProducts is the active tab but opted out of handling submit
+			expect(tabManager.active?.id).toBe('ACProducts');
+			expect(controllers[0].config.settings?.bind?.submit).toBe(false);
+			expect(controllers[1].config.settings?.bind?.submit).toBe(false);
+
+			// leaving and returning must not force submit back on
+			tabManager.setActive('ACBlog');
+			tabManager.setActive('ACProducts');
+			expect(controllers[0].config.settings?.bind?.submit).toBe(false);
+			expect(controllers[1].config.settings?.bind?.submit).toBe(false);
+		});
+
 		it('does not write submit settings on search tabs', () => {
 			const { controllers } = setup(tabs);
 			const tabManager = new TabManagerStore(tabs, controllers);

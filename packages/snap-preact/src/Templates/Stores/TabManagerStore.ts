@@ -24,6 +24,8 @@ export type Tab = {
 	label?: string;
 	// configured redirects, restored whenever the tab becomes active again
 	redirects: RedirectSettings;
+	// configured submit, restored whenever the tab becomes active again (inactive tabs never submit)
+	submit: boolean;
 };
 
 // resolves the active tab straight from the url - tab controllers begin searching as soon as they
@@ -45,7 +47,7 @@ export class TabManagerStore {
 	public active: Tab | undefined;
 	public param: string;
 
-	constructor(tabConfigs: TabConfig[], controllers: AbstractController[]) {
+	constructor(tabConfigs: (TabConfig & { submit?: boolean })[], controllers: AbstractController[]) {
 		this.param = TAB_ID_DEFAULT_PARAM;
 
 		const startingTabConfig = tabConfigs.filter((tab) => tab.default)[0] || tabConfigs[0];
@@ -67,6 +69,8 @@ export class TabManagerStore {
 				// search-tab only setting - autocomplete has nothing to fetch until the shopper types
 				prefetch: 'prefetch' in tabConfig ? tabConfig.prefetch ?? true : true,
 				redirects: { ...((cntrlr.config as RedirectableConfig).settings?.redirects || {}) },
+				// configured submit for this tab; defaults on when unset so it is never silently disabled
+				submit: tabConfig.submit ?? true,
 			};
 
 			if (cntrlr.type == ControllerTypes.autocomplete) {
@@ -178,7 +182,8 @@ export class TabManagerStore {
 		const config = tab.controller.config as SubmittableConfig;
 		config.settings = config.settings || {};
 		config.settings.bind = config.settings.bind || {};
-		config.settings.bind.submit = enabled;
+		// an inactive tab never submits; an active tab submits only if it was configured to
+		config.settings.bind.submit = enabled && tab.submit;
 	};
 
 	private searchTab = (tab: Tab) => {

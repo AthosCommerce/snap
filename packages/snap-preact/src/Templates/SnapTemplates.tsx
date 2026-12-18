@@ -666,8 +666,7 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 					selector: autocompleteSelector,
 					action: templateConfig.autocomplete.action || '',
 					globals: autocompleteGlobals,
-					// a single autocomplete is always meant to submit, so bind.submit is managed on, never configured
-					settings: { ...autocompleteControllerSettings, bind: { ...autocompleteControllerSettings.bind, submit: true } },
+					settings: autocompleteControllerSettings,
 				},
 				targeters: autocompleteTargeters,
 			});
@@ -706,8 +705,8 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 						selector: autocompleteSelector,
 						action: templateConfig.autocomplete!.action || '',
 						// every tab is bound to the same input and controllers bind before the tab manager exists, so only the
-						// default tab starts able to submit - the tab manager then moves it with the active tab
-						settings: { ...tabSettings, bind: { ...tabSettings.bind, submit: tab === defaultTab } },
+						// default tab starts able to submit (unless it is configured off) - the tab manager then moves it with the active tab
+						settings: { ...tabSettings, bind: { ...tabSettings.bind, submit: tab === defaultTab && tabSettings.bind?.submit !== false } },
 						globals: deepmerge(autocompleteGlobals, tab.globals || {}),
 					},
 					services: createTabServices(snapConfig, tab.siteId),

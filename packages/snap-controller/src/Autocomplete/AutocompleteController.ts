@@ -616,8 +616,11 @@ export class AutocompleteController extends AbstractController {
 
 				// re-read after the waits - a tab switch during them may have moved submit to another tab
 				if (!this.config.settings?.bind?.submit) {
-					// drop the fallbackQuery staged for a submit that is no longer ours
-					form.querySelector(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
+					// drop the fallbackQuery only if it is the one we staged - a newly-active tab may have staged its own correction during the wait
+					const staged = form.querySelector<HTMLInputElement>(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`);
+					if (staged && staged.value === this.store.search.correctedQuery?.string) {
+						staged.remove();
+					}
 					return;
 				}
 

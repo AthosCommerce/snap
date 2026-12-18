@@ -154,6 +154,7 @@ describe('AutocompleteLayout Component', () => {
 			prefetch: false,
 			controller: tabController,
 			redirects: {},
+			submit: true,
 		});
 
 		const tabs = [createTab('Products', productsController), createTab('Blog', blogController)];

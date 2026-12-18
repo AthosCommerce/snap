@@ -287,6 +287,7 @@ describe('Search Template Component', () => {
 			prefetch: true,
 			controller: tabController,
 			redirects: {},
+			submit: true,
 		});
 
 		const tabs = [createTab('Products', controller), createTab('Blog', blogController)];

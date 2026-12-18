@@ -2210,6 +2210,27 @@ describe('Autocomplete Controller', () => {
 			expect(form!.querySelectorAll('input[name="fallbackQuery"]')).toHaveLength(0);
 		});
 
+		it('leaves a fallbackQuery staged by a newly-active tab in place when it aborts mid-submit', async () => {
+			const { controller, form } = await setup();
+			expect(controller.store.search.correctedQuery?.string).toBe('dress');
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			submitForm(form!);
+			// mid-submit the shopper switches tabs: this tab's submit is turned off and the now-active tab stages its own correction
+			controller.config.settings!.bind!.submit = false;
+			const staged = form!.querySelector('input[name="fallbackQuery"]') as HTMLInputElement;
+			expect(staged.value).toBe('dress');
+			staged.value = 'shoes';
+			await settle();
+
+			expect(submitSpy).not.toHaveBeenCalled();
+			// aborting must not delete the correction the active tab staged
+			const remaining = form!.querySelectorAll('input[name="fallbackQuery"]');
+			expect(remaining).toHaveLength(1);
+			expect((remaining[0] as HTMLInputElement).value).toBe('shoes');
+		});
+
 		it('keeps searching while submit is disabled', async () => {
 			const { controller } = await setup({ settings: { bind: { submit: false } } });
 
