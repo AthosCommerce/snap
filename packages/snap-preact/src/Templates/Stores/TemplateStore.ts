@@ -463,6 +463,10 @@ export class TemplatesStore {
 		if (!tabs || tabs.length < 2) {
 			return undefined;
 		}
+		// createSnapConfig starts every non-active autocomplete tab with submit off so the shared input is safe
+		// before this store exists; that discards each tab's configured value, so resolve it here (per-tab over the
+		// shared setting) for the tab manager to restore - exactly as it restores redirects. Search tabs never submit.
+		const sharedAutocompleteSubmit = this.config.autocomplete?.settings?.bind?.submit;
 		const mappedTabs: (TabConfig & { submit?: boolean })[] = tabs.map((tab) => ({
 			id: tab.id,
 			param: tab.param,
@@ -470,13 +474,10 @@ export class TemplatesStore {
 			label: tab.label,
 			default: tab.default,
 			prefetch: (tab as TemplatesSearchTabConfigUnlocked).prefetch,
-			// only the active autocomplete tab submits - resolve the configured value (per-tab over top-level) so an explicit false is kept
-			...(type === 'autocomplete'
-				? {
-						submit:
-							((tab as TemplatesAutocompleteTabConfigUnlocked).settings?.bind?.submit ?? this.config.autocomplete?.settings?.bind?.submit) !== false,
-				  }
-				: {}),
+			submit:
+				type === 'autocomplete'
+					? ((tab as TemplatesAutocompleteTabConfigUnlocked).settings?.bind?.submit ?? sharedAutocompleteSubmit) !== false
+					: undefined,
 		}));
 
 		if (!this.tabManagers[type]) {

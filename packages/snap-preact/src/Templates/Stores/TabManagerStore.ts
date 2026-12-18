@@ -69,7 +69,8 @@ export class TabManagerStore {
 				// search-tab only setting - autocomplete has nothing to fetch until the shopper types
 				prefetch: 'prefetch' in tabConfig ? tabConfig.prefetch ?? true : true,
 				redirects: { ...((cntrlr.config as RedirectableConfig).settings?.redirects || {}) },
-				// configured submit for this tab; defaults on when unset so it is never silently disabled
+				// redirects survive on the controller config, but submit is forced off there for inactive tabs at init
+				// (the shared-input guard), so its configured value is resolved upstream and passed in - on when unset
 				submit: tabConfig.submit ?? true,
 			};
 
