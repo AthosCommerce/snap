@@ -82,6 +82,22 @@ module.exports = [
 		},
 	},
 	{
+		// Preact packages: `react` only resolves through the preact/compat bundler alias
+		files: ['packages/snap-preact/**', 'packages/snap-preact-demo/**'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{ name: 'react', message: "Import from 'preact' or 'preact/hooks' instead." },
+						{ name: 'react-dom', message: "Import from 'preact' instead." },
+					],
+					patterns: [{ group: ['react/*', 'react-dom/*'], message: "Import from 'preact' instead." }],
+				},
+			],
+		},
+	},
+	{
 		// build-time webpack helpers consumed via require() by project webpack configs — must remain CommonJS
 		files: ['packages/snap-preact/webpack/**/*.js'],
 		languageOptions: {
