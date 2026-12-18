@@ -463,9 +463,7 @@ export class TemplatesStore {
 		if (!tabs || tabs.length < 2) {
 			return undefined;
 		}
-		// createSnapConfig starts every non-default autocomplete tab with submit off, so the shared input is safe
-		// before this store exists; that discards each tab's configured value, so resolve it the same way here (via
-		// the shared helper) for the tab manager to restore when a tab becomes active. Search tabs never submit.
+		// resolve each tab's configured submit (same helper) for the tab manager to restore when a tab becomes active
 		const mappedTabs: TabManagerTabConfig[] = tabs.map((tab) => ({
 			id: tab.id,
 			param: tab.param,

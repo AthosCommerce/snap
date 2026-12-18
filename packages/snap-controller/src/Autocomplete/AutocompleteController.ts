@@ -526,7 +526,7 @@ export class AutocompleteController extends AbstractController {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
 				if (e.keyCode == KEY_ENTER) {
-					// bind.submit is read on every submit, not just at bind() - Snap Templates moves submit to the active autocomplete tab at runtime
+					// Snap Templates toggles bind.submit per active tab, so re-read it on each submit and after the waits below
 					if (!this.config.settings?.bind?.submit) {
 						return;
 					}
@@ -551,7 +551,6 @@ export class AutocompleteController extends AbstractController {
 					// wait for input delay
 					await timeout(INPUT_DELAY + 1);
 
-					// re-read after the waits - a tab switch during them may have moved submit to another tab
 					if (!this.config.settings?.bind?.submit) {
 						return;
 					}
@@ -589,7 +588,6 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
-				// bind.submit is read on every submit, not just at bind() - Snap Templates moves submit to the active autocomplete tab at runtime
 				if (!this.config.settings?.bind?.submit) {
 					return;
 				}
@@ -604,7 +602,6 @@ export class AutocompleteController extends AbstractController {
 					await timeout(INPUT_DELAY);
 				}
 
-				// set fallbackQuery to the correctedQuery, and never send one left by an earlier submit
 				let stagedFallback: HTMLInputElement | undefined;
 				if (this.store.search.correctedQuery) {
 					stagedFallback = addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
@@ -615,10 +612,8 @@ export class AutocompleteController extends AbstractController {
 				// wait for input delay
 				await timeout(INPUT_DELAY + 1);
 
-				// re-read after the waits - a tab switch during them may have moved submit to another tab
 				if (!this.config.settings?.bind?.submit) {
-					// remove only the fallbackQuery we staged - if a newly-active tab replaced it with its own, ours is
-					// already detached and this does nothing, so that tab's correction is left in place
+					// remove only the element we staged; a no-op if a newer active tab already replaced it
 					stagedFallback?.remove();
 					return;
 				}
@@ -781,11 +776,9 @@ export class AutocompleteController extends AbstractController {
 			let formActionUrl: string | undefined;
 
 			if (this.config.action) {
-				// listener is always attached; bind.submit is read inside the handler so Snap Templates can toggle submit per active tab at runtime
 				input.addEventListener('keydown', this.handlers.input.enterKey);
 				formActionUrl = this.config.action;
 			} else if (form) {
-				// listener is always attached; bind.submit is read inside the handler so Snap Templates can toggle submit per active tab at runtime
 				form.addEventListener('submit', this.handlers.input.formSubmit as unknown as EventListener);
 				formActionUrl = form.action || '';
 
@@ -1066,8 +1059,7 @@ function addHiddenFormInput(form: HTMLFormElement, name: string, value: string):
 	// append form element
 	form.append(inputElem);
 
-	// return the appended element so a caller can later remove exactly the one it staged, even after another
-	// submit handler has replaced it with its own input for the same name
+	// return the element so the caller can remove exactly the one it staged
 	return inputElem;
 }
 

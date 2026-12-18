@@ -704,8 +704,7 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 						plugins: tab.plugins ? createTabPlugins(tab.plugins, templatesStore) : createPlugins(templateConfig, templatesStore, 'autocomplete'),
 						selector: autocompleteSelector,
 						action: templateConfig.autocomplete!.action || '',
-						// every tab is bound to the same input and controllers bind before the tab manager exists, so only the
-						// default tab starts able to submit (unless it is configured off) - the tab manager then moves it with the active tab
+						// only the default tab starts able to submit; the tab manager then moves it to the active tab
 						settings: {
 							...tabSettings,
 							bind: {
