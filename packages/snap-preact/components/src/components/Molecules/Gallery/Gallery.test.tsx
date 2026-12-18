@@ -490,6 +490,32 @@ describe('Gallery', () => {
 			expect(document.body.className).toBe('siteClass');
 		});
 
+		it('adds no class when a customComponent replaces the gallery', async () => {
+			const snap = {
+				templates: {
+					library: {
+						import: {
+							component: {
+								gallery: {
+									CustomGallery: async () => () => <div className="custom-gallery">custom</div>,
+								},
+							},
+						},
+					},
+				},
+			} as any;
+
+			const rendered = render(
+				<SnapProvider snap={snap}>
+					<Gallery images={IMAGES} open={true} customComponent="CustomGallery" />
+				</SnapProvider>
+			);
+			expect(document.body.className).toBe('siteClass');
+
+			await waitFor(() => expect(rendered.container.querySelector('.custom-gallery')).not.toBeNull());
+			expect(document.body.className).toBe('siteClass');
+		});
+
 		it('closing the gallery inside an open modal leaves the modal class in place', () => {
 			const rendered = render(
 				<Modal open={true} bodyClassName="ssQuickviewOpen">

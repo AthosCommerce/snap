@@ -199,12 +199,6 @@ const theme = {
 };
 ```
 
-## Body Class
-
-As in `Search`, while the mobile filters slideout is open, `SearchHorizontal` adds the `ssSidebarOpen` class to the page's `body` element, and removes it on close. Site CSS can use it to react, for example `body.ssSidebarOpen .site-header { z-index: 1; }`. The `FacetsHorizontal` slideout adds the same class at every screen width.
-
-The class is the `bodyClassName` of the `Slideout` this component renders. See the [Slideout readme](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Slideout/readme.md) for how the class behaves and how to change it.
-
 ## Lang
 
 The `lang` prop allows you to override translatable text strings used by the SearchHorizontal component. All lang entries support a `value` (static string or function) and `attributes` (e.g. `aria-label`).

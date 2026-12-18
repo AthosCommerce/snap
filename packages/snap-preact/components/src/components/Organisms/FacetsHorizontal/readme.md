@@ -119,12 +119,6 @@ The `onFacetOptionClick` callback function for when a facet option is clicked.
 ```tsx
 <FacetsHorizontal controller={controller} onFacetOptionClick={clickfunc}/>
 ```
-## Body Class
-
-While its filters slideout is open, at any screen width, `FacetsHorizontal` adds the `ssSidebarOpen` class to the page's `body` element, and removes it on close. Site CSS can use it to react, for example `body.ssSidebarOpen .site-header { z-index: 1; }`.
-
-The class is the `bodyClassName` of the `Slideout` this component renders. See the [Slideout readme](https://github.com/athoscommerce/snap/blob/main/packages/snap-preact/components/src/components/Molecules/Slideout/readme.md) for how the class behaves and how to change it.
-
 ## Lang
 
 The `lang` prop allows you to override translatable text strings used by the FacetsHorizontal component. All lang entries support a `value` (static string or function) and `attributes` (e.g. `aria-label`).

@@ -246,13 +246,14 @@ export const Gallery = observer((properties: GalleryProps) => {
 		wasOpenRef.current = isOpenNow;
 	});
 
-	useBodyClass(bodyClassName, Boolean(open && count > 0));
-
 	const { overrideElement, shouldRenderDefault } = useCustomComponentOverride('gallery', props);
 
 	if (!shouldRenderDefault) {
 		return overrideElement;
 	}
+
+	// after the override return, like Modal, Slideout and Autocomplete: a replaced gallery adds no class
+	useBodyClass(bodyClassName, Boolean(open && count > 0));
 
 	const styling = mergeStyles<GalleryProps>(props, defaultStyles);
 
