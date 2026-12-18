@@ -293,6 +293,10 @@
 			"url": "/reference-controllers",
 			"title": "Controllers"
 		},
+		"packages/snap-controller/src/Abstract/README.md": {
+			"url": "/reference-controller-abstract",
+			"title": "AbstractController"
+		},
 		"packages/snap-controller/src/Search/README.md": {
 			"url": "/reference-controller-search",
 			"title": "SearchController"
@@ -384,6 +388,10 @@
 		"packages/snap-toolbox/src/cookies/README.md": {
 			"url": "/reference-toolbox-cookies",
 			"title": "Cookies"
+		},
+		"packages/snap-toolbox/src/debounce/README.md": {
+			"url": "/reference-toolbox-debounce",
+			"title": "Debounce"
 		},
 		"packages/snap-logger/README.md": {
 			"url": "/reference-logger",

@@ -25,9 +25,6 @@ Attribute set by the controller config.
 ## type
 Attribute set by the extending class.
 
-## environment
-This is both a getter and a setter. Allows for setting an environment level which is used internally to hide certain logs. Possible values: `production` or `development` (LogMode enum)
-
 ## initialized
 This is a getter that will return a boolean to determine if the `init` method has been invoked.
 
