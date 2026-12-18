@@ -7,7 +7,7 @@ import { observer } from 'mobx-react-lite';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
 import { ComponentProps, ListOption, StyleScript } from '../../../types';
 import { defined, mergeProps, mergeStyles, selectionKey } from '../../../utilities';
-import { useState } from 'react';
+import { useState } from 'preact/hooks';
 import { Radio, RadioProps } from '../Radio/Radio';
 import { Lang, useA11y, useLang, useCustomComponentOverride } from '../../../hooks';
 import { Icon, IconProps } from '../../Atoms/Icon';
