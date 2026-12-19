@@ -2261,6 +2261,41 @@ describe('Autocomplete Controller', () => {
 			expect((remaining[0] as HTMLInputElement).value).toBe('dress');
 		});
 
+		it('does not disturb the active tab’s fallbackQuery when it aborts mid-submit with no correction of its own', async () => {
+			const { controller, form } = await setup({ fixture: 'ac.query.dress' });
+			expect(controller.store.search.correctedQuery).toBeUndefined();
+			const submitSpy = jest.spyOn(form!, 'submit').mockImplementation(() => undefined);
+
+			jest.useFakeTimers();
+			// this tab is still loading when the submit fires, so it waits
+			controller.store.loading = true;
+			submitForm(form!);
+			// mid-load the shopper switches tabs: this tab's submit is turned off and the now-active tab stages its correction
+			controller.config.settings!.bind!.submit = false;
+			restageFallbackFromActiveTab(form!, 'shoes');
+			controller.store.loading = false;
+			await settle();
+
+			expect(submitSpy).not.toHaveBeenCalled();
+			// the aborting tab re-reads submit before touching the form, so the active tab's input is left intact
+			const remaining = form!.querySelectorAll('input[name="fallbackQuery"]');
+			expect(remaining).toHaveLength(1);
+			expect((remaining[0] as HTMLInputElement).value).toBe('shoes');
+		});
+
+		it('re-reads the setting on Enter after the wait and aborts if the tab was switched away mid-submit', async () => {
+			const { controller, input, fireSpy } = await setup({ action: '/search', form: false });
+
+			jest.useFakeTimers();
+			pressEnter(input);
+			// shopper switches tabs while the submit waits - Snap Templates turns submit off on this tab
+			controller.config.settings!.bind!.submit = false;
+			await settle();
+
+			expect(fireSpy).not.toHaveBeenCalledWith('beforeSubmit', expect.anything());
+			expect(navigations).toEqual([]);
+		});
+
 		it('keeps searching while submit is disabled', async () => {
 			const { controller } = await setup({ settings: { bind: { submit: false } } });
 

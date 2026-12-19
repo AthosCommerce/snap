@@ -602,6 +602,11 @@ export class AutocompleteController extends AbstractController {
 					await timeout(INPUT_DELAY);
 				}
 
+				// re-read before touching the shared form: a tab switch during the wait must not disturb the active tab's input
+				if (!this.config.settings?.bind?.submit) {
+					return;
+				}
+
 				let stagedFallback: HTMLInputElement | undefined;
 				if (this.store.search.correctedQuery) {
 					stagedFallback = addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);

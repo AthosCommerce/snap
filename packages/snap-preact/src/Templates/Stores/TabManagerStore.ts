@@ -20,8 +20,8 @@ export type TabManagerTabConfig = TabConfig & { submit?: boolean };
 
 // a tab submits unless it or its shared autocomplete settings set bind.submit false (shared with createSnapConfig)
 export const isAutocompleteTabSubmitEnabled = (
-	tabSettings?: { bind?: { submit?: boolean } },
-	sharedSettings?: { bind?: { submit?: boolean } }
+	tabSettings?: SubmittableConfig['settings'],
+	sharedSettings?: SubmittableConfig['settings']
 ): boolean => (tabSettings?.bind?.submit ?? sharedSettings?.bind?.submit) !== false;
 
 export type Tab = {
@@ -31,7 +31,7 @@ export type Tab = {
 	siteId: string;
 	prefetch: boolean;
 	label?: string;
-	// configured redirects, restored whenever the tab becomes active again
+	// configured redirects (search tabs only - setRedirects skips autocomplete), restored when the tab becomes active
 	redirects: RedirectSettings;
 	submit: boolean;
 };
