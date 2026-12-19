@@ -535,6 +535,85 @@ describe('createSnapConfig with custom plugins', () => {
 		expect(snapConfig.controllers?.autocomplete?.[1]?.targeters?.length).toBe(1);
 	});
 
+	it('should let only the default autocomplete tab start able to submit, ignoring what a non-default tab asks for', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				tabs: [
+					// a non-default tab asking to submit is still held off until it becomes active
+					{ id: 'acFirst', siteId: 'abc123', param: 'first', settings: { bind: { submit: true } } },
+					{ id: 'acSecond', siteId: 'xyz789', param: 'second', default: true },
+					{ id: 'acThird', siteId: 'def456', param: 'third' },
+				],
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		// controllers bind to the input before the tab manager exists, so only the default tab starts able to submit
+		expect(snapConfig.controllers?.autocomplete?.map((controller) => controller.config?.settings?.bind?.submit)).toEqual([false, true, false]);
+	});
+
+	it('should keep a configured bind.submit:false off even on the default tab', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				tabs: [
+					{ id: 'acFirst', siteId: 'abc123', param: 'first' },
+					// the default tab opts out of handling submit - Snap Templates must not force it back on
+					{ id: 'acSecond', siteId: 'xyz789', param: 'second', default: true, settings: { bind: { submit: false } } },
+					{ id: 'acThird', siteId: 'def456', param: 'third' },
+				],
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		expect(snapConfig.controllers?.autocomplete?.map((controller) => controller.config?.settings?.bind?.submit)).toEqual([false, false, false]);
+	});
+
+	it('should keep the configured bind.submit:false on a single autocomplete', () => {
+		const config: SnapTemplatesConfigUnlocked = {
+			unlocked: true,
+			config: {
+				platform: 'other',
+				siteId: 'test123',
+			},
+			theme: {
+				extends: 'base',
+			},
+			autocomplete: {
+				targets: [{ inputSelector: '#autocomplete', component: 'AutocompleteFixed' }],
+				// an integrator handling submit itself opts out - Snap Templates no longer overrides this
+				settings: { bind: { submit: false } },
+			},
+		};
+
+		const templatesStore = new TemplatesStore({ config });
+		const snapConfig = createSnapConfig(config, templatesStore);
+
+		expect(snapConfig.controllers?.autocomplete).toHaveLength(1);
+		expect(snapConfig.controllers?.autocomplete?.[0]?.config?.settings?.bind?.submit).toBe(false);
+	});
+
 	it('should attach the search targeters to the tab the url marks as active', () => {
 		const originalLocation = window.location.href;
 		window.history.replaceState(null, '', `/?${TAB_ID_DEFAULT_PARAM}=blog`);

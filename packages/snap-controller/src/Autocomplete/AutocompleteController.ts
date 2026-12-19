@@ -526,6 +526,11 @@ export class AutocompleteController extends AbstractController {
 		input: {
 			enterKey: async (e: KeyboardEvent): Promise<boolean | undefined> => {
 				if (e.keyCode == KEY_ENTER) {
+					// Snap Templates toggles bind.submit per active tab, so re-read it on each submit and after the waits below
+					if (!this.config.settings?.bind?.submit) {
+						return;
+					}
+
 					const input = e.target as HTMLInputElement;
 					let actionUrl = this.store.services.urlManager;
 
@@ -545,6 +550,10 @@ export class AutocompleteController extends AbstractController {
 
 					// wait for input delay
 					await timeout(INPUT_DELAY + 1);
+
+					if (!this.config.settings?.bind?.submit) {
+						return;
+					}
 
 					try {
 						await this.eventManager.fire('beforeSubmit', {
@@ -579,6 +588,10 @@ export class AutocompleteController extends AbstractController {
 				});
 			},
 			formSubmit: async (e: SubmitEvent): Promise<void> => {
+				if (!this.config.settings?.bind?.submit) {
+					return;
+				}
+
 				const form = e.target as HTMLFormElement;
 				const input: HTMLInputElement | null = form.querySelector(`input[${INPUT_ATTRIBUTE}]`);
 
@@ -589,13 +602,26 @@ export class AutocompleteController extends AbstractController {
 					await timeout(INPUT_DELAY);
 				}
 
-				// set fallbackQuery to the correctedQuery
+				// re-read before touching the shared form: a tab switch during the wait must not disturb the active tab's input
+				if (!this.config.settings?.bind?.submit) {
+					return;
+				}
+
+				let stagedFallback: HTMLInputElement | undefined;
 				if (this.store.search.correctedQuery) {
-					addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+					stagedFallback = addHiddenFormInput(form, PARAM_FALLBACK_QUERY, this.store.search.correctedQuery.string);
+				} else {
+					form.querySelector(`input[type="hidden"][name="${PARAM_FALLBACK_QUERY}"]`)?.remove();
 				}
 
 				// wait for input delay
 				await timeout(INPUT_DELAY + 1);
+
+				if (!this.config.settings?.bind?.submit) {
+					// remove only the element we staged; a no-op if a newer active tab already replaced it
+					stagedFallback?.remove();
+					return;
+				}
 
 				try {
 					await this.eventManager.fire('beforeSubmit', {
@@ -755,10 +781,10 @@ export class AutocompleteController extends AbstractController {
 			let formActionUrl: string | undefined;
 
 			if (this.config.action) {
-				this.config.settings?.bind?.submit && input.addEventListener('keydown', this.handlers.input.enterKey);
+				input.addEventListener('keydown', this.handlers.input.enterKey);
 				formActionUrl = this.config.action;
 			} else if (form) {
-				this.config.settings?.bind?.submit && form.addEventListener('submit', this.handlers.input.formSubmit as unknown as EventListener);
+				form.addEventListener('submit', this.handlers.input.formSubmit as unknown as EventListener);
 				formActionUrl = form.action || '';
 
 				// serializeForm will include additional form element in our urlManager as globals
@@ -1026,7 +1052,7 @@ export class AutocompleteController extends AbstractController {
 	};
 }
 
-function addHiddenFormInput(form: HTMLFormElement, name: string, value: string) {
+function addHiddenFormInput(form: HTMLFormElement, name: string, value: string): HTMLInputElement {
 	const inputElem = document.createElement('input');
 	inputElem.type = 'hidden';
 	inputElem.name = name;
@@ -1037,6 +1063,9 @@ function addHiddenFormInput(form: HTMLFormElement, name: string, value: string) 
 
 	// append form element
 	form.append(inputElem);
+
+	// return the element so the caller can remove exactly the one it staged
+	return inputElem;
 }
 
 async function timeout(time: number): Promise<void> {

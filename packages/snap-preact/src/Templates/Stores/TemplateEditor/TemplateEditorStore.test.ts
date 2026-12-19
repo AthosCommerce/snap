@@ -71,6 +71,32 @@ describe('TemplateEditorStore', () => {
 		expect(store.initial.theme.variables.colors.accent).toBe('#00aeef');
 	});
 
+	it('keeps the live bind.submit when an editor change rebuilds an autocomplete controller config', () => {
+		const store = new TemplateEditorStore({ templatesStore: createTemplatesStore() as any });
+
+		// the default tab starts able to submit and has a history setting the editor can change
+		const controller: any = {
+			type: 'autocomplete',
+			config: { settings: { bind: { submit: true }, history: { enabled: true, limit: 5 } } },
+			setConfig(cfg: any) {
+				this.config = cfg;
+			},
+		};
+
+		// init snapshot captures bind.submit: true
+		store.registerController(controller);
+
+		// the tab manager deactivates this tab at runtime, turning its submit off
+		controller.config.settings.bind.submit = false;
+
+		// the shopper changes the history setting in the editor while another tab is active
+		store.setControllerOverride({ path: ['history'], value: { enabled: false, limit: undefined, showResults: undefined }, controller });
+
+		// the setting change applies, but the rebuilt config must not resurrect submit from the init snapshot
+		expect(controller.config.settings.history.enabled).toBe(false);
+		expect(controller.config.settings.bind.submit).toBe(false);
+	});
+
 	it('keeps emptyTarget on generated search targets that set it', () => {
 		const templatesStore = createTemplatesStore([
 			new TargetStore({ target: { type: 'search', selector: '#search', component: 'Search', index: 0 } }),

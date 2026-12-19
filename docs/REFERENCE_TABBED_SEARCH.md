@@ -124,6 +124,8 @@ Keep `param` values short and URL safe - they are visible to shoppers and they p
 
 A shopper who searches from the blog tab of a tabbed autocomplete should land on the blog tab of the results page. Submitting writes the autocomplete tab's `param` to the URL, and the results page selects the search tab configured with that same `param`.
 
+A submit uses the active tab's `param` and, when that tab's catalog corrected the query, that tab's correction as the `fallbackQuery`.
+
 > [!IMPORTANT]
 > A tab for a given catalog **must be configured with the same `siteId` and the same `param` in both `search` and `autocomplete`**. Unlike `id`, which must be unique across the entire configuration, `param` is meant to be shared between the two features. An autocomplete tab whose `param` matches no search tab drops the shopper on the default tab.
 
