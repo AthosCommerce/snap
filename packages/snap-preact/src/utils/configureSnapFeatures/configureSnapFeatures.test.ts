@@ -1,5 +1,5 @@
 import type { SnapConfig } from '../../Snap';
-import { configureSnapFeatures, SHOPIFY_WEBPIXEL_STORAGE_KEY, SHOPIFY_WEBPIXEL_ATHOS_STORAGE_KEY } from './configureSnapFeatures';
+import { configureSnapFeatures } from './configureSnapFeatures';
 
 const WEBPIXEL_DO_NOT_TRACK = ['product.view', 'cart.view', 'order.transaction'];
 
@@ -17,11 +17,6 @@ describe('configureSnapFeatures', () => {
 	});
 
 	describe('Shopify web pixel tracking', () => {
-		it('has the storage keys the web pixel writes', () => {
-			expect(SHOPIFY_WEBPIXEL_STORAGE_KEY).toBe('ssWebPixel');
-			expect(SHOPIFY_WEBPIXEL_ATHOS_STORAGE_KEY).toBe('athosWebPixel');
-		});
-
 		it('adds doNotTrack events when only the athosWebPixel entry is enabled', () => {
 			window.sessionStorage.setItem('athosWebPixel', '{"enabled":true,"pixelConfigSiteId":"atabc1","siteId":"atabc1","version":"0.1.1"}');
 			expect(window.sessionStorage.getItem('ssWebPixel')).toBeNull();

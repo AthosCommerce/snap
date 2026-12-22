@@ -232,62 +232,34 @@ describe('Snap Preact Integration', () => {
 		cookies.unset(DEV_COOKIE);
 	});
 
-	it(`will register doNotTrack with the tracker when ssWebPixel storage is found`, async () => {
-		// set up
-		const mockStorage: {
-			[key: string]: string;
-		} = {};
-		global.Storage.prototype.setItem = jest.fn((key, value) => {
-			mockStorage[key] = value;
-		});
-		global.Storage.prototype.getItem = jest.fn((key) => mockStorage[key]);
+	it.each([SHOPIFY_WEBPIXEL_STORAGE_KEY, SHOPIFY_WEBPIXEL_ATHOS_STORAGE_KEY])(
+		`will register doNotTrack with the tracker when %s storage is found`,
+		async (storageKey) => {
+			// set up
+			const mockStorage: {
+				[key: string]: string;
+			} = {};
+			const setItem = jest.spyOn(global.Storage.prototype, 'setItem').mockImplementation((key, value) => {
+				mockStorage[key] = value;
+			});
+			const getItem = jest.spyOn(global.Storage.prototype, 'getItem').mockImplementation((key) => mockStorage[key] ?? null);
 
-		// stringified web pixel identifier
-		global.Storage.prototype.setItem(SHOPIFY_WEBPIXEL_STORAGE_KEY, '{"enabled":true,"siteId":"abc123","version":"0.1.1"}');
-		// end set up
+			// stringified web pixel identifier
+			const webPixel = '{"enabled":true,"siteId":"abc123","version":"0.1.1"}';
+			global.Storage.prototype.setItem(storageKey, webPixel);
+			expect(mockStorage).toStrictEqual({ [storageKey]: webPixel });
+			// end set up
 
-		const snap = new Snap(baseConfig);
-		// @ts-ignore private
-		expect(snap.config.tracker?.config?.doNotTrack).toBeDefined();
-		// @ts-ignore private
-		expect(snap.config.tracker?.config?.doNotTrack).toHaveLength(3);
+			const snap = new Snap(baseConfig);
+			// @ts-ignore private
+			expect(snap.config.tracker?.config?.doNotTrack).toStrictEqual(['product.view', 'cart.view', 'order.transaction']);
 
-		// @ts-ignore private
-		expect(snap.tracker.doNotTrack).toStrictEqual(['product.view', 'cart.view', 'order.transaction']);
+			// @ts-ignore private
+			expect(snap.tracker.doNotTrack).toStrictEqual(['product.view', 'cart.view', 'order.transaction']);
 
-		// clean up
-		// return our mocks to their original values
-		// 🚨 THIS IS VERY IMPORTANT to avoid polluting future tests!
-		// @ts-ignore
-		global.Storage.prototype.setItem.mockRestore();
-		// @ts-ignore
-		global.Storage.prototype.getItem.mockRestore();
-	});
-
-	it(`will register doNotTrack with the tracker when athosWebPixel storage is found`, async () => {
-		// set up
-		const mockStorage: {
-			[key: string]: string;
-		} = {};
-		const setItem = jest.spyOn(global.Storage.prototype, 'setItem').mockImplementation((key, value) => {
-			mockStorage[key] = value;
-		});
-		const getItem = jest.spyOn(global.Storage.prototype, 'getItem').mockImplementation((key) => mockStorage[key] ?? null);
-
-		// stringified web pixel identifier (written for siteIds starting with 'at')
-		global.Storage.prototype.setItem(SHOPIFY_WEBPIXEL_ATHOS_STORAGE_KEY, '{"enabled":true,"siteId":"atabc1","version":"0.1.1"}');
-		expect(mockStorage).toStrictEqual({ athosWebPixel: '{"enabled":true,"siteId":"atabc1","version":"0.1.1"}' });
-		// end set up
-
-		const snap = new Snap(baseConfig);
-		// @ts-ignore private
-		expect(snap.config.tracker?.config?.doNotTrack).toStrictEqual(['product.view', 'cart.view', 'order.transaction']);
-
-		// @ts-ignore private
-		expect(snap.tracker.doNotTrack).toStrictEqual(['product.view', 'cart.view', 'order.transaction']);
-
-		// clean up - return our mocks to their original values to avoid polluting future tests
-		setItem.mockRestore();
-		getItem.mockRestore();
-	});
+			// clean up - return our mocks to their original values to avoid polluting future tests
+			setItem.mockRestore();
+			getItem.mockRestore();
+		}
+	);
 });
