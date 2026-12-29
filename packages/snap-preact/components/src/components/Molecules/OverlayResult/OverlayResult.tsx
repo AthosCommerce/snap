@@ -7,7 +7,7 @@ import classnames from 'classnames';
 import { Image, ImageProps } from '../../Atoms/Image';
 import { Price, PriceProps } from '../../Atoms/Price';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
-import { defined, cloneWithProps, mergeProps, mergeStyles } from '../../../utilities';
+import { defined, cloneWithProps, mergeProps, mergeStyles, getResultImageUrl } from '../../../utilities';
 import { filters } from '@athoscommerce/snap-toolbox';
 import { ComponentProps, StyleScript } from '../../../types';
 import { CalloutBadge, CalloutBadgeProps } from '../CalloutBadge';
@@ -152,6 +152,7 @@ export const OverlayResult = observer((properties: OverlayResultProps) => {
 		hideImage,
 		detailSlot,
 		fallback,
+		useMatchedImage,
 		disableStyles,
 		className,
 		internalClassName,
@@ -234,7 +235,7 @@ export const OverlayResult = observer((properties: OverlayResultProps) => {
 			// default props
 			internalClassName: 'ss__overlay-result__image',
 			alt: core?.name || '',
-			src: core?.imageUrl || '',
+			src: getResultImageUrl(result, { useMatchedImage }),
 			// inherited props
 			...defined({
 				disableStyles,
@@ -441,6 +442,7 @@ export type OverlayResultTemplatesLegalProps = {
 	addToCartButtonSuccessTimeout?: number;
 	detailSlot?: JSX.Element | JSX.Element[];
 	fallback?: string;
+	useMatchedImage?: boolean;
 	truncateTitle?: TruncateTitleProps;
 	onClick?: (e: React.MouseEvent<HTMLAnchorElement, Event>) => void;
 };

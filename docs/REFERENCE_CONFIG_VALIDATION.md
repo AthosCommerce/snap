@@ -131,7 +131,7 @@ The rule does not check the props of an override that sets `customComponent`.
 Example messages (copied from ESLint's JSON output):
 
 ```
-"DNE" is not a valid prop for the "result" override (result resolves to ThemeComponentCascade<ResultTemplatesLegalProps, ThemeComponentsRestricted>). Must be one of: hideBadge, hideTitle, hideImage, hidePricing, hideRating, hideVariantSelections, hideAddToCartButton, hideQuickviewButton, addToCartButtonText, onAddToCartClick, onQuickviewClick, addToCartButtonSuccessText, addToCartButtonSuccessTimeout, detailSlot, fallback, layout, truncateTitle, onClick.
+"DNE" is not a valid prop for the "result" override (result resolves to ThemeComponentCascade<ResultTemplatesLegalProps, ThemeComponentsRestricted>). Must be one of: hideBadge, hideTitle, hideImage, hidePricing, hideRating, hideVariantSelections, hideAddToCartButton, hideQuickviewButton, addToCartButtonText, onAddToCartClick, onQuickviewClick, addToCartButtonSuccessText, addToCartButtonSuccessTimeout, detailSlot, fallback, useMatchedImage, layout, truncateTitle, onClick.
 
 "search, searchHorizontal" mixes component types (search vs searchHorizontal). Comma-separated selectors must all target the same component type, since the override props resolve against that component.
 ```
