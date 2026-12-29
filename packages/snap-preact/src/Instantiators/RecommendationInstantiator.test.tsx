@@ -8,6 +8,9 @@ import { MockClient } from '@athoscommerce/snap-shared';
 import { Next } from '@athoscommerce/snap-event-manager';
 import { waitFor } from '@testing-library/preact';
 
+// mocks fetch so the beacon client does not make network requests
+jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+
 const DEFAULT_PROFILE = 'trending';
 const CART_COOKIE = 'ssCartProducts';
 

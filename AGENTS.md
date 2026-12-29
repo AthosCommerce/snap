@@ -180,6 +180,8 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 - Demo Cypress needs the dev server running (`start-server-and-test` handles this automatically). To iterate quickly, start it once (`npm run dev` in `snap-preact-demo`, wait for `https://localhost:2222`) and then run `npx cypress run --project tests` directly.
 - `--spec` paths resolve against the current working directory, not `--project`, so from `snap-preact-demo` they must start with `tests/cypress/e2e/...`.
 - CI sets `NODE_OPTIONS="--max-old-space-size=4096"` for tests.
+- **Unit tests stay offline.** `packages/snap-shared/src/test/offline.ts`, loaded for every package through `jest.base.config.json`, refuses any connection to another machine and fails the test, naming the address. Localhost still works. A package config that sets its own `setupFilesAfterEnv` must spread the base one first, as `snap-preact` does.
+- **Stub the tracker's requests** in any test that creates a real `Tracker`, or a controller, `Snap` or instantiator without one: `jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response))` at the top of the file, or in a `beforeEach` if the file calls `jest.restoreAllMocks()`. Beacon sends events and the preflight 300 ms late, so a refusal can be reported in a later test than the one that caused it.
 
 ### Cypress traps
 

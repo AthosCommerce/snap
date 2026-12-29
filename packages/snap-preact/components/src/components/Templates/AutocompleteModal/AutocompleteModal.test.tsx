@@ -9,6 +9,9 @@ import { waitFor } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { AutocompleteModal, AutocompleteModalProps } from './AutocompleteModal';
 
+// mocks fetch so the beacon client does not make network requests
+jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+
 describe('AutocompleteModal Component', () => {
 	jest.setTimeout(10000);
 	const globals = { siteId: '8uyt2m' };

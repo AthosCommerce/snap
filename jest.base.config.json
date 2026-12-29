@@ -8,6 +8,7 @@
 	"coveragePathIgnorePatterns": ["<rootDir>/dist/"],
 	"testEnvironment": "jsdom",
 	"roots": ["<rootDir>/src"],
+	"setupFilesAfterEnv": ["<rootDir>/../snap-shared/src/test/offline.ts"],
 	"moduleNameMapper": {
 		"^@athoscommerce/snap-preact$": "<rootDir>/../snap-preact/src",
 		"^@athoscommerce/snap-preact/components$": "<rootDir>/../snap-preact/components/src",
