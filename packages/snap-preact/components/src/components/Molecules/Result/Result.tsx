@@ -7,7 +7,7 @@ import classnames from 'classnames';
 import { Image, ImageProps } from '../../Atoms/Image';
 import { Price, PriceProps } from '../../Atoms/Price';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
-import { defined, cloneWithProps, mergeProps, mergeStyles } from '../../../utilities';
+import { defined, cloneWithProps, mergeProps, mergeStyles, getResultImageUrl } from '../../../utilities';
 import { filters } from '@athoscommerce/snap-toolbox';
 import { ComponentProps, ResultsLayout, StyleScript } from '../../../types';
 import { CalloutBadge, CalloutBadgeProps } from '../../Molecules/CalloutBadge';
@@ -107,6 +107,7 @@ export const Result = observer((properties: ResultProps) => {
 		hideImage,
 		detailSlot,
 		fallback,
+		useMatchedImage,
 		disableStyles,
 		className,
 		internalClassName,
@@ -136,15 +137,6 @@ export const Result = observer((properties: ResultProps) => {
 	}
 
 	const core = result?.display?.mappings.core || result?.mappings?.core;
-	// matchedImageUrl is picked by the API per request, so it goes stale once the image changes in the browser:
-	// - a variant becomes active (swatch pick or preselection). Checked directly, because a variant's image
-	//   can be the same file as the result's own image and the comparison below would not see it
-	// - a mask replaces the image (for example a hover image)
-	const variantIsActive = Boolean(result?.variants?.active);
-	const maskReplacedImage = core?.imageUrl !== result?.mappings?.core?.imageUrl;
-	// narrowed by hand until the pinned snapi-types declares matchedImageUrl on the core mappings
-	const matchedImageUrl = core && 'matchedImageUrl' in core && typeof core.matchedImageUrl == 'string' ? core.matchedImageUrl : '';
-	const imageSrc = (!variantIsActive && !maskReplacedImage && matchedImageUrl) || core?.imageUrl || '';
 
 	const [addedToCart, setAddedToCart] = useState(false);
 
@@ -198,7 +190,7 @@ export const Result = observer((properties: ResultProps) => {
 			// default props
 			internalClassName: 'ss__result__image',
 			alt: core?.name || '',
-			src: imageSrc,
+			src: getResultImageUrl(result, { useMatchedImage }),
 			// inherited props
 			...defined({
 				disableStyles,
@@ -431,6 +423,7 @@ export type ResultTemplatesLegalProps = {
 	addToCartButtonSuccessTimeout?: number;
 	detailSlot?: JSX.Element | JSX.Element[];
 	fallback?: string;
+	useMatchedImage?: boolean;
 	layout?: keyof typeof ResultsLayout | ResultsLayout;
 	truncateTitle?: TruncateTitleProps;
 	onClick?: (e: React.MouseEvent<HTMLAnchorElement, Event>) => void;

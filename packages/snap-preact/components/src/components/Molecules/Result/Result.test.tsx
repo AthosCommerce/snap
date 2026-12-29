@@ -128,23 +128,7 @@ describe('Result Component', () => {
 		expect(imageElement).toHaveAttribute('src', FALLBACK_IMAGE_URL);
 	});
 
-	it('renders the matched image when the result has no image of its own', () => {
-		const response = JSON.parse(JSON.stringify(searchResponse));
-		const core = response.search.results[0].mappings.core;
-		delete core.imageUrl;
-		core.matchedImageUrl = 'https://example.com/matched.jpg';
-		const results = new SearchResultStore({
-			config: { id: 'test' },
-			state: { loaded: false },
-			data: { search: response.search, meta: response.meta },
-		});
-
-		const rendered = render(<Result result={results[0] as Product} />);
-		const imageElement = rendered.container.querySelector('.ss__result .ss__result__image-wrapper .ss__image img');
-		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
-	});
-
-	it('renders the matched image when the result also has its own image', () => {
+	it("renders the result's own image by default when there is a matched image", () => {
 		const response = JSON.parse(JSON.stringify(searchResponse));
 		const core = response.search.results[0].mappings.core;
 		core.imageUrl = 'https://example.com/own.jpg';
@@ -157,10 +141,62 @@ describe('Result Component', () => {
 
 		const rendered = render(<Result result={results[0] as Product} />);
 		const imageElement = rendered.container.querySelector('.ss__result .ss__result__image-wrapper .ss__image img');
+		expect(imageElement).toHaveAttribute('src', 'https://example.com/own.jpg');
+	});
+
+	it('renders the matched image when useMatchedImage is set through the theme', () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		core.imageUrl = 'https://example.com/own.jpg';
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+
+		const rendered = render(
+			<ThemeProvider theme={{ components: { result: { useMatchedImage: true } } }}>
+				<Result result={results[0] as Product} />
+			</ThemeProvider>
+		);
+		const imageElement = rendered.container.querySelector('.ss__result .ss__result__image-wrapper .ss__image img');
 		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
 	});
 
-	it("renders the active variant's image instead of the matched image", async () => {
+	it('renders the matched image with useMatchedImage when the result has no image of its own', () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		delete core.imageUrl;
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+
+		const rendered = render(<Result result={results[0] as Product} useMatchedImage />);
+		const imageElement = rendered.container.querySelector('.ss__result .ss__result__image-wrapper .ss__image img');
+		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
+	});
+
+	it('renders the matched image with useMatchedImage when the result also has its own image', () => {
+		const response = JSON.parse(JSON.stringify(searchResponse));
+		const core = response.search.results[0].mappings.core;
+		core.imageUrl = 'https://example.com/own.jpg';
+		core.matchedImageUrl = 'https://example.com/matched.jpg';
+		const results = new SearchResultStore({
+			config: { id: 'test' },
+			state: { loaded: false },
+			data: { search: response.search, meta: response.meta },
+		});
+
+		const rendered = render(<Result result={results[0] as Product} useMatchedImage />);
+		const imageElement = rendered.container.querySelector('.ss__result .ss__result__image-wrapper .ss__image img');
+		expect(imageElement).toHaveAttribute('src', 'https://example.com/matched.jpg');
+	});
+
+	it("renders the active variant's image instead of the matched image with useMatchedImage", async () => {
 		const response = JSON.parse(JSON.stringify(searchResponse));
 		const result = response.search.results[0];
 		result.mappings.core.imageUrl = 'https://example.com/own.jpg';
@@ -182,7 +218,7 @@ describe('Result Component', () => {
 		});
 		const product = results[0] as Product;
 
-		const rendered = render(<Result result={product} />);
+		const rendered = render(<Result result={product} useMatchedImage />);
 		const imageSelector = '.ss__result .ss__result__image-wrapper .ss__image img';
 		expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/matched.jpg');
 
@@ -193,7 +229,7 @@ describe('Result Component', () => {
 		});
 	});
 
-	it('renders an image set through the result mask instead of the matched image', async () => {
+	it('renders an image set through the result mask instead of the matched image with useMatchedImage', async () => {
 		const response = JSON.parse(JSON.stringify(searchResponse));
 		const core = response.search.results[0].mappings.core;
 		core.imageUrl = 'https://example.com/own.jpg';
@@ -205,7 +241,7 @@ describe('Result Component', () => {
 		});
 		const product = results[0] as Product;
 
-		const rendered = render(<Result result={product} />);
+		const rendered = render(<Result result={product} useMatchedImage />);
 		const imageSelector = '.ss__result .ss__result__image-wrapper .ss__image img';
 		expect(rendered.container.querySelector(imageSelector)).toHaveAttribute('src', 'https://example.com/matched.jpg');
 

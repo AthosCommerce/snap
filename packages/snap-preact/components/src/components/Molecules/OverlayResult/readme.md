@@ -158,7 +158,14 @@ The `fallback` prop will be passed to the `<Image />` sub-component. If the prim
 <OverlayResult result={controller.store.results[0]} fallback={'https://www.example.com/imgs/placeholder.jpg'} />
 ```
 
-The image is `result.mappings.core.matchedImageUrl` when the API returns one, otherwise `result.mappings.core.imageUrl`. An active variant's image, or an image set through `result.mask`, is shown instead of the matched image. The `fallback` image is shown when none is set.
+### useMatchedImage
+The `useMatchedImage` prop will display `result.mappings.core.matchedImageUrl` as the image when the API returns one, instead of `result.mappings.core.imageUrl`. An active variant's image, or an image set through `result.mask`, is still displayed instead.
+
+```tsx
+<OverlayResult result={controller.store.results[0]} useMatchedImage={true} />
+```
+
+The matched image can be the parent product's image, and can be the full size image where `imageUrl` is a resized one. An image set directly on `result.mappings.core.imageUrl` (for example in an `afterStore` middleware) is not detected, so the matched image is displayed.
 
 ### truncateTitle
 The `truncateTitle` prop utililizes the truncate filter from the snap-toolbox to allow you truncate the product title at a certain character length, and optionally append an additional string such as "..."

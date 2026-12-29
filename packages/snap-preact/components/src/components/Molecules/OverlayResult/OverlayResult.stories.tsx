@@ -207,6 +207,17 @@ export default {
 			},
 			control: { type: 'text' },
 		},
+		useMatchedImage: {
+			description: 'Use matchedImageUrl as the result image',
+			table: {
+				category: 'Templates Legal',
+				type: {
+					summary: 'boolean',
+				},
+				defaultValue: { summary: false },
+			},
+			control: { type: 'boolean' },
+		},
 		truncateTitle: {
 			defaultValue: {},
 			description: 'truncate title options object',
