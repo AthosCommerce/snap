@@ -2,7 +2,9 @@
  * @jest-environment node
  */
 // the node environment, so that `fetch` below is Node's own and not a polyfill
+import { spawnSync } from 'child_process';
 import net from 'net';
+import path from 'path';
 import { failIfRefused } from './offline';
 
 // 203.0.113.0/24 is reserved for documentation, and is refused before anything is looked up or sent
@@ -37,6 +39,22 @@ describe('offline guard', () => {
 
 		expect(failIfRefused).toThrow(`${REMOTE}:80`);
 	});
+
+	it('fails a test whose code catches the error, after the test, in a run of its own', () => {
+		// a child Jest, so that the failure is its own and not this file's
+		const jest = require.resolve('jest/bin/jest');
+		const run = spawnSync(process.execPath, [jest, '--ci', '--testRegex', 'offline\\.fixture\\.js$'], {
+			cwd: path.resolve(__dirname, '../..'),
+			encoding: 'utf8',
+		});
+		const output = run.stdout + run.stderr;
+
+		expect(run.status).toBe(1);
+		expect(output).toContain('✕ sends a request and catches the error');
+		expect(output).toContain(`A unit test tried to reach another machine: ${REMOTE}:80. The request was refused.`);
+		expect(output).toContain('It may have been sent by an earlier test in this file');
+		expect(output).toContain("Stub it with jest.spyOn(global.window, 'fetch')");
+	}, 60000);
 
 	it('lets a connection to localhost through', async () => {
 		// nothing listens on port 1, so the connection fails in the system (ECONNREFUSED), not in the guard, which sets no code
