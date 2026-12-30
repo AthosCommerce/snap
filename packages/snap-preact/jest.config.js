@@ -18,7 +18,7 @@ module.exports = {
 		'^preact/test-utils$': '<rootDir>/../../node_modules/preact/test-utils/dist/testUtils.js',
 		'^preact/jsx-runtime$': '<rootDir>/../../node_modules/preact/jsx-runtime/dist/jsxRuntime.js',
 	},
-	setupFilesAfterEnv: ['<rootDir>/components/src/setupTests.ts'],
+	setupFilesAfterEnv: [...rootConfig.setupFilesAfterEnv, '<rootDir>/components/src/setupTests.ts'],
 	// No testTimeout here on purpose: it is a global-only Jest option, silently
 	// ignored in project config (jest warns "Unknown option"). Suites needing more
 	// than the 5s default call jest.setTimeout(10000) in-file.

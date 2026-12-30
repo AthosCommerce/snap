@@ -13,6 +13,9 @@ import { Snap, SnapConfig, DEV_COOKIE } from './Snap';
 import type { AutocompleteStore } from '@athoscommerce/snap-store-mobx';
 import { ClientGlobals } from '@athoscommerce/snap-client';
 
+// mocks fetch so the beacon client does not make network requests
+jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+
 const generateBaseConfig = (): SnapConfig => {
 	return {
 		client: {

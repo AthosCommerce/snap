@@ -11,6 +11,11 @@ import { AutocompleteControllerConfig } from '@athoscommerce/snap-controller';
 import { createAutocompleteController } from '../../../../../src/create';
 import { waitFor } from '@testing-library/preact';
 
+// mocks fetch so the beacon client does not make network requests - before each test, as some call jest.restoreAllMocks()
+beforeEach(() => {
+	jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+});
+
 describe('Autocomplete Component', () => {
 	jest.setTimeout(10000);
 	const globals = { siteId: '8uyt2m' };

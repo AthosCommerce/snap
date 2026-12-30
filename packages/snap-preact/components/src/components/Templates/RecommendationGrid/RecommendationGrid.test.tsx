@@ -14,6 +14,9 @@ import { MockClient } from '@athoscommerce/snap-shared';
 import { RecommendationController } from '@athoscommerce/snap-controller';
 import userEvent from '@testing-library/user-event';
 
+// mocks fetch so the beacon client does not make network requests
+jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+
 const globals = { siteId: '8uyt2m' };
 
 const recommendConfig: RecommendationStoreConfig = {

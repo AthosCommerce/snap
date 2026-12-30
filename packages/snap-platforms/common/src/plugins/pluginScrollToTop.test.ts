@@ -10,6 +10,9 @@ import { Logger } from '@athoscommerce/snap-logger';
 import { Tracker } from '@athoscommerce/snap-tracker';
 import { RecommendationController, SearchController } from '@athoscommerce/snap-controller';
 
+// mocks fetch so the beacon client does not make network requests
+jest.spyOn(global.window, 'fetch').mockImplementation(() => Promise.resolve({ status: 200, json: () => Promise.resolve({}) } as Response));
+
 const urlManager = new UrlManager(new QueryStringTranslator(), reactLinker);
 const services = {
 	urlManager: urlManager,
