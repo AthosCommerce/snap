@@ -7,8 +7,8 @@ import net from 'net';
 import path from 'path';
 import { failIfRefused } from './offline';
 
-// 203.0.113.0/24 is reserved for documentation, and is refused before anything is looked up or sent
-const REMOTE = '203.0.113.1';
+// reserved for examples; the guard refuses it before the name is looked up, so nothing leaves the machine
+const REMOTE = 'example.com';
 
 const connectError = (socket: net.Socket) =>
 	new Promise<NodeJS.ErrnoException>((resolve) => {
