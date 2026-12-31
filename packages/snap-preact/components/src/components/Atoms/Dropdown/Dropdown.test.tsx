@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import { h } from 'preact';
 
-import { render, waitFor } from '@testing-library/preact';
+import { act, render } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 
 import { Dropdown } from './Dropdown';
@@ -340,47 +340,52 @@ describe('Dropdown Component', () => {
 	});
 
 	it('correctly handles touch events with toggleOnHover enabled', async () => {
-		const toggleFn = jest.fn();
+		// a fake clock, so that the 300ms in which hovers are ignored after a tap pass only when the test says so
+		jest.useFakeTimers();
+		const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
-		const rendered = render(<Dropdown button={'open me'} onToggle={toggleFn} toggleOnHover />);
+		try {
+			const toggleFn = jest.fn();
 
-		const button = rendered.container.querySelector('.ss__dropdown__button')!;
-		const dropdown = rendered.container.querySelector('.ss__dropdown')!;
+			const rendered = render(<Dropdown button={'open me'} onToggle={toggleFn} toggleOnHover />);
 
-		expect(dropdown).not.toHaveClass('ss__dropdown--open');
+			const button = rendered.container.querySelector('.ss__dropdown__button')!;
+			const dropdown = rendered.container.querySelector('.ss__dropdown')!;
 
-		const touchStartEvent = new Event('touchstart', { bubbles: true });
-		button.dispatchEvent(touchStartEvent);
-
-		await userEvent.click(button);
-
-		// dropdown is opened
-		waitFor(() => {
-			expect(dropdown).toHaveClass('ss__dropdown--open');
-		});
-		expect(toggleFn).toHaveBeenCalled();
-
-		await userEvent.click(button);
-
-		// dropdown is closed
-		waitFor(() => {
 			expect(dropdown).not.toHaveClass('ss__dropdown--open');
-		});
-		expect(toggleFn).toHaveBeenCalled();
 
-		await userEvent.hover(dropdown);
+			const touchStartEvent = new Event('touchstart', { bubbles: true });
+			button.dispatchEvent(touchStartEvent);
 
-		// expect that hover will not have changed the class
-		waitFor(() => {
-			expect(dropdown).not.toHaveClass('ss__dropdown--open');
-		});
+			await user.click(button);
 
-		// hovering again will work after touchevents are reset
-		await userEvent.hover(dropdown);
-
-		waitFor(() => {
+			// dropdown is opened
 			expect(dropdown).toHaveClass('ss__dropdown--open');
-		});
+			expect(toggleFn).toHaveBeenCalledTimes(1);
+
+			await user.click(button);
+
+			// dropdown is closed
+			expect(dropdown).not.toHaveClass('ss__dropdown--open');
+			expect(toggleFn).toHaveBeenCalledTimes(2);
+
+			// the clicks left the pointer on the dropdown, so it has to leave before it can enter again
+			await user.unhover(dropdown);
+			await user.hover(dropdown);
+
+			// expect that hover will not have changed the class
+			expect(dropdown).not.toHaveClass('ss__dropdown--open');
+
+			// hovering again will work after touchevents are reset
+			await act(() => jest.advanceTimersByTime(300));
+			await user.unhover(dropdown);
+			await user.hover(dropdown);
+
+			expect(dropdown).toHaveClass('ss__dropdown--open');
+		} finally {
+			jest.runOnlyPendingTimers();
+			jest.useRealTimers();
+		}
 	});
 
 	it('renders content in a portal when usePortal is true', async () => {

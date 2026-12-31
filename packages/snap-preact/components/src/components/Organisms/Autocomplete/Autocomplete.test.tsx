@@ -903,8 +903,8 @@ describe('Autocomplete Component', () => {
 			},
 		];
 
-		langOptions.forEach(async (option) => {
-			langObjs.forEach(async (langObj) => {
+		for (const option of langOptions) {
+			for (const langObj of langObjs) {
 				const lang = {
 					[`${option}`]: langObj,
 				};
@@ -984,8 +984,8 @@ describe('Autocomplete Component', () => {
 				expect(titleSatisfied).toBeTruthy();
 
 				jest.restoreAllMocks();
-			});
-		});
+			}
+		}
 	});
 
 	it('noresultstext lang works', async () => {
@@ -1048,62 +1048,63 @@ describe('Autocomplete Component', () => {
 
 		await waitFor(() => {
 			expect(controller.store.search.query?.string).toBe('efjii4iieiiedid');
-
-			langObjs.forEach(async (langObj) => {
-				const lang = {
-					[`noResultsText`]: langObj,
-				};
-
-				let valueSatisfied = false;
-				let altSatisfied = false;
-				let labelSatisfied = false;
-				let valueTextSatisfied = false;
-				let titleSatisfied = false;
-
-				const rendered = render(<Autocomplete lang={lang} {...args} />, { container });
-
-				const autocomplete = rendered.container.querySelector('.ss__autocomplete');
-				expect(autocomplete).toBeInTheDocument();
-
-				const langElems = rendered.container.querySelectorAll(`[ss-lang=noResultsText]`);
-				expect(langElems.length).toBeGreaterThan(0);
-
-				langElems.forEach((elem) => {
-					if (typeof langObj.value == 'function') {
-						expect(valueMock).toHaveBeenCalledWith({
-							controller: controller,
-						});
-						if (elem?.innerHTML == value) {
-							valueSatisfied = true;
-						}
-					} else {
-						if (elem?.innerHTML == langObj.value) {
-							valueSatisfied = true;
-						}
-					}
-					if (elem.getAttribute('alt') == altText) {
-						altSatisfied = true;
-					}
-					if (elem.getAttribute('aria-label') == ariaLabel) {
-						labelSatisfied = true;
-					}
-					if (elem.getAttribute('aria-valuetext') == ariaValueText) {
-						valueTextSatisfied = true;
-					}
-					if (elem.getAttribute('title') == title) {
-						titleSatisfied = true;
-					}
-				});
-
-				expect(valueSatisfied).toBeTruthy();
-				expect(altSatisfied).toBeTruthy();
-				expect(labelSatisfied).toBeTruthy();
-				expect(valueTextSatisfied).toBeTruthy();
-				expect(titleSatisfied).toBeTruthy();
-
-				jest.restoreAllMocks();
-			});
 		});
+
+		// not inside the waitFor: each render changes the DOM, which makes waitFor try again, so a failing check would never end
+		for (const langObj of langObjs) {
+			const lang = {
+				[`noResultsText`]: langObj,
+			};
+
+			let valueSatisfied = false;
+			let altSatisfied = false;
+			let labelSatisfied = false;
+			let valueTextSatisfied = false;
+			let titleSatisfied = false;
+
+			const rendered = render(<Autocomplete lang={lang} {...args} />, { container });
+
+			const autocomplete = rendered.container.querySelector('.ss__autocomplete');
+			expect(autocomplete).toBeInTheDocument();
+
+			const langElems = rendered.container.querySelectorAll(`[ss-lang=noResultsText]`);
+			expect(langElems.length).toBeGreaterThan(0);
+
+			langElems.forEach((elem) => {
+				if (typeof langObj.value == 'function') {
+					expect(valueMock).toHaveBeenCalledWith({
+						controller: controller,
+					});
+					if (elem?.innerHTML == value) {
+						valueSatisfied = true;
+					}
+				} else {
+					if (elem?.innerHTML == langObj.value) {
+						valueSatisfied = true;
+					}
+				}
+				if (elem.getAttribute('alt') == altText) {
+					altSatisfied = true;
+				}
+				if (elem.getAttribute('aria-label') == ariaLabel) {
+					labelSatisfied = true;
+				}
+				if (elem.getAttribute('aria-valuetext') == ariaValueText) {
+					valueTextSatisfied = true;
+				}
+				if (elem.getAttribute('title') == title) {
+					titleSatisfied = true;
+				}
+			});
+
+			expect(valueSatisfied).toBeTruthy();
+			expect(altSatisfied).toBeTruthy();
+			expect(labelSatisfied).toBeTruthy();
+			expect(valueTextSatisfied).toBeTruthy();
+			expect(titleSatisfied).toBeTruthy();
+
+			jest.restoreAllMocks();
+		}
 	});
 
 	describe('AutoComplete theming works', () => {

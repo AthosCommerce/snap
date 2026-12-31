@@ -94,7 +94,7 @@ Coverage is opt-in, since instrumenting every file slows the run:
 npm run test:coverage
 ```
 
-Jest runs transpile-only, so it does not report type errors. Test files are type-checked separately (nothing else in the repo covers them — the build and lint configs both exclude `*.test.ts`):
+Jest runs transpile-only, so it does not report type errors. Test files are type-checked separately (nothing else in the repo does it — the build excludes `*.test.ts`, and lint only refuses tests that check nothing, such as a matcher without parentheses):
 
 ```shell
 npm run typecheck:tests

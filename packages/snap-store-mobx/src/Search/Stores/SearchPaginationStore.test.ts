@@ -118,8 +118,8 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.pageSizeOptions).toBeDefined;
-		expect(pagination.pageSizeOptions[0].label).toBeDefined;
+		expect(pagination.pageSizeOptions).toBeDefined();
+		expect(pagination.pageSizeOptions[0].label).toBeDefined();
 		expect(pagination.pageSizeOptions[0].value).toBeGreaterThan(0);
 		expect(pagination.pageSizeOptions[0].active).toBeDefined();
 		expect(pagination.pageSizeOptions[0].url).toBeDefined();
@@ -202,7 +202,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.begin).toBeDefined;
+		expect(pagination.begin).toBeDefined();
 		expect(pagination.begin).toBe(1);
 	});
 
@@ -216,7 +216,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.begin).toBeDefined;
+		expect(pagination.begin).toBeDefined();
 		expect(pagination.begin).toBe(217);
 	});
 
@@ -229,7 +229,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.end).toBeDefined;
+		expect(pagination.end).toBeDefined();
 
 		expect(pagination.end).toEqual(searchData.search.pagination?.pageSize! * searchData.search.pagination?.page!);
 		expect(pagination.end).toEqual(pagination.pageSize * pagination.page);
@@ -274,7 +274,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.totalPages).toBeDefined;
+		expect(pagination.totalPages).toBeDefined();
 		expect(pagination.totalPages).toEqual(Math.ceil(searchData.search.pagination?.totalResults! / searchData.search.pagination?.pageSize!));
 	});
 
@@ -287,7 +287,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.multiplePages).toBeDefined;
+		expect(pagination.multiplePages).toBeDefined();
 		expect(pagination.multiplePages).toEqual(Boolean(searchData.search.pagination?.pageSize! < searchData.search.pagination?.totalResults!));
 	});
 
@@ -300,10 +300,10 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.current).toBeDefined;
+		expect(pagination.current).toBeDefined();
 		expect(pagination.current.number).toBeGreaterThan(0);
 		expect(pagination.current.number).toBeLessThanOrEqual(pagination.last.number);
-		expect(pagination.current.active).toBeTruthy;
+		expect(pagination.current.active).toBeTruthy();
 
 		expect(pagination.current.url).toBeDefined();
 		expect(pagination.current.url.href).not.toMatch('page');
@@ -318,7 +318,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.first).toBeDefined;
+		expect(pagination.first).toBeDefined();
 		expect(pagination.first.number).toEqual(1);
 		expect(pagination.first.active).toEqual(Boolean(searchData.search.pagination?.page === 1));
 	});
@@ -332,7 +332,7 @@ describe('Pagination Store', () => {
 				meta: searchData.meta,
 			},
 		});
-		expect(pagination.last).toBeDefined;
+		expect(pagination.last).toBeDefined();
 		expect(pagination.last.number).toEqual(pagination.totalPages);
 		expect(pagination.last.active).toEqual(Boolean(pagination.totalPages === searchData.search.pagination?.page));
 	});
@@ -362,7 +362,7 @@ describe('Pagination Store', () => {
 			},
 		});
 
-		expect(pagination.next).toBeDefined;
+		expect(pagination.next).toBeDefined();
 		expect(pagination.next?.number).toEqual(searchData.search.pagination?.page! + 1);
 	});
 
@@ -390,7 +390,7 @@ describe('Pagination Store', () => {
 			},
 		});
 
-		expect(pagination.previous).toBeDefined;
+		expect(pagination.previous).toBeDefined();
 		expect(pagination.previous?.number).toEqual(searchData.search.pagination?.page! - 1);
 	});
 

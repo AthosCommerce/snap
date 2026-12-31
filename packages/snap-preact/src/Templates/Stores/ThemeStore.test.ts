@@ -334,7 +334,7 @@ describe('ThemeStore', () => {
 		});
 
 		// assertions on 'test' theme
-		expect(merged.components?.results?.columns == 5);
+		expect((merged.components as any)['*results'].columns).toBe(5);
 	});
 
 	it('can get theme with overrides applied', () => {
