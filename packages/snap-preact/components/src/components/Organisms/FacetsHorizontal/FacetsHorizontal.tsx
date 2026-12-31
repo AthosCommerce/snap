@@ -238,6 +238,7 @@ export const FacetsHorizontal = observer((properties: FacetsHorizontalProps) => 
 		slideout: {
 			// default props
 			internalClassName: 'ss__facets-horizontal__slideout',
+			bodyClassName: 'ssSidebarOpen',
 			onChange: (active: boolean) => setSidebarOpenState(active),
 			// inherited props
 			...defined({

@@ -118,6 +118,7 @@ export const AutocompleteSlideout = observer((properties: AutocompleteSlideoutPr
 			overlayColor: overlayColor,
 			slideDirection: slideDirection,
 			buttonSelector: buttonSelector,
+			bodyClassName: 'ssAutocompleteOpen',
 			// inherited props
 			...defined({
 				disableStyles,

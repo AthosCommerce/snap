@@ -346,4 +346,76 @@ describe('Modal Component', () => {
 			expect(modal).not.toHaveClass('ss__modal--open');
 		});
 	});
+
+	describe('bodyClassName', () => {
+		beforeEach(() => {
+			document.body.className = 'siteClass';
+		});
+
+		afterEach(() => {
+			document.body.className = '';
+		});
+
+		it('adds the class to body while open and removes it when toggled closed', async () => {
+			const rendered = render(<Modal button={'open me'} bodyClassName="ssTestOpen" />);
+			const button = rendered.container.querySelector('.ss__modal__button')!;
+			expect(document.body.className).toBe('siteClass');
+
+			await userEvent.click(button);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			await userEvent.click(button);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('removes the class when the overlay is clicked', async () => {
+			const rendered = render(<Modal button={'open me'} bodyClassName="ssTestOpen" startOpen />);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			const overlay = rendered.container.querySelector('.ss__overlay')!;
+			await userEvent.click(overlay);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('follows the open prop and removes the class on unmount', () => {
+			const rendered = render(<Modal button={'open me'} bodyClassName="ssTestOpen" open={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Modal button={'open me'} bodyClassName="ssTestOpen" open={true} />);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			rendered.rerender(<Modal button={'open me'} bodyClassName="ssTestOpen" open={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Modal button={'open me'} bodyClassName="ssTestOpen" open={true} />);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds the default ssModalOpen class without the prop', () => {
+			const rendered = render(<Modal button={'open me'} open={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Modal button={'open me'} open={true} />);
+			expect(document.body.className).toBe('siteClass ssModalOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds every class when the prop holds several', () => {
+			const rendered = render(<Modal button={'open me'} bodyClassName="ssTestOpen ssOtherOpen" open={true} />);
+			expect(document.body.className).toBe('siteClass ssTestOpen ssOtherOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds no class when the prop is an empty string', () => {
+			render(<Modal button={'open me'} bodyClassName="" open={true} />);
+			expect(document.body.className).toBe('siteClass');
+		});
+	});
 });

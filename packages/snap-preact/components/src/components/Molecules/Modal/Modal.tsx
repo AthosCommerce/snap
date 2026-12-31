@@ -7,7 +7,7 @@ import { observer } from 'mobx-react-lite';
 
 import { ComponentProps, StyleScript } from '../../../types';
 import { Theme, useTheme, CacheProvider, useTreePath } from '../../../providers';
-import { useClickOutside, useCustomComponentOverride } from '../../../hooks';
+import { useBodyClass, useClickOutside, useCustomComponentOverride } from '../../../hooks';
 import { cloneWithProps, defined, mergeProps, mergeStyles } from '../../../utilities';
 import { useA11y } from '../../../hooks/useA11y';
 import { Overlay, OverlayProps } from '../../Atoms/Overlay';
@@ -53,6 +53,7 @@ export const Modal = observer((properties: ModalProps) => {
 		disableA11y: false,
 		lockScroll: true,
 		overlayColor: 'rgba(0,0,0,0.8)',
+		bodyClassName: 'ssModalOpen',
 		treePath: globalTreePath,
 	};
 
@@ -75,6 +76,7 @@ export const Modal = observer((properties: ModalProps) => {
 		disableStyles,
 		overlayColor,
 		onOverlayClick,
+		bodyClassName,
 		treePath,
 	} = props;
 
@@ -134,6 +136,8 @@ export const Modal = observer((properties: ModalProps) => {
 	};
 
 	const styling = mergeStyles<ModalProps>(props, defaultStyles);
+
+	useBodyClass(bodyClassName, Boolean(showContent));
 
 	// Effect to lock/unlock scroll when modal opens/closes
 	useEffect(() => {
@@ -252,6 +256,7 @@ export type ModalTemplatesLegalProps = {
 	disableA11y?: boolean;
 	overlayColor?: string;
 	onOverlayClick?: (event: React.MouseEvent<HTMLDivElement, Event>) => void;
+	bodyClassName?: string;
 };
 
 interface ModalSubProps {

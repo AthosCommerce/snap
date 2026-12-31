@@ -362,4 +362,110 @@ describe('Slideout Component', () => {
 		const styles = getComputedStyle(slideoutElement);
 		expect(styles.maxWidth).toBe(themeOverride.components.slideout.width);
 	});
+
+	describe('bodyClassName', () => {
+		let matches = true;
+		let mediaListeners: Array<() => void> = [];
+
+		beforeEach(() => {
+			matches = true;
+			mediaListeners = [];
+			Object.defineProperty(window, 'matchMedia', {
+				writable: true,
+				value: jest.fn().mockImplementation((query) => ({
+					get matches() {
+						return matches;
+					},
+					media: query,
+					addListener: (listener: () => void) => mediaListeners.push(listener),
+					removeListener: (listener: () => void) => (mediaListeners = mediaListeners.filter((l) => l !== listener)),
+				})),
+			});
+			document.body.className = 'siteClass';
+		});
+
+		afterEach(() => {
+			document.body.className = '';
+		});
+
+		it('adds the class to body while active and removes it when the overlay is clicked', async () => {
+			const onChange = jest.fn();
+			const rendered = render(<Slideout buttonContent={'click me'} bodyClassName="ssTestOpen" onChange={onChange} />);
+			expect(document.body.className).toBe('siteClass');
+
+			await userEvent.click(rendered.container.querySelector('.ss__slideout__button')!);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			await userEvent.click(rendered.container.querySelector('.ss__overlay')!);
+			expect(onChange).toHaveBeenLastCalledWith(false);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds the class when opened by the buttonSelector element and removes it on overlay click', async () => {
+			const button = document.createElement('button');
+			document.body.appendChild(button);
+
+			const rendered = render(<Slideout buttonSelector={button} bodyClassName="ssTestOpen" />);
+			expect(document.body.className).toBe('siteClass');
+
+			await userEvent.click(button);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			await userEvent.click(rendered.container.querySelector('.ss__overlay')!);
+			expect(document.body.className).toBe('siteClass');
+
+			button.remove();
+		});
+
+		it('removes the class when a breakpoint change hides the slideout', async () => {
+			render(<Slideout active={true} displayAt={'(max-width: 600px)'} bodyClassName="ssTestOpen" />);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			matches = false;
+			mediaListeners.forEach((listener) => listener());
+
+			await waitFor(() => expect(document.body.className).toBe('siteClass'));
+		});
+
+		it('does not add the class when active but hidden at the current width', () => {
+			matches = false;
+			render(<Slideout active={true} displayAt={'(max-width: 600px)'} bodyClassName="ssTestOpen" />);
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('follows the active prop and removes the class on unmount', () => {
+			const rendered = render(<Slideout active={false} bodyClassName="ssTestOpen" />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Slideout active={true} bodyClassName="ssTestOpen" />);
+			expect(document.body.className).toBe('siteClass ssTestOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds the default ssSlideoutOpen class without the prop', () => {
+			const rendered = render(<Slideout active={false} />);
+			expect(document.body.className).toBe('siteClass');
+
+			rendered.rerender(<Slideout active={true} />);
+			expect(document.body.className).toBe('siteClass ssSlideoutOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds every class when the prop holds several', () => {
+			const rendered = render(<Slideout active={true} bodyClassName="ssTestOpen ssOtherOpen" />);
+			expect(document.body.className).toBe('siteClass ssTestOpen ssOtherOpen');
+
+			rendered.unmount();
+			expect(document.body.className).toBe('siteClass');
+		});
+
+		it('adds no class when the prop is an empty string', () => {
+			render(<Slideout active={true} bodyClassName="" />);
+			expect(document.body.className).toBe('siteClass');
+		});
+	});
 });

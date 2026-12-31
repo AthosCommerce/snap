@@ -166,6 +166,7 @@ export const QuickviewModal = observer((properties: QuickviewModalProps) => {
 			treePath,
 		},
 		modal: {
+			bodyClassName: 'ssQuickviewOpen',
 			onOverlayClick: onClose,
 			// inherited props
 			...defined({

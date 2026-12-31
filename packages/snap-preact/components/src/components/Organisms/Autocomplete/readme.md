@@ -293,6 +293,13 @@ See `<Results />` component documentation for further details.
 ```
 
 
+### bodyClassName
+The `bodyClassName` prop specifies the class added to the page's `body` element while the autocomplete is visible, and removed when it closes or unmounts. Site CSS can use it to react to the open autocomplete, for example to hide the site's own search suggestions. Defaults to `ssAutocompleteOpen`. Like `className`, it can hold several class names separated by spaces. Other classes on `body` are left alone, and a class that was already on `body` stays there. If several open components use the same class, it stays until the last one closes. Pass an empty string to add no class.
+
+```tsx
+<Autocomplete controller={controller} input={'#searchInput'} bodyClassName={'myAutocompleteOpen'} />
+```
+
 ### onFacetOptionClick
 The `onFacetOptionClick` prop contains a custom onClick event handler for facet options. Function is passed the click event. 
 

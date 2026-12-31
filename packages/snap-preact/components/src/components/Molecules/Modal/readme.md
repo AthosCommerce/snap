@@ -73,6 +73,22 @@ The `lockScroll` prop will lock the scroll on the body of the page while the mod
 <Modal lockScroll={false}>Hello World!</Modal>
 ```
 
+### bodyClassName
+The `bodyClassName` prop specifies the class added to the page's `body` element while the modal is open, and removed when it closes or unmounts. Site CSS can use it to react to the open modal. Defaults to `ssModalOpen`. Like `className`, it can hold several class names separated by spaces. Other classes on `body` are left alone, and a class that was already on `body` stays there. If several open components use the same class, it stays until the last one closes. Pass an empty string to add no class.
+
+Snap's own components pass their own class in place of the default: `AutocompleteFixed` and `AutocompleteModal` pass `ssAutocompleteOpen`, and `QuickviewModal` passes `ssQuickviewOpen`.
+
+```tsx
+<Modal bodyClassName={'myModalOpen'}>Hello World!</Modal>
+```
+
+```css
+/* keep the site's sticky header below the open modal */
+body.myModalOpen .site-header {
+	z-index: 1;
+}
+```
+
 ### disabled
 The `disabled` prop will disable the button from toggling the visibility of the modal content, as well as preventing the `onClick` callback from being invoked.
 

@@ -6,6 +6,7 @@ export * from './useIntersectionAdvanced';
 export * from './useDisplaySettings';
 export * from './useFuncDebounce';
 export * from './useA11y';
+export * from './useBodyClass';
 export { useLang } from './useLang';
 export type { Lang } from './useLang';
 export * from './useDeepCompareEffect';

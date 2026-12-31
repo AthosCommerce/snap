@@ -136,6 +136,7 @@ export const QuickviewSlideout = observer((properties: QuickviewSlideoutProps) =
 			slideDirection: slideDirection,
 			width: width,
 			overlayColor: overlayColor,
+			bodyClassName: 'ssQuickviewOpen',
 			// Sync an overlay dismiss back to the store so `store.isOpen` stays the single source of truth.
 			onChange: (active: boolean) => {
 				if (!active) onClose();

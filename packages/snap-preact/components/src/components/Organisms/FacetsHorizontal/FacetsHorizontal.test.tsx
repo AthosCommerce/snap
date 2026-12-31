@@ -342,6 +342,31 @@ describe('FacetsHorizontal Component', () => {
 			expect(slideout).not.toHaveClass('ss__slideout--active');
 		});
 
+		it('adds ssSidebarOpen to body while the slideout is open and removes it on overlay click and unmount', async () => {
+			document.body.className = 'siteClass';
+			try {
+				const facet = controller.store.facets[0];
+				const rendered = render(<FacetsHorizontal controller={controller} openFacetsInSidebar={true} />);
+				expect(document.body.className).toBe('siteClass');
+
+				fireEvent.click(headerButton(rendered.container, facet.field));
+				await waitFor(() => expect(rendered.container.querySelector('.ss__facets-horizontal__slideout')).toHaveClass('ss__slideout--active'));
+				expect(document.body.className).toBe('siteClass ssSidebarOpen');
+
+				fireEvent.click(rendered.container.querySelector('.ss__slideout__overlay')!);
+				await waitFor(() => expect(rendered.container.querySelector('.ss__facets-horizontal__slideout')).not.toHaveClass('ss__slideout--active'));
+				expect(document.body.className).toBe('siteClass');
+
+				fireEvent.click(headerButton(rendered.container, facet.field));
+				await waitFor(() => expect(document.body.className).toBe('siteClass ssSidebarOpen'));
+
+				rendered.unmount();
+				expect(document.body.className).toBe('siteClass');
+			} finally {
+				document.body.className = '';
+			}
+		});
+
 		it('does not render dropdown content for the facet headers', () => {
 			const rendered = render(<FacetsHorizontal controller={controller} openFacetsInSidebar={true} />);
 
