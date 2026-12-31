@@ -11,7 +11,7 @@ The configuration object provided during instantiation provides a way of configu
 Along with a configuration, each controller is passed a collection of services during instantiation. These services are then used by the controller and made available via controller methods. Sometimes controllers might share a reference to a service (the `client` service for example), but in most cases a controller will have it's own instance of a service. Some services (like the `SearchStore`) share services with the controller (in the example above, the `UrlManager` is shared).
 
 ```js
-{ client, store, urlManager, eventManager, profiler, logger }
+{ client, store, urlManager, eventManager, profiler, logger, tracker, quickviewManager }
 ```
 ### client
 The `client` service makes the requests to the API when the controller `search` method is called. The response is passed onto the `store` service. This service is exposed as `controller.client`.
@@ -28,6 +28,12 @@ Controllers may need to know how long a certain event took, the `profiler` servi
 
 ### logger
 The `logger` service provides logging functionality to a controller. Each controller logs when errors in middleware and when controller events occur. The logger is responsible for sending this information to the developer console. In addition the logger may provide additional emoji or colors to use. This service is exposed as `controller.log`.
+
+### tracker
+The `tracker` service sends beacon events (impressions, clicks, add to cart, errors) and supplies the shopper and session context added to API requests. This service is exposed as `controller.tracker`.
+
+### quickviewManager
+Optional. The `quickviewManager` service opens the quickview for a result; one instance is shared by every controller in a Snap instance. Calling `controller.quickview(result)` without it logs a warning and does nothing. This service is exposed as `controller.quickviewManager`.
 
 
 ## Context

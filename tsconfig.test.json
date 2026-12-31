@@ -1,6 +1,6 @@
 {
 	// Type-checks the test files, which nothing else in the repo does:
-	// the root tsconfig `exclude` drops *.test.ts(x) from builds, and .eslintrc.cjs
+	// the root tsconfig `exclude` drops *.test.ts(x) from builds, and eslint.config.cjs
 	// ignores them. ts-jest runs transpile-only (isolatedModules), so this config is
 	// the sole type-safety gate for tests. Run via `npm run typecheck:tests`.
 	"extends": "./tsconfig.json",

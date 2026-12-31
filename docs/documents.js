@@ -544,6 +544,13 @@ var documents = [
 				searchable: true,
 				links: [
 					{
+						label: 'AbstractController',
+						route: '/reference-controller-abstract',
+						type: 'markdown',
+						url: './packages/snap-controller/src/Abstract/README.md',
+						searchable: true,
+					},
+					{
 						label: 'SearchController',
 						route: '/reference-controller-search',
 						type: 'markdown',
@@ -706,6 +713,13 @@ var documents = [
 						route: '/reference-toolbox-cookies',
 						type: 'markdown',
 						url: './packages/snap-toolbox/src/cookies/README.md',
+						searchable: true,
+					},
+					{
+						label: 'Debounce',
+						route: '/reference-toolbox-debounce',
+						type: 'markdown',
+						url: './packages/snap-toolbox/src/debounce/README.md',
 						searchable: true,
 					},
 				],
