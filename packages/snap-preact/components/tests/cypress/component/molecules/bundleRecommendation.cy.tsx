@@ -45,11 +45,13 @@ const theme = {
 let controller: RecommendationController;
 
 describe('RecommendationBundle Component', () => {
-	beforeEach(async () => {
+	beforeEach(() => {
 		cy.intercept('POST', '*recommend*', json);
 		cy.intercept('GET', '*profile*', profile);
 		cy.intercept('GET', '*meta*', meta);
+	});
 
+	beforeEach(async () => {
 		const client = new Client(globals, {});
 
 		controller = new RecommendationController(recommendConfig, {
