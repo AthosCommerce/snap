@@ -689,6 +689,111 @@ describe('Search Header Component', () => {
 		});
 	});
 
+	describe('titleTag', () => {
+		const storesFor = (fixture: string) => {
+			const fixtureData = new MockData().searchMeta(fixture);
+			return {
+				pagination: new SearchPaginationStore({
+					config: searchConfig,
+					services,
+					data: {
+						search: fixtureData.search,
+						meta: fixtureData.meta,
+					},
+				}),
+				query: new SearchQueryStore({
+					services,
+					data: {
+						search: fixtureData.search,
+					},
+				}),
+				merchandising: new SearchMerchandisingStore({
+					data: {
+						search: fixtureData.search,
+					},
+				}),
+			};
+		};
+
+		const titleVariants = [
+			{ variant: 'results', fixture: 'dress' },
+			{ variant: 'expanded', fixture: 'expanded' },
+			{ variant: 'no-results', fixture: 'noResults' },
+			{ variant: 'landing-page', fixture: 'landingPage' },
+		];
+
+		const attributesOf = (element: Element | null) => Array.from(element?.attributes || []).map(({ name, value }) => [name, value]);
+
+		it.each(titleVariants)('renders the $variant title with titleTag, keeping its attributes and content', ({ variant, fixture }) => {
+			const selector = `.ss__search-header__title--${variant}`;
+			const defaultTitle = render(<SearchHeader {...storesFor(fixture)} />).container.querySelector(selector);
+			expect(defaultTitle?.tagName).toBe('H3');
+
+			const rendered = render(<SearchHeader {...storesFor(fixture)} titleTag={'h1'} />);
+			const title = rendered.container.querySelector(selector);
+
+			expect(title?.tagName).toBe('H1');
+			expect(attributesOf(title)).toEqual(attributesOf(defaultTitle));
+			expect(title?.innerHTML).toBe(defaultTitle?.innerHTML);
+			expect(rendered.container.querySelector('h3')).not.toBeInTheDocument();
+		});
+
+		it.each([
+			{ variant: 'results', fixture: 'dress', langKey: 'titleText' },
+			{ variant: 'expanded', fixture: 'expanded', langKey: 'expandedSearchText' },
+			{ variant: 'no-results', fixture: 'noResults', langKey: 'noResultsText' },
+		])('applies the $langKey lang to the $variant title with titleTag', ({ variant, fixture, langKey }) => {
+			const lang = {
+				[langKey]: {
+					value: 'custom title',
+					attributes: {
+						'aria-label': 'custom label',
+					},
+				},
+			};
+			const rendered = render(<SearchHeader {...storesFor(fixture)} titleTag={'h1'} lang={lang} />);
+
+			const title = rendered.container.querySelector(`.ss__search-header__title--${variant}`);
+			expect(title?.tagName).toBe('H1');
+			expect(title?.innerHTML).toBe('custom title');
+			expect(title).toHaveAttribute('aria-label', 'custom label');
+		});
+
+		it.each([
+			{ subtitle: 'subtitle', fixture: 'dress', selector: '.ss__search-header__subtitle' },
+			{ subtitle: 'corrected query', fixture: 'oq', selector: '.ss__search-header__subtitle--corrected' },
+			{ subtitle: 'did you mean', fixture: 'dym', selector: '.ss__search-header__subtitle--dym' },
+		])('keeps the $subtitle subtitle as an h5 with titleTag', ({ fixture, selector }) => {
+			const rendered = render(<SearchHeader {...storesFor(fixture)} titleTag={'h1'} subtitleText={'subtitle'} />);
+
+			const subtitle = rendered.container.querySelector(selector);
+			expect(subtitle).toBeInTheDocument();
+			expect(subtitle?.tagName).toBe('H5');
+		});
+
+		it('can set titleTag with a theme', () => {
+			const tagTheme = {
+				components: {
+					searchHeader: {
+						titleTag: 'h1' as const,
+					},
+				},
+			};
+			const rendered = render(
+				<ThemeProvider theme={tagTheme}>
+					<SearchHeader {...storesFor('dress')} />
+				</ThemeProvider>
+			);
+
+			expect(rendered.container.querySelector('.ss__search-header__title--results')?.tagName).toBe('H1');
+		});
+
+		it('renders an h3 when titleTag is explicitly undefined', () => {
+			const rendered = render(<SearchHeader {...storesFor('dress')} titleTag={undefined} />);
+			expect(rendered.container.querySelector('.ss__search-header__title--results')?.tagName).toBe('H3');
+		});
+	});
+
 	describe('landing page', () => {
 		const landingData = new MockData().searchMeta('landingPage');
 		const landingPaginationStore = new SearchPaginationStore({

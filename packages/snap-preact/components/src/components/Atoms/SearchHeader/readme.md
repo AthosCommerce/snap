@@ -109,6 +109,31 @@ The `hideExpandedSearchText` prop hides the expanded search text.
 ```tsx
 <SearchHeader controller={controller} hideExpandedSearchText={true} />
 ```
+
+### titleTag
+The `titleTag` prop sets the heading element used for the title. It applies to every title variant: search results, expanded search, no results and the landing page title. The default is `h3`. Supported values are `h1`, `h2`, `h3` and `h4`. Subtitles (the subtitle, corrected query and "did you mean" text) always render as `h5`, one level or more below the title.
+
+Use this when the search header is the page's main heading, for example to render it as an `h1` for SEO:
+
+```tsx
+<SearchHeader controller={controller} titleTag={'h1'} />
+```
+
+In a Snap Templates config, set it with a theme override:
+
+```ts
+theme: {
+	extends: 'pike',
+	overrides: {
+		default: {
+			searchHeader: {
+				titleTag: 'h1',
+			},
+		},
+	},
+},
+```
+
 ## Lang
 
 The `lang` prop allows you to override translatable text strings used by the SearchHeader component. All lang entries support a `value` (static string or function) and `attributes` (e.g. `aria-label`).
