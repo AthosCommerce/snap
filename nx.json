@@ -28,7 +28,8 @@
 			"outputs": ["{projectRoot}/dist"]
 		},
 		"lint": {
-			"cache": true
+			"cache": true,
+			"inputs": ["default", "^default", "{workspaceRoot}/eslint.config.cjs"]
 		}
 	}
 }

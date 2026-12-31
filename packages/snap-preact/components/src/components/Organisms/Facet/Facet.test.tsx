@@ -867,7 +867,7 @@ describe('Facet Component', () => {
 				},
 			];
 
-			langObjs.forEach(async (langObj) => {
+			for (const langObj of langObjs) {
 				const lang = {
 					[`showLessText`]: langObj,
 				};
@@ -920,7 +920,7 @@ describe('Facet Component', () => {
 				expect(titleSatisfied).toBeTruthy();
 
 				jest.restoreAllMocks();
-			});
+			}
 		});
 	});
 

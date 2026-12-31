@@ -17,7 +17,7 @@ TypeScript 7.0 native compiler (strict), Preact 10, MobX 6, Emotion CSS-in-JS, L
 | Build all       | `npm run build:prod`       | Full ESM+CJS package and demo production build used by CI and releases                                  |
 | Test all        | `npm run test`             | Full suite: test typecheck, Jest, `npm run build`, then both Cypress suites. Stops at the first failure  |
 | Test (Jest)     | `npm run test:core`        | Jest only (`bail: true`); needs no build. Coverage is opt-in via `npm run test:coverage`                 |
-| Typecheck tests | `npm run typecheck:tests`  | Only type gate for `*.test.ts(x)` — Jest is transpile-only and build/lint both exclude test files        |
+| Typecheck tests | `npm run typecheck:tests`  | Only type gate for `*.test.ts(x)` — Jest is transpile-only, the build excludes test files, and lint checks no types in them |
 | E2E all         | `npm run test:e2e`         | Component Cypress then demo Cypress (in that order); needs `npm run build` first                         |
 | E2E components  | `npm run test:e2e:components` | Preact component tests only; no dev server needed                                                     |
 | E2E demo        | `npm run test:e2e:demo`    | Demo E2E only; boots the demo dev server via `start-server-and-test`                                     |
@@ -103,7 +103,8 @@ snapps/              ← gitignored; local co-development area
 - **Unused vars**: Error, but `h`, `jsx`, and names made only of underscores (`_`, `__`) are allowed (`varsIgnorePattern: "^(h|jsx|_+)$"`). Use those to discard destructured props, as components do with `style: _`.
 - **No debugger statements** (`no-debugger: error`).
 - **Preact, not React**: TSX (snap-preact and snap-preact-demo) compiles with the automatic runtime — `"jsx": "react-jsx"` with `"jsxImportSource": "@emotion/react"` — so the `h` that components still import is unused. `react` resolves to `preact/compat` through the webpack and Jest aliases, and in Storybook through the preact-vite preset. Do not import from `react` — hooks come from `preact/hooks`.
-- **Test files are excluded from lint and build** (see `tsconfig.json` excludes and `eslint.config.cjs` `ignores`), so `npm run typecheck:tests` is the only thing that type-checks them.
+- **Test files are excluded from the build** (see `tsconfig.json` excludes), so `npm run typecheck:tests` is the only thing that type-checks them.
+- **Lint runs one rule on test files**, `no-restricted-syntax`, the last block in `eslint.config.cjs`. It refuses a check that never runs or that nothing waits for: a matcher without parentheses, an `expect` without a matcher, an `async` callback in `forEach`, and `waitFor` without `await`. The rules for production code don't apply to tests.
 
 ## Standards
 
@@ -193,7 +194,7 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 ## Gotchas
 
 - **Jest needs no build; Cypress does.** `jest.base.config.json` maps `@athoscommerce/*` to each package's `src/`, so `npm run test:core` and `npm run typecheck:tests` run from a clean tree. Only the Cypress suites (`npm run test:e2e`) need a build, and `npm run build` is enough — see the note above. A new workspace package or sub-export imported by tests always needs a `paths` entry in `tsconfig.test.json`. It also needs a `moduleNameMapper` entry when its `package.json` points at `dist/` (every published package), or Jest loads the build output and reintroduces the stale-build hazard. `snap-shared` is only in `paths`: it has no `main` and an `index.ts` at its root, so Jest reaches source through the workspace symlink.
-- **Jest is transpile-only** (`isolatedModules`), so it will not fail on type errors. `npm run typecheck:tests` is the only type gate for test files — the build's `tsconfig.json` `exclude` and `eslint.config.cjs` `ignores` both skip `*.test.ts(x)`. `tsconfig.test.json` must also include the ambient `*.d.ts` shims (`is-plain-object`, `css.escape`), which package builds get free via `include: ["src"]`; omitting them yields spurious `TS7016`.
+- **Jest is transpile-only** (`isolatedModules`), so it will not fail on type errors. `npm run typecheck:tests` is the only type gate for test files — the build's `tsconfig.json` `exclude` skips `*.test.ts(x)`, and lint only looks for checks that never run. `tsconfig.test.json` must also include the ambient `*.d.ts` shims (`is-plain-object`, `css.escape`), which package builds get free via `include: ["src"]`; omitting them yields spurious `TS7016`.
 - **`testTimeout` is a global-only Jest option** — setting it in a project config (`packages/*/jest.config.js`) is silently ignored and emits an "Unknown option" warning. Suites needing more than the 5s default call `jest.setTimeout()` in-file; do not "clean those up" as redundant.
 - **A fresh git worktree has no `node_modules` and no `dist`** — run `npm ci` (and `npm run build` before Cypress) before anything else. Until you do, `npx tsc` falls through to whatever compiler is installed globally and reports confusing, unrelated config errors. The toolchain is two aliased packages — `@typescript/native` (`typescript@7.0.2`, the compiler `tsc` resolves to) and `typescript` (`@typescript/typescript6@6.0.2`, the compatibility API for ESLint/Jest/TypeDoc) — so only the local install matches `tsconfig.json`.
 - `git stash` is repository-global, not per-worktree — `git stash list` and `git stash pop` operate on shared refs across every worktree. With several worktrees checked out, prefer committing over stashing.

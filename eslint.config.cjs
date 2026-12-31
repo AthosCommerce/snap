@@ -2,18 +2,28 @@ const tsPlugin = require('@typescript-eslint/eslint-plugin');
 const prettierConfig = require('eslint-config-prettier');
 const snapConfigPlugin = require('@athoscommerce/snap-preact/eslintplugin');
 
+const testFiles = ['**/*.test.ts', '**/*.test.tsx'];
+
+// the parts of the selectors for tests that check nothing, in the last config below
+const EXPECT = 'CallExpression[callee.name="expect"]';
+const EXPECT_CHAIN =
+	'MemberExpression:matches([object.callee.name="expect"], [object.object.callee.name="expect"], [object.object.object.callee.name="expect"])';
+const MODIFIER = '/^(not|resolves|rejects)$/';
+const FOR_EACH = 'CallExpression[callee.property.name="forEach"]';
+
 module.exports = [
 	{
 		ignores: [
+			// the unit tests in a test/ folder are linted, and its other files are not
+			'**/test/**/*',
+			'!**/test/**/',
+			...testFiles.map((pattern) => `!**/test/${pattern}`),
 			'**/.*',
 			'**/.*/**',
 			'**/docs',
 			'**/dist/**',
-			'**/*.test.ts',
-			'**/*.test.tsx',
 			'packages/snapps/**',
 			'**/coverage/**',
-			'**/test/**',
 			'**/tests/**',
 			'**/mocks/**',
 			'**/__tests__/**',
@@ -21,8 +31,10 @@ module.exports = [
 			'**/jest.config.js',
 		],
 	},
-	...tsPlugin.configs['flat/recommended'],
+	// tests get the parser and the plugin, and none of the rules: only the last config below is for them
+	...tsPlugin.configs['flat/recommended'].map((config) => (config.rules ? { ...config, ignores: testFiles } : config)),
 	{
+		ignores: testFiles,
 		languageOptions: {
 			ecmaVersion: 2020,
 		},
@@ -84,6 +96,7 @@ module.exports = [
 	{
 		// Preact packages: `react` only resolves through the preact/compat bundler alias
 		files: ['packages/snap-preact/**', 'packages/snap-preact-demo/**'],
+		ignores: testFiles,
 		rules: {
 			'no-restricted-imports': [
 				'error',
@@ -115,6 +128,31 @@ module.exports = [
 		},
 		rules: {
 			'@typescript-eslint/no-require-imports': 'off',
+		},
+	},
+	{
+		// Tests get this rule only. It finds the ones that pass whatever the code does.
+		files: testFiles,
+		rules: {
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: `:not(MemberExpression, CallExpression) > ${EXPECT_CHAIN}[property.name!=${MODIFIER}]`,
+					message: 'This matcher is never called, so it checks nothing. Add the parentheses: `expect(a).toBeDefined()`.',
+				},
+				{
+					selector: `:matches(ExpressionStatement, AwaitExpression, CallExpression > ArrowFunctionExpression) > :matches(${EXPECT}, ${EXPECT_CHAIN}[property.name=${MODIFIER}])`,
+					message: 'This `expect` has no matcher, so it checks nothing. Add one: `expect(a).toBe(5)`, not `expect(a == 5)`.',
+				},
+				{
+					selector: `${FOR_EACH} > :function[async=true]`,
+					message: '`forEach` does not wait for an async callback, so the test can end before its checks run. Write a `for...of` loop.',
+				},
+				{
+					selector: `:matches(ExpressionStatement, ${FOR_EACH} > ArrowFunctionExpression) > CallExpression[callee.name="waitFor"]`,
+					message: 'Nothing waits for this `waitFor`, so the test can end before its checks run. Write `await waitFor(...)`.',
+				},
+			],
 		},
 	},
 ];

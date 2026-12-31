@@ -1,8 +1,8 @@
 {
 	// Type-checks the test files, which nothing else in the repo does:
-	// the root tsconfig `exclude` drops *.test.ts(x) from builds, and eslint.config.cjs
-	// ignores them. ts-jest runs transpile-only (isolatedModules), so this config is
-	// the sole type-safety gate for tests. Run via `npm run typecheck:tests`.
+	// the root tsconfig `exclude` drops *.test.ts(x) from builds, and eslint only looks for
+	// checks that never run, without types. ts-jest runs transpile-only (isolatedModules),
+	// so this config is the sole type-safety gate for tests. Run via `npm run typecheck:tests`.
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"noEmit": true,

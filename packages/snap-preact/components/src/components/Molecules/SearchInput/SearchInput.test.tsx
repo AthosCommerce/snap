@@ -271,7 +271,7 @@ describe('SearchInput Component', () => {
 			];
 
 			langOptions.forEach((option) => {
-				langObjs.forEach(async (langObj) => {
+				for (const langObj of langObjs) {
 					const lang = {
 						[`${option}`]: langObj,
 					};
@@ -298,7 +298,7 @@ describe('SearchInput Component', () => {
 					expect(langElem).toHaveAttribute('title', title);
 
 					jest.restoreAllMocks();
-				});
+				}
 			});
 		});
 	});

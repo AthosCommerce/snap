@@ -516,7 +516,7 @@ describe('Grid lang works', () => {
 			},
 		];
 
-		langObjs.forEach(async (langObj) => {
+		for (const langObj of langObjs) {
 			const lang = {
 				[`showLessText`]: langObj,
 			};
@@ -577,7 +577,7 @@ describe('Grid lang works', () => {
 			expect(titleSatisfied).toBeTruthy();
 
 			jest.restoreAllMocks();
-		});
+		}
 	});
 });
 
