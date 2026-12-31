@@ -16,6 +16,7 @@ module.exports = [
 		ignores: [
 			// the unit tests in a test/ folder are linted, and its other files are not
 			'**/test/**/*',
+			'!**/test/**/',
 			...testFiles.map((pattern) => `!**/test/${pattern}`),
 			'**/.*',
 			'**/.*/**',
