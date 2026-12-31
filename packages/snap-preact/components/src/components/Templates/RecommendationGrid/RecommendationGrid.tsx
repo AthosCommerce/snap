@@ -12,8 +12,7 @@ import { Theme, useTheme, CacheProvider, useTreePath, ThemeComplete, useSnap } f
 import { useDisplaySettings } from '../../../hooks/useDisplaySettings';
 import { RecommendationProfileTracker } from '../../Trackers/Recommendation/ProfileTracker';
 import { ResultTracker } from '../../Trackers/ResultTracker';
-import { useState } from 'react';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { useIntersection, useComponent } from '../../../hooks';
 import { SnapTemplates } from '../../../../../src';
 
