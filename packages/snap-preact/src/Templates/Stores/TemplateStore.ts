@@ -11,10 +11,10 @@ import {
 import { StorageStore, StorageType } from '@athoscommerce/snap-toolbox';
 import { ThemeStore, ThemeStoreThemeConfig } from './ThemeStore';
 import { TargetStore } from './TargetStore';
-import { TabManagerStore } from './TabManagerStore';
+import { TabManagerStore, isAutocompleteTabSubmitEnabled, type TabManagerTabConfig } from './TabManagerStore';
 import { CodeKeyed, CurrencyCodes, CurrencyCodeInput, LanguageCodes, LanguageCodeInput, LibraryImports, LibraryStore } from './LibraryStore';
 import { debounce } from '@athoscommerce/snap-toolbox';
-import type { PluginFunction, SearchTabConfig, AutocompleteTabConfig, AbstractController, TabConfig } from '@athoscommerce/snap-controller';
+import type { PluginFunction, SearchTabConfig, AutocompleteTabConfig, AbstractController } from '@athoscommerce/snap-controller';
 import type {
 	PluginAddToCartConfig as PluginShopifyAddToCartConfig,
 	PluginBackgroundFiltersConfig as PluginShopifyBackgroundFiltersConfig,
@@ -463,13 +463,18 @@ export class TemplatesStore {
 		if (!tabs || tabs.length < 2) {
 			return undefined;
 		}
-		const mappedTabs: TabConfig[] = tabs.map((tab) => ({
+		// resolve each tab's configured submit (same helper) for the tab manager to restore when a tab becomes active
+		const mappedTabs: TabManagerTabConfig[] = tabs.map((tab) => ({
 			id: tab.id,
 			param: tab.param,
 			siteId: tab.siteId,
 			label: tab.label,
 			default: tab.default,
 			prefetch: (tab as TemplatesSearchTabConfigUnlocked).prefetch,
+			submit:
+				type === 'autocomplete'
+					? isAutocompleteTabSubmitEnabled((tab as TemplatesAutocompleteTabConfigUnlocked).settings, this.config.autocomplete?.settings)
+					: undefined,
 		}));
 
 		if (!this.tabManagers[type]) {

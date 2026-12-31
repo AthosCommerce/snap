@@ -8,7 +8,7 @@ import { TemplateSelect } from '../../components/src/components/Atoms/TemplateSe
 import { DomTargeter, url, cookies, version, getContext } from '@athoscommerce/snap-toolbox';
 import { TemplateTarget, TemplatesStore } from './Stores/TemplateStore';
 import { TargetStore } from './Stores/TargetStore';
-import { TAB_ID_DEFAULT_PARAM, getActiveTabConfig } from './Stores/TabManagerStore';
+import { TAB_ID_DEFAULT_PARAM, getActiveTabConfig, isAutocompleteTabSubmitEnabled } from './Stores/TabManagerStore';
 import { Client } from '@athoscommerce/snap-client';
 import { Tracker } from '@athoscommerce/snap-tracker';
 
@@ -678,6 +678,7 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 
 			autocompleteTabs.forEach((tab) => {
 				const tabParam = tab.param;
+				const tabSettings = deepmerge(autocompleteControllerSettings, tab.settings || {});
 
 				snapConfig.controllers!.autocomplete!.push({
 					url: {
@@ -703,7 +704,14 @@ export function createSnapConfig(templateConfig: SnapTemplatesConfig | SnapTempl
 						plugins: tab.plugins ? createTabPlugins(tab.plugins, templatesStore) : createPlugins(templateConfig, templatesStore, 'autocomplete'),
 						selector: autocompleteSelector,
 						action: templateConfig.autocomplete!.action || '',
-						settings: deepmerge(autocompleteControllerSettings, tab.settings || {}),
+						// only the default tab starts able to submit; the tab manager then moves it to the active tab
+						settings: {
+							...tabSettings,
+							bind: {
+								...tabSettings.bind,
+								submit: tab === defaultTab && isAutocompleteTabSubmitEnabled(tab.settings, templateConfig.autocomplete!.settings),
+							},
+						},
 						globals: deepmerge(autocompleteGlobals, tab.globals || {}),
 					},
 					services: createTabServices(snapConfig, tab.siteId),

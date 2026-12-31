@@ -441,6 +441,13 @@ export class TemplateEditorStore {
 			}
 		);
 
+		// the tab manager toggles bind.submit on the live config per active tab, and the editor never edits it,
+		// so keep the live value rather than resetting it from the init snapshot (which would re-enable submit)
+		const liveSettings = controller.config.settings as { bind?: { submit?: boolean } } | undefined;
+		if (liveSettings && 'bind' in liveSettings) {
+			mergedConfig.settings.bind = { ...mergedConfig.settings.bind, submit: liveSettings.bind?.submit };
+		}
+
 		controller?.setConfig(mergedConfig);
 	}
 

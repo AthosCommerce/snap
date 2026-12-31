@@ -3,6 +3,14 @@ import { waitFor } from '@testing-library/preact';
 import { TemplatesStore, TemplateTarget, resolveCurrencyOverridesTheme, resolveTranslationsOverridesTheme, withCurrencyCode } from './TemplateStore';
 import type { SnapTemplatesConfig } from '../SnapTemplates';
 import { GLOBAL_THEME_NAME, TargetStore } from './TargetStore';
+import { AutocompleteController } from '@athoscommerce/snap-controller';
+import { AutocompleteStore } from '@athoscommerce/snap-store-mobx';
+import { UrlManager, UrlTranslator, reactLinker } from '@athoscommerce/snap-url-manager';
+import { EventManager } from '@athoscommerce/snap-event-manager';
+import { Profiler } from '@athoscommerce/snap-profiler';
+import { Logger } from '@athoscommerce/snap-logger';
+import { Tracker } from '@athoscommerce/snap-tracker';
+import { MockClient } from '@athoscommerce/snap-shared';
 //todo - these tests sometimes take over 10 seconds to run, currently unclear why.
 describe('TemplateStore', () => {
 	it('has expected defaults', () => {
@@ -378,5 +386,59 @@ describe('withCurrencyCode', () => {
 		withCurrencyCode('usd', locale);
 
 		expect(locale).toStrictEqual({ components: { price: { symbol: '$' } } });
+	});
+});
+
+describe('getTabManager autocomplete submit resolution', () => {
+	const globals = { siteId: 'ga9kq2' };
+
+	const createAutocompleteController = (id: string) => {
+		const config = { id, selector: `#${id}`, action: '', globals: {}, settings: {} };
+		const urlManager = new UrlManager(new UrlTranslator(), reactLinker);
+
+		return new AutocompleteController(config, {
+			client: new MockClient(globals, {}),
+			store: new AutocompleteStore(config, { urlManager }),
+			urlManager,
+			eventManager: new EventManager(),
+			profiler: new Profiler(),
+			logger: new Logger(),
+			tracker: new Tracker(globals),
+		});
+	};
+
+	// the shared autocomplete setting turns submit off; the opt-in tab overrides it back on
+	const config: SnapTemplatesConfig = {
+		config: { platform: 'other', siteId: 'test123' },
+		theme: { extends: 'base' },
+		autocomplete: {
+			targets: [{ inputSelector: '#ac', component: 'AutocompleteFixed' }],
+			settings: { bind: { submit: false } },
+			tabs: [
+				{ id: 'acDefault', siteId: 'abc123', param: 'def', default: true },
+				{ id: 'acOptIn', siteId: 'xyz789', param: 'opt', settings: { bind: { submit: true } } },
+			],
+		},
+	};
+
+	it('resolves each tab’s configured submit (per-tab over the shared setting) and restores it on activate', () => {
+		const store = new TemplatesStore({ config });
+		const controllers = {
+			acDefault: createAutocompleteController('acDefault'),
+			acOptIn: createAutocompleteController('acOptIn'),
+		};
+
+		const tabManager = store.getTabManager('autocomplete', controllers)!;
+		expect(tabManager).toBeDefined();
+
+		// shared submit is false, so the default tab is active but does not submit, and the opt-in tab is inactive
+		expect(tabManager.active?.id).toBe('acDefault');
+		expect(controllers.acDefault.config.settings?.bind?.submit).toBe(false);
+		expect(controllers.acOptIn.config.settings?.bind?.submit).toBe(false);
+
+		// the opt-in tab overrode the shared false with true - activating it restores that, leaving the default off
+		tabManager.setActive('acOptIn');
+		expect(controllers.acOptIn.config.settings?.bind?.submit).toBe(true);
+		expect(controllers.acDefault.config.settings?.bind?.submit).toBe(false);
 	});
 });
