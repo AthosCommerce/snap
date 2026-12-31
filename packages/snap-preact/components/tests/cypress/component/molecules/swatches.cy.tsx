@@ -52,11 +52,9 @@ describe('Swatches Component', () => {
 			cy.get('.ss__slideshow__next').should('exist');
 			cy.get('.ss__swatches__slideshow__swatch').should('have.length', options.length);
 
-			cy.get('.ss__swatches__slideshow__swatch__inner').should('satisfy', ($el) => {
-				for (let i = 0; i < $el.length; i++) {
-					const backgroundStyle = $el[i].style.background;
-					return backgroundStyle == options[i].value.toLowerCase();
-				}
+			cy.get('.ss__swatches__slideshow__swatch__inner').should(($el) => {
+				const backgrounds = Array.from($el, (el) => el.style.background);
+				expect(backgrounds).to.deep.equal(options.map((option) => option.value.toLowerCase()));
 			});
 		});
 
@@ -330,11 +328,10 @@ describe('Swatches Component', () => {
 			cy.get('.ss__swatches__grid').should('exist');
 			cy.get('.ss__grid__option').should('have.length', defaultColumns);
 
-			cy.get('.ss__grid__option .ss__grid__option__inner').should('satisfy', ($el) => {
-				for (let i = 0; i < $el.length; i++) {
-					const backgroundStyle = $el[i].style.background;
-					return backgroundStyle == options[i].value.toLowerCase();
-				}
+			// the last cell is the overflow button, not a swatch
+			cy.get('.ss__grid__option .ss__grid__option__inner').should(($el) => {
+				const backgrounds = Array.from($el, (el) => el.style.background);
+				expect(backgrounds).to.deep.equal(options.slice(0, defaultColumns - 1).map((option) => option.value.toLowerCase()));
 			});
 		});
 
