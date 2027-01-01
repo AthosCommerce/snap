@@ -76,6 +76,49 @@ describe('image Component', () => {
 			const imageElement = rendered.container.querySelector('.ss__image img');
 			expect(imageElement).toHaveAttribute('src', fallbackImage);
 		});
+
+		describe('when an image fails to load', () => {
+			const src = 'https://cdn.example.com/image.jpg';
+
+			afterEach(() => {
+				jest.restoreAllMocks();
+			});
+
+			it.each([
+				['the default fallback', {}, FALLBACK_IMAGE_URL],
+				['an empty fallback', { fallback: '' }, ''],
+			])('sets %s once when the fallback fails too', (_, props, expectedSrc) => {
+				const onErrorFunc = jest.fn();
+				const setSrc = jest.spyOn(HTMLImageElement.prototype, 'src', 'set');
+				const rendered = render(<Image alt="image" src={src} {...props} onError={onErrorFunc} />);
+				const imageElement = rendered.container.querySelector('.ss__image img')!;
+				expect(setSrc.mock.calls).toEqual([[src]]);
+
+				fireEvent.error(imageElement);
+				expect(setSrc.mock.calls).toEqual([[src], [expectedSrc]]);
+
+				fireEvent.error(imageElement);
+				expect(setSrc.mock.calls).toEqual([[src], [expectedSrc]]);
+				expect(imageElement).toHaveAttribute('src', expectedSrc);
+				expect(onErrorFunc).toHaveBeenCalledTimes(2);
+			});
+
+			it('displays the fallback again when a new src fails', () => {
+				const newSrc = 'https://cdn.example.com/new.jpg';
+				const rendered = render(<Image alt="image" src={src} />);
+				const imageElement = rendered.container.querySelector('.ss__image img')!;
+				expect(imageElement).toHaveAttribute('src', src);
+
+				fireEvent.error(imageElement);
+				expect(imageElement).toHaveAttribute('src', FALLBACK_IMAGE_URL);
+
+				rendered.rerender(<Image alt="image" src={newSrc} />);
+				expect(imageElement).toHaveAttribute('src', newSrc);
+
+				fireEvent.error(imageElement);
+				expect(imageElement).toHaveAttribute('src', FALLBACK_IMAGE_URL);
+			});
+		});
 	});
 
 	describe('hover src', () => {

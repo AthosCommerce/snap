@@ -115,7 +115,11 @@ export const Image = observer((properties: ImageProps) => {
 							// srcset candidates take precedence over src, so stop rendering the srcset to retry with src before falling back
 							setSrcsetFailed(true);
 						} else {
-							(e.target as HTMLImageElement).src = fallback || '';
+							// setting a fallback that failed would load it again, without end - `img.src` is a full url, so compare the attribute
+							const img = e.target as HTMLImageElement;
+							if (img.getAttribute('src') !== (fallback || '')) {
+								img.src = fallback || '';
+							}
 						}
 						onError && onError(e);
 					}}
