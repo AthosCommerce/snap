@@ -196,9 +196,9 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 
 `npx playwright cli` drives a real browser from the shell, one command at a time, and the browser stays open in between. Use it to see what a change does on a page, and to try it as a shopper would. It proves nothing later on: what has to stay true goes into a Jest or Cypress test.
 
-Run `npm run browser:install` once and `npm run build`, then keep the one you need running:
+Run `npm run browser:install` once and `npm run build` on a fresh clone, then keep the one you need running:
 
-- The demo stores, on live demo data: `npm run dev --workspace=@athoscommerce/snap-preact-demo`, at `https://localhost:2222/templates/`, `/snap/` and `/hybrid/`.
+- The demo stores, on live demo data: `npm run dev`, at `https://localhost:2222/templates/`, `/snap/` and `/hybrid/`. An edit in any package is on the page a few seconds later. Started with `--workspace=@athoscommerce/snap-preact-demo`, it only watches the demo's own files, and a change in another package needs `npm run build`.
 - Storybook: `npm run storybook:preact -- --no-open`. A story by itself is at `http://localhost:6006/iframe.html?viewMode=story&id=<id>`, and `http://localhost:6006/index.json` lists the ids.
 
 ```sh
