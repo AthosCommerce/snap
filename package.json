@@ -37,6 +37,7 @@
     "storybook:matrix": "npm run storybook:matrix --workspace=@athoscommerce/snap-preact",
     "release": "lerna publish --exact --conventional-commits --no-git-reset --no-verify-access --force-publish --yes --create-release github",
     "release:beta": "lerna publish --exact --canary --pre-dist-tag beta --preid beta --conventional-commits --no-git-reset --no-verify-access --force-publish --yes",
+    "browser:install": "playwright install --no-shell chromium",
     "prepare": "husky install"
   },
   "prettier": "@searchspring/prettier",
@@ -64,6 +65,7 @@
     "lerna": "9.0.3",
     "lint-staged": "12.4.1",
     "nx": "22.4.0",
+    "playwright": "1.66.1",
     "prettier": "2.6.2",
     "standard-version": "9.5.0",
     "ts-jest": "29.4.11",

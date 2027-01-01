@@ -26,6 +26,7 @@ TypeScript 7.0 native compiler (strict), Preact 10, MobX 6, Emotion CSS-in-JS, L
 | Dev (all watch) | `npm run dev`              | Runs each workspace's `dev` script in parallel (watchers/dev servers); demo at `https://localhost:2222` |
 | Storybook       | `npm run storybook:preact` | Port 6006                                                                                               |
 | Prop matrices   | `npm run storybook:matrix` | Port 6007; library Storybook plus `components/matrix/*.matrix.stories.tsx` (theme dev only, never in docs) |
+| Browser install | `npm run browser:install`  | Chromium for `npx playwright cli`, about 425 MB. Once per machine and Playwright version; `npm ci` does not do it |
 | Commit          | `npm run commit`           | Commitizen, conventional-changelog, 150 char max header                                                 |
 
 ### Single-package operations
@@ -190,6 +191,38 @@ Docs must match the code in both directions, in the same PR. When a prop, option
 - **`cy.wrap(someValue).should(...)` freezes the value at queue time** and retries forever against a stale snapshot. Wrap the owning object and walk the path instead: `cy.wrap(controller).its('store.services.urlManager.state.filter').should('exist')`.
 - **`cy.snapController()` doubles as a page settle.** Specs frequently click Snap-bound elements right after calling it; if the targeter has not bound yet the click silently does nothing, and the test fails much later on a missing selector. Its `settle` option (default 450ms, matching the previous implementation's floor) preserves that margin — do not tighten it casually; shortening it passes locally and fails on slower CI runners.
 - `testIsolation: false` in the demo config means state carries between tests, so a change can break a *later* spec. After touching `tests/cypress/support/commands.js`, run the whole demo suite, not just the specs you edited.
+
+## Trying a change in a browser
+
+`npx playwright cli` drives a real browser from the shell, one command at a time, and the browser stays open in between. Use it to see what a change does on a page, and to try it as a shopper would. It proves nothing later on: what has to stay true goes into a Jest or Cypress test.
+
+Run `npm run browser:install` once and `npm run build`, then keep the one you need running:
+
+- The demo stores, on live demo data: `npm run dev --workspace=@athoscommerce/snap-preact-demo`, at `https://localhost:2222/templates/`, `/snap/` and `/hybrid/`.
+- Storybook: `npm run storybook:preact -- --no-open`. A story by itself is at `http://localhost:6006/iframe.html?viewMode=story&id=<id>`, and `http://localhost:6006/index.json` lists the ids.
+
+```sh
+npx playwright cli open https://localhost:2222/templates/
+npx playwright cli click "getByRole('textbox', { name: 'Search for products' })"
+npx playwright cli type dress
+npx playwright cli press Enter
+npx playwright cli click "getByRole('checkbox', { name: 'filter by Collection - Hers' })"
+npx playwright cli find "results for"   # the part of the page with these words, and a ref such as e432 for each element
+npx playwright cli click "getByRole('button', { name: 'Quick View' }).first()"
+npx playwright cli screenshot           # prints where the picture is
+npx playwright cli resize 390 844       # a phone
+npx playwright cli console error        # and `requests` for the network
+npx playwright cli close
+```
+
+- **Run it from the repo root.** Its settings are in `.playwright/`. From another folder it fails with "distribution 'chrome' is not found".
+- **"Browser is not installed"** means `npm run browser:install`, and not the command the message suggests. Never install the tool globally: that is another version.
+- **Click by name, or by ref:** `click e432`. A name has to fit one element only, so add `.first()` when there are more. Refs change when the page does.
+- **`snapshot` is the whole page as text,** and long on a results page. Prefer `find`, or write it to a file with `--filename`.
+- **An action waits for its element, and `find` does not.** Results arrive after the page has loaded, so look again when something is missing.
+- **Each browser is shared by everyone who uses this checkout.** Give yours a name in every command: `npx playwright cli -s=mine open ...`.
+- **Port 2222 may be another checkout's demo.** Start yours on its own port with `SNAP_DEV_PORT=2223` in front of the command, and open that one.
+- Everything else it can do is in `node_modules/playwright-core/lib/tools/skills/playwright-cli/SKILL.md`, for the version that is installed. It writes `playwright-cli` where we write `npx playwright cli`.
 
 ## Gotchas
 
