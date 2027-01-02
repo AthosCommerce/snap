@@ -121,6 +121,7 @@ A consumer-facing surface is anything an integrator can touch: exports, componen
 - **Data lives in the layer that owns it.** Plugin-only data doesn't go on core stores (`AbstractStore`, `result.custom`), and stores don't mutate each other.
 - **Consistent names.** Match sibling names and existing conventions (plugins are `pluginX`, e.g. `pluginBackgroundFilters`). A rename is applied everywhere: types, `subProps` keys, story args, lang keys, theme entries and docs.
 - **Don't break released surfaces.** Removing or renaming a released prop, export, classname, default or config key needs a compatible path. Surfaces that exist only on `beta` can change freely.
+- **A site that updates and changes nothing looks and works as before.** Never change the value of a released default, in a component or a theme: sizes, columns, spacing, order, or what is shown. That holds when the old value looks wrong, because sites have been built around it. Add an option that is off by default, or leave it. A fix may change what a site gets only where nobody can rely on the old behavior, such as an error or wrong data.
 
 ### Types
 
